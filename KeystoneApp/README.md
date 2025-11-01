@@ -4,11 +4,48 @@ This repository contains the mobile application for Keystone.
 
 ## Mission
 
-Our mission is to provide a seamless and secure way for users to manage their digital identities and assets. We aim to build a user-centric application that simplifies the complexities of the digital world.
+**To unlock personal potential by transforming everyday data into a clear, confident, and controlled path to empowerment.**
+
+We aim to empower individuals to make quicker, more informed, and stress-free decisions by providing deep insights into their personal data. Keystone securely analyzes data from a variety of sources, including calendars, emails, financial institutions (like loans and mortgages), and lifestyle apps (like Strava), to identify patterns and behaviors.
+
+## Core Principles (CCCE)
+
+* **Clarity:** Gain a crystal-clear understanding of your life's patterns and behaviors.
+* **Confidence:** Make decisions with the confidence that comes from data-driven insights.
+* **Control:** Maintain absolute control over your data with a privacy-first, on-device approach.
+* **Empowerment:** Feel empowered to make quicker, smarter, and more stress-free choices every day.
+
+## Privacy and Data Security
+
+We are committed to user privacy. All personal data is stored locally on the user's device. We only access the cloud for LLM-based analysis of recent data (e.g., the last few weeks or days) to learn user behavior and provide actionable insights, ensuring that the user is always in control of their information.
 
 ## Flow Diagram
 
-*A flow diagram will be added here soon to illustrate the application's architecture and user journeys.*
+```mermaid
+graph TD
+    subgraph User's Device
+        A[Calendar] --> B{Keystone App};
+        C[Emails] --> B;
+        D[Financial Apps] --> B;
+        E[Strava] --> B;
+        B -- "Analyzes Data Locally" --> F((On-Device Storage));
+    end
+
+    subgraph Cloud
+        G[LLM Service]
+    end
+
+    F -- "Sends Anonymized Recent Data" --> G;
+    G -- "Returns Insights" --> B;
+
+    subgraph User Interface
+        B -- "Presents Insights" --> H[Dashboard];
+    end
+```
+
+## Rollout Plan
+
+For details on our phased rollout, please see the [Rollout Plan](./docs/ROLLOUT_PLAN.md).
 
 ## Getting Started
 
