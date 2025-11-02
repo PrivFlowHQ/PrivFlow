@@ -1,0 +1,132 @@
+# Datacove
+
+This repository contains the mobile application for Datacove.
+
+## Mission
+
+**To unlock personal potential by transforming everyday data into a clear, confident, and controlled path to empowerment.**
+
+We aim to empower individuals to make quicker, more informed, and stress-free decisions by providing deep insights into their personal data. Datacove securely analyzes data from a variety of sources, including calendars, emails, financial institutions (like loans and mortgages), and lifestyle apps (like Strava), to identify patterns and behaviors.
+
+## Core Principles (CCCE)
+
+* **Clarity:** Gain a crystal-clear understanding of your life's patterns and behaviors.
+* **Confidence:** Make decisions with the confidence that comes from data-driven insights.
+* **Control:** Maintain absolute control over your data with a privacy-first, on-device approach.
+* **Empowerment:** Feel empowered to make quicker, smarter, and more stress-free choices every day.
+
+## Privacy and Data Security
+
+We are committed to user privacy. All personal data is stored locally on the user's device. We only access the cloud for LLM-based analysis of recent data (e.g., the last few weeks or days) to learn user behavior and provide actionable insights, ensuring that the user is always in control of their information.
+
+## Flow Diagram
+
+```mermaid
+graph TD
+    subgraph User's Device
+        A[Calendar] --> B{Datacove App};
+        C[Emails] --> B;
+        D[Financial Apps] --> B;
+        E[Strava] --> B;
+        B -- "Analyzes Data Locally" --> F((On-Device Storage));
+    end
+
+    subgraph Cloud
+        G[LLM Service]
+    end
+
+    F -- "Sends Anonymized Recent Data" --> G;
+    G -- "Returns Insights" --> B;
+
+    subgraph User Interface
+        B -- "Presents Insights" --> H[Dashboard];
+    end
+```
+
+## Rollout Plan
+
+For details on our phased rollout, please see the [Rollout Plan](./docs/ROLLOUT_PLAN.md).
+
+## Getting Started
+
+> **Note**: Make sure you have completed the [React Native Set Up Your Environment](https://reactnative.dev/docs/set-up-your-environment) guide before proceeding.
+
+### Setup
+
+For a quick setup, run the setup script from the root of the `DatacoveApp` directory:
+
+```sh
+./setup.sh
+```
+
+This will install all the necessary dependencies for the React Native application.
+
+### Manual Installation
+
+If you prefer to install dependencies manually, follow these steps:
+
+#### 1. Install JavaScript Dependencies
+
+```sh
+# Using npm
+npm install
+
+# OR using Yarn
+yarn install
+```
+
+#### 2. Install iOS Dependencies
+
+For iOS, you need to install the CocoaPods dependencies.
+
+```sh
+# From the ios directory
+cd ios
+bundle install
+bundle exec pod install
+cd ..
+```
+
+### Running the Application
+
+With the setup complete, you can run the application.
+
+#### 1. Start Metro
+
+First, you will need to run **Metro**, the JavaScript build tool for React Native.
+
+```sh
+# Using npm
+npm start
+
+# OR using Yarn
+yarn start
+```
+
+#### 2. Build and run your app
+
+With Metro running, open a new terminal window/pane from the root of your React Native project, and use one of the following commands to build and run your Android or iOS app:
+
+##### Android
+
+```sh
+# Using npm
+npm run android
+
+# OR using Yarn
+yarn android
+```
+
+##### iOS
+
+```sh
+# Using npm
+npm run ios
+
+# OR using Yarn
+yarn ios
+```
+
+## Troubleshooting
+
+If you're having issues getting the above steps to work, see the [Troubleshooting](https://reactnative.dev/docs/troubleshooting) page on the official React Native website.
