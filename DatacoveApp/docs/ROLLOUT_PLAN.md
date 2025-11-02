@@ -1,6 +1,6 @@
-# Keystone Rollout Plan
+# Datacove Rollout Plan
 
-This document outlines the phased rollout plan for the Keystone application.
+This document outlines the phased rollout plan for the Datacove application.
 
 ## Phase 1: Core Functionality and Initial Integrations
 
