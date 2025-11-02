@@ -1,12 +1,12 @@
-# Keystone
+# Datacove
 
-This repository contains the mobile application for Keystone.
+This repository contains the mobile application for Datacove.
 
 ## Mission
 
 **To unlock personal potential by transforming everyday data into a clear, confident, and controlled path to empowerment.**
 
-We aim to empower individuals to make quicker, more informed, and stress-free decisions by providing deep insights into their personal data. Keystone securely analyzes data from a variety of sources, including calendars, emails, financial institutions (like loans and mortgages), and lifestyle apps (like Strava), to identify patterns and behaviors.
+We aim to empower individuals to make quicker, more informed, and stress-free decisions by providing deep insights into their personal data. Datacove securely analyzes data from a variety of sources, including calendars, emails, financial institutions (like loans and mortgages), and lifestyle apps (like Strava), to identify patterns and behaviors.
 
 ## Core Principles (CCCE)
 
