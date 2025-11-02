@@ -1,4 +1,4 @@
-package com.keystoneapp
+package com.datacoveapp
 
 import android.app.Application
 import com.facebook.react.PackageList

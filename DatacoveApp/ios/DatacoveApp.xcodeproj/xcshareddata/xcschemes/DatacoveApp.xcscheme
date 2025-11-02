@@ -15,9 +15,9 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "13B07F861A680F5B00A75B9A"
-               BuildableName = "KeystoneApp.app"
-               BlueprintName = "KeystoneApp"
-               ReferencedContainer = "container:KeystoneApp.xcodeproj">
+               BuildableName = "DatacoveApp.app"
+               BlueprintName = "DatacoveApp"
+               ReferencedContainer = "container:DatacoveApp.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
       </BuildActionEntries>

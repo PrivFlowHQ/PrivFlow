@@ -1,4 +1,4 @@
-package com.keystoneapp
+package com.datacoveapp
 
 import com.facebook.react.ReactActivity
 import com.facebook.react.ReactActivityDelegate
