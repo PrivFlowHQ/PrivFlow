@@ -78,9 +78,9 @@ android {
     buildToolsVersion rootProject.ext.buildToolsVersion
     compileSdk rootProject.ext.compileSdkVersion
 
-    namespace "com.keystoneapp"
+    namespace "com.datacoveapp"
     defaultConfig {
-        applicationId "com.keystoneapp"
+        applicationId "com.datacoveapp"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1

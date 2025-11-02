@@ -24,7 +24,7 @@ We are committed to user privacy. All personal data is stored locally on the use
 ```mermaid
 graph TD
     subgraph User's Device
-        A[Calendar] --> B{Keystone App};
+        A[Calendar] --> B{Datacove App};
         C[Emails] --> B;
         D[Financial Apps] --> B;
         E[Strava] --> B;
@@ -53,7 +53,7 @@ For details on our phased rollout, please see the [Rollout Plan](./docs/ROLLOUT_
 
 ### Setup
 
-For a quick setup, run the setup script from the root of the `KeystoneApp` directory:
+For a quick setup, run the setup script from the root of the `DatacoveApp` directory:
 
 ```sh
 ./setup.sh
