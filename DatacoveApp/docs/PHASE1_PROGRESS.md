@@ -374,6 +374,7 @@ At the end of Phase 1, users should be able to:
 
 ---
 
-*Last Updated: November 2, 2025*
+### Document History
 
-*Next Review: November 9, 2025 (Weekly)*
+- **Last Updated:** November 2, 2025
+- **Next Review:** November 9, 2025 (Weekly)

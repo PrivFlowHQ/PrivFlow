@@ -16,6 +16,7 @@ See [ONBOARDING.md](./docs/ONBOARDING.md) for our mission and CCCE principles (C
 ## Quick Commands Reference
 
 ### 🔍 **Type Checking** (Fast - 10 seconds)
+
 ```powershell
 npm run type-check
 ```
@@ -26,6 +27,7 @@ npm run type-check
 - **Why it matters:** Ensures CCCE Confidence - type safety prevents runtime errors
 
 ### 🧹 **Linting** (Fast - 10 seconds)
+
 ```powershell
 npm run lint          # Check for issues
 npm run lint:fix      # Auto-fix issues
@@ -37,44 +39,54 @@ npm run lint:fix      # Auto-fix issues
 - **Why it matters:** Zero warnings = CCCE Confidence in code quality
 
 ### 💅 **Formatting** (Fast - 5 seconds)
+
 ```powershell
 npm run format
 ```
+
 - Auto-formats all code
 - Consistent style
 - Uses Prettier
 
 ### 🧪 **Testing** (Medium - 30-60 seconds)
+
 ```powershell
 npm test                # Run all tests
 npm run test:watch      # Watch mode (re-runs on file changes)
 npm run test:coverage   # Generate coverage report
 ```
+
 - Runs Jest unit tests
 - Validates business logic
 - Checks test coverage
 
 ### ✅ **Full Validation** (Medium - 1-2 minutes)
+
 ```powershell
 npm run validate
 ```
+
 - Runs type-check + lint + test
 - **Use this before committing!**
 
 ### 📱 **Build & Run**
 
 #### Android (requires Android Studio)
+
 ```powershell
 npm run android
 ```
+
 - Builds APK
 - Launches on emulator/device
 - Full native build (5-10 minutes first time)
 
 #### iOS (requires macOS + Xcode)
+
 ```powershell
 npm run ios
 ```
+
 - Builds iOS app
 - Launches on simulator/device
 - **Currently blocked - Issue #6**
@@ -129,6 +141,7 @@ git commit -m "your message"
 ## Current Status
 
 ### ✅ Configured
+
 - TypeScript compilation
 - ESLint with TypeScript rules
 - Prettier formatting
@@ -136,9 +149,11 @@ git commit -m "your message"
 - Realm database
 
 ### ⏳ Pending
+
 - iOS native setup (blocked on macOS - Issue #6)
 
 ### 📝 Scripts Added
+
 - `npm run type-check` - TypeScript validation
 - `npm run lint:fix` - Auto-fix lint issues
 - `npm run format` - Format code with Prettier
@@ -151,16 +166,19 @@ git commit -m "your message"
 ## Troubleshooting
 
 ### "Module not found" errors
+
 ```powershell
 cd DatacoveApp
 npm install
 ```
 
 ### Lint errors in config files
+
 - Config files (*.config.js) are ignored by ESLint
 - Check `.eslintignore` if you see unexpected errors
 
 ### Tests fail with Realm errors
+
 - Realm requires additional setup for Jest (mocking or test environment)
 - We'll configure this when we run tests
 
@@ -168,17 +186,20 @@ npm install
 
 ## iOS Build Workaround (Without Mac)
 
-**Option 1: GitHub Actions (CI/CD)**
+### Option 1: GitHub Actions (CI/CD)
+
 - Set up GitHub Actions workflow with macOS runner
 - Builds on push/PR
 - Can't test locally but validates code
 
-**Option 2: Borrow/Rent Mac**
+### Option 2: Borrow/Rent Mac
+
 - MacInCloud (cloud Mac rental)
 - Borrow a Mac temporarily for setup
 - Run `pod install` once, commit Podfile.lock
 
-**Option 3: Wait**
+### Option 3: Wait
+
 - Keep Issue #6 open
 - Android build validates most logic
 - Get Mac access later

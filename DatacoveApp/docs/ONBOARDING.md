@@ -9,6 +9,7 @@ Datacove is an **AI-powered personal data intelligence platform** that transform
 ### The Fragmentation Crisis
 
 Modern life creates a **data overload paradox**: We generate massive amounts of personal data across dozens of apps, yet we have:
+
 - **Zero visibility** into patterns across our calendar, emails, and tasks
 - **No intelligence** connecting the dots between our commitments and capacity
 - **Constant stress** from feeling overwhelmed and reactive instead of proactive
@@ -31,15 +32,19 @@ We empower individuals to make **quicker, more informed, and stress-free decisio
 ## Core Principles: CCCE
 
 ### 🔍 **Clarity**
+
 Gain crystal-clear understanding of your life's patterns and behaviors. See what's really consuming your time and energy.
 
 ### 🎯 **Control**
+
 Maintain absolute control over your data with a **privacy-first, on-device approach**. Your data never leaves your device except for anonymized AI analysis.
 
 ### 💪 **Confidence**
+
 Make decisions with confidence that comes from data-driven insights, not gut feelings or guesswork.
 
 ### 🚀 **Empowerment**
+
 Feel empowered to make quicker, smarter, and stress-free choices every day. Take control of your time, commitments, and priorities.
 
 ---
@@ -49,27 +54,32 @@ Feel empowered to make quicker, smarter, and stress-free choices every day. Take
 **Timeline:** Q1 2026 (Current: November 2025)
 
 ### Core Objective
+
 Build the foundational **data aggregation engine** with three core integrations and **AI-powered insights** to help users understand their commitments and capacity.
 
 ### Key Features
 
 #### 1. **Secure Data Integrations** ✅ (Database complete!)
+
 - **Calendars**: Google Calendar, Apple Calendar
 - **Emails**: Gmail, Outlook (metadata only - no content)
 - **Tasks**: Todoist, Apple Reminders, Notion
 
 #### 2. **On-Device Storage** ✅ (Realm database with AES-256 encryption)
+
 - All personal data stored locally
 - End-to-end encryption
 - Zero data leaves device except for AI analysis
 
 #### 3. **AI-Powered Insights** 🔄 (Next phase)
+
 - **Pattern Recognition**: Identify overcommitment, free time, energy peaks
 - **Smart Suggestions**: "You have 3 meetings tomorrow and 8 unfinished tasks. Consider rescheduling task X."
 - **Conflict Detection**: "Your 2pm meeting overlaps with a high-priority task deadline."
 - **Capacity Analysis**: "Based on your patterns, you work best 9-11am. Block that time for deep work."
 
 #### 4. **Basic Dashboard** 🔄 (In progress)
+
 - Unified view of calendar events, emails, and tasks
 - Today/week/month views
 - Visual indicators for overcommitment
@@ -77,6 +87,7 @@ Build the foundational **data aggregation engine** with three core integrations 
 ### What Makes Phase 1 Different
 
 **NOT just another calendar app.** We're building the **intelligence layer** that:
+
 - Connects dots across previously siloed data
 - Uses AI to understand YOUR patterns (not generic productivity advice)
 - Proactively alerts you to conflicts, overcommitment, and opportunities
@@ -96,6 +107,7 @@ npm run validate    # Should pass: type-check + lint + tests
 ```
 
 **What you have now:**
+
 - ✅ Node.js dependencies installed
 - ✅ TypeScript configured
 - ✅ ESLint + Prettier (code quality)
@@ -128,7 +140,8 @@ npm run validate    # Should pass: type-check + lint + tests
    - Covers all CRUD operations and edge cases
 
 **Architecture Pattern:**
-```
+
+```text
 UI Layer (React Native)
        ↓
 Service Layer (Business Logic)
@@ -143,6 +156,7 @@ Data Models (CalendarEvent, Task, EmailMetadata)
 **Pick an Issue from GitHub:**
 
 Current priorities for Phase 1:
+
 1. **Calendar Integration** - OAuth + Google Calendar API (Issue #2)
 2. **Email Integration** - OAuth + Gmail API (Issue #4)
 3. **Tasks Integration** - Todoist API integration (Issue #3)
@@ -174,16 +188,19 @@ git push origin feature/your-name/brief-description
 ### Day 4-5: Deep Dive into Your Area
 
 **If working on Integrations:**
+
 - Review OAuth 2.0 flows
 - Study API docs (Google Calendar, Gmail, Todoist)
 - Understand token storage (secure, encrypted)
 
 **If working on UI:**
+
 - Review React Native best practices
 - Study our design system (to be created)
 - Focus on accessibility and performance
 
 **If working on AI/Insights:**
+
 - Review LLM prompt engineering
 - Study privacy-preserving AI techniques
 - Understand our data minimization approach
@@ -195,6 +212,7 @@ git push origin feature/your-name/brief-description
 ### Code Quality Standards
 
 **We maintain ZERO warnings, ZERO errors:**
+
 - ✅ TypeScript strict mode
 - ✅ ESLint with security rules
 - ✅ Prettier auto-formatting
@@ -202,6 +220,7 @@ git push origin feature/your-name/brief-description
 - ✅ Secure logging (Winston, not console.log)
 
 **Before Every Commit:**
+
 ```bash
 npm run validate    # This is NON-NEGOTIABLE ✅
 ```
@@ -209,13 +228,15 @@ npm run validate    # This is NON-NEGOTIABLE ✅
 ### Security & Privacy First
 
 **CCCE Requirements:**
+
 1. **All data on-device** - Never send raw personal data to cloud
 2. **Encryption at rest** - AES-256 for Realm database
 3. **Minimal AI data** - Only anonymized patterns, never raw content
 4. **User control** - Clear consent, easy data deletion
 5. **Zero vulnerabilities** - Regular dependency audits
 
-**Example: Email Privacy**
+### Example: Email Privacy
+
 ```typescript
 // ❌ WRONG - Never store email body
 createEmail({ subject, body, from })
@@ -227,11 +248,13 @@ createEmail({ subject, from, labels, isRead, hasAttachment })
 ### Testing Philosophy
 
 **Every feature needs tests:**
+
 - Unit tests for services (Jest)
 - Integration tests for API calls (mock external services)
 - E2E tests for critical user flows (Detox - Phase 2)
 
 **Current Status:**
+
 - ✅ 44/44 tests passing
 - ✅ Service layer 100% tested
 - 🔄 UI tests coming in Phase 1
@@ -247,6 +270,7 @@ createEmail({ subject, from, labels, isRead, hasAttachment })
 ### Q: Won't on-device AI analysis be slow?
 
 **A:** No. We use a hybrid approach:
+
 - **Quick local analysis** for real-time insights (pattern matching, simple rules)
 - **Cloud LLM** for deep analysis of anonymized, aggregated patterns
 - Best of both: Speed + Privacy + Power
@@ -258,6 +282,7 @@ createEmail({ subject, from, labels, isRead, hasAttachment })
 ### Q: What if a user has 10 years of emails?
 
 **A:** We focus on **recent, actionable data**:
+
 - Default: Last 30 days
 - User configurable: Last 7/30/90 days
 - AI analyzes patterns, not individual items
@@ -271,12 +296,14 @@ createEmail({ subject, from, labels, isRead, hasAttachment })
 ## Resources & Links
 
 ### Documentation
+
 - 📖 [README.md](../README.md) - Project overview
 - 🗺️ [ROLLOUT_PLAN.md](./ROLLOUT_PLAN.md) - Full product roadmap
 - 💻 [DEVELOPMENT.md](../DEVELOPMENT.md) - Developer commands and workflow
 - 📊 [PHASE1_PROGRESS.md](./PHASE1_PROGRESS.md) - Current sprint status
 
 ### External Resources
+
 - [React Native Docs](https://reactnative.dev/)
 - [Realm Database Docs](https://www.mongodb.com/docs/realm/)
 - [Google Calendar API](https://developers.google.com/calendar)
@@ -284,6 +311,7 @@ createEmail({ subject, from, labels, isRead, hasAttachment })
 - [Todoist API](https://developer.todoist.com/)
 
 ### Team Communication
+
 - GitHub Issues - Feature requests, bugs
 - GitHub Discussions - Architecture decisions, Q&A
 - Pull Requests - Code reviews
