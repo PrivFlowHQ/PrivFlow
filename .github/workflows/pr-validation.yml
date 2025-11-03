@@ -53,9 +53,8 @@ jobs:
         run: npm run build
 
   android-build:
-    name: Build Android App (Optional - Until Issue #1 merges)
+    name: Build Android App
     runs-on: ubuntu-latest
-    continue-on-error: true  # Don't fail PR until Realm is in master (PR #10)
     
     defaults:
       run:
@@ -167,17 +166,18 @@ jobs:
   status-check:
     name: All Checks Passed
     runs-on: ubuntu-latest
-    needs: [validate, markdown-lint]
-    # Note: android-build and ios-build are optional until dependencies merge
+    needs: [validate, android-build, markdown-lint]
+    # Note: ios-build is optional until Issue #6 is resolved
     if: always()
     
     steps:
       - name: Check validation status
         run: |
           if [ "${{ needs.validate.result }}" != "success" ] || \
+             [ "${{ needs.android-build.result }}" != "success" ] || \
              [ "${{ needs.markdown-lint.result }}" != "success" ]; then
             echo "❌ Some checks failed. Please fix the issues before merging."
             exit 1
           fi
           echo "✅ All required validation checks passed!"
-          echo "ℹ️  Note: Mobile builds (Android/iOS) are optional until PR #10 merges."
+          echo "ℹ️  Note: iOS build is optional until Issue #6 is resolved."
