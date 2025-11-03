@@ -14,6 +14,13 @@ const levels = {
   debug: 3,
 };
 
+// Safe check for development environment
+// Prefers __DEV__ (React Native standard) with fallback to NODE_ENV (Node.js/Jest)
+const isDevelopment =
+  typeof __DEV__ !== 'undefined'
+    ? __DEV__
+    : process.env.NODE_ENV !== 'production';
+
 // Create logger instance
 const logger = winston.createLogger({
   levels,
@@ -29,7 +36,7 @@ const logger = winston.createLogger({
         winston.format.colorize(),
         winston.format.simple()
       ),
-      level: __DEV__ ? 'debug' : 'info',
+      level: isDevelopment ? 'debug' : 'info',
     }),
   ],
   // Don't exit on error
