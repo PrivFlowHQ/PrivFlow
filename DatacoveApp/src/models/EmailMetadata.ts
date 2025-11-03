@@ -2,7 +2,7 @@ import Realm from 'realm';
 
 /**
  * EmailMetadata - Represents metadata from emails (Gmail, Outlook)
- * 
+ *
  * IMPORTANT: We store only metadata (subject, sender, timestamp), NOT the full email body.
  * This minimizes privacy risk while still allowing us to identify communication patterns
  * (e.g., "You haven't responded to your boss's email from 3 days ago").

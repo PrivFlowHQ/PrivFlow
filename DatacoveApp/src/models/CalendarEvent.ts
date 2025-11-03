@@ -2,7 +2,7 @@ import Realm from 'realm';
 
 /**
  * CalendarEvent - Represents a calendar event from Google Calendar, Outlook, or iCloud
- * 
+ *
  * This schema stores calendar events locally for analysis by our AI Chief of Staff.
  * Only anonymized data from recent events is sent to the LLM for insights.
  */

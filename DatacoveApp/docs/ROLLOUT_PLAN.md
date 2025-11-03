@@ -7,22 +7,29 @@ This document outlines the phased rollout plan for the Datacove application.
 * **Objective:** Build the foundational data aggregation engine with three core integrations and a simple, read-only interface.
 * **Key Features:**
   * Securely connect to and import data from:
-    * Calendars (Google Calendar, Apple Calendar)
-    * Email (Gmail, Outlook)
-    * Banking Institutions (e.g., via Plaid)
-  * On-device data storage and encryption.
-  * A basic dashboard to view aggregated data.
-  * Initial LLM integration for basic data categorization.
-* **Timeline:** Q1 2026
+    * **Calendars** (Google Calendar, Apple Calendar, Outlook)
+    * **Email** (Gmail, Outlook) - metadata only, privacy-first
+    * **Tasks** (Todoist, Apple Reminders, Notion)
+  * On-device data storage with AES-256 encryption (privacy-first architecture)
+  * A unified dashboard to view aggregated data across all sources
+  * **AI-Powered Insights:**
+    * Pattern recognition (meeting overload, email response delays)
+    * Smart suggestions (block focus time, address pending tasks)
+    * Conflict detection (double-booked events, overdue commitments)
+  * Initial LLM integration for basic data categorization and insight generation
+* **Timeline:** Q1 2026 (Started November 2025)
+* **Status:** 30% complete - Database layer and services complete, integrations in progress
 
 ## Phase 2: Lifestyle and Expanded Financial Integrations
 
-* **Objective:** Expand data sources to include lifestyle applications and more complex financial data.
+* **Objective:** Expand data sources to include lifestyle applications and financial data.
 * **Key Features:**
-  * Integration with lifestyle apps, starting with Strava.
-  * Integration with financial institutions for loan and mortgage data.
-  * Enhanced dashboard with visualizations for financial and activity data.
-  * Improved LLM-powered insights based on the new data sources.
+  * Integration with lifestyle apps, starting with Strava
+  * **Integration with banking institutions** (e.g., via Plaid) - *Moved from Phase 1 to allow focus on Calendar/Email/Tasks*
+  * Integration with financial institutions for loan and mortgage data
+  * Enhanced dashboard with visualizations for financial and activity data
+  * Improved AI-powered insights based on the new data sources
+  * Multi-device sync with end-to-end encryption
 * **Timeline:** Q2 2026
 
 ## Phase 3: Proactive Insights and Recommendations

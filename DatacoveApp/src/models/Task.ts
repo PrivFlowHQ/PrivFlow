@@ -2,7 +2,7 @@ import Realm from 'realm';
 
 /**
  * Task - Represents a task from Todoist, Notion, Apple Reminders, or other task apps
- * 
+ *
  * This schema stores tasks locally for cross-referencing with calendar events
  * and email activity to identify commitments that aren't being met.
  */
