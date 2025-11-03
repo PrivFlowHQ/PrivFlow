@@ -198,7 +198,7 @@ export class CalendarService {
     const events = db
       .objects<CalendarEvent>('CalendarEvent')
       .filtered('startTime > $0', now)
-      .sorted('startTime', false);
+      .sorted('startTime', false); // false = ascending order, true = descending (reverse)
 
     const result = Array.from(events);
     return limit ? result.slice(0, limit) : result;
