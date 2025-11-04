@@ -53,47 +53,48 @@ This automated script will:
 
 ### For Detailed Setup
 
-See the [DatacoveApp README](./DatacoveApp/README.md) for comprehensive setup instructions and the [Onboarding Guide](./DatacoveApp/docs/ONBOARDING.md) for understanding our mission, architecture, and how to contribute.
+See the [DatacoveApp README](./DatacoveApp/README.md) for setup instructions and the [Contributing Guide](./CONTRIBUTING.md) for our mission, architecture, and how to contribute.
 
-## Current Status: Phase 1 Development
+## 📋 Roadmap & Current Status
 
-**Timeline:** Q1 2026 (Started November 2025)
+**Current Focus:** Phase 1 - Database Foundation & Core Integrations
 
-**Phase 1 Goal:** Build foundational data aggregation with Calendar, Email, and Tasks integrations + AI-powered insights.
+See our [GitHub Issues](https://github.com/DataCoveHQ/DataCove/issues) for detailed roadmap:
 
-**Progress:** 30% complete
+- **Phase 0** (Foundation): Issues [#14](https://github.com/DataCoveHQ/DataCove/issues/14) (Encryption), [#38](https://github.com/DataCoveHQ/DataCove/issues/38) (Security Governance), [#24](https://github.com/DataCoveHQ/DataCove/issues/24) (Branding)
+- **Phase 1** (MVP): Calendar/Email/Task integrations, UI components, AI insights
+- **Priorities**: Tagged with `priority: critical`, `priority: high`, etc.
 
-- ✅ Database layer with encryption (Realm + AES-256)
+**Recent Progress:**
+
+- ✅ [#1](https://github.com/DataCoveHQ/DataCove/issues/1) Database setup (Realm + AES-256 encryption)
+- ✅ [#12](https://github.com/DataCoveHQ/DataCove/issues/12) CI/CD Pipeline with GitHub Actions
 - ✅ Service layer with 60+ CRUD methods
 - ✅ 44 unit tests (100% passing)
-- 🔄 Calendar integration (next)
-- ⏳ Email integration
-- ⏳ Tasks integration
-- ⏳ AI insights engine
 
-See [Phase 1 Progress Tracker](./DatacoveApp/docs/PHASE1_PROGRESS.md) for details.
+## � Documentation
 
-## Key Documentation
+- 📖 [Contributing Guide](./CONTRIBUTING.md) - **START HERE!** Mission, CCCE principles, how to contribute
+- �️ [DatacoveApp README](./DatacoveApp/README.md) - App setup and installation
+- 💻 [Development Guide](./DatacoveApp/DEVELOPMENT.md) - Commands and workflow reference
+- � [GitHub Issues](https://github.com/DataCoveHQ/DataCove/issues) - Roadmap, features, bugs
 
-- 📖 [DatacoveApp README](./DatacoveApp/README.md) - Project overview and setup
-- 🎓 [Onboarding Guide](./DatacoveApp/docs/ONBOARDING.md) - New developer guide (START HERE!)
-- 📊 [Phase 1 Progress](./DatacoveApp/docs/PHASE1_PROGRESS.md) - Current sprint status
-- 🗺️ [Rollout Plan](./DatacoveApp/docs/ROLLOUT_PLAN.md) - Full product roadmap
-- 💻 [Development Guide](./DatacoveApp/DEVELOPMENT.md) - Commands and workflow
+## 🤝 Contributing
 
-## Contributing
+We welcome contributions! Here's how to get started:
 
-We welcome contributions! To get started:
-
-1. Read the [Onboarding Guide](./DatacoveApp/docs/ONBOARDING.md)
-2. Check [GitHub Issues](https://github.com/DataCoveHQ/Datacove/issues) for tasks
-3. Follow the development workflow in [DEVELOPMENT.md](./DatacoveApp/DEVELOPMENT.md)
+1. Read the [Contributing Guide](./CONTRIBUTING.md) to understand our mission and CCCE principles
+2. Browse [GitHub Issues](https://github.com/DataCoveHQ/DataCove/issues) for work (look for `good first issue` tag)
+3. Set up your environment following [DatacoveApp README](./DatacoveApp/README.md)
+4. Make changes and submit a PR following our [development workflow](./CONTRIBUTING.md#how-to-contribute)
 
 **Quality Standards:** We maintain zero warnings, zero errors:
 
 ```bash
 npm run validate    # Run before every commit!
 ```
+
+See [CONTRIBUTING.md](./CONTRIBUTING.md) for detailed guidelines.
 
 ## License
 

@@ -1,15 +1,6 @@
-# Development Workflow Guide
+# Development Commands Reference
 
-## What We're Building (Phase 1)
-
-Datacove is solving the **data fragmentation crisis** - the problem where your calendar, emails, and tasks are scattered across apps with no visibility into patterns. Our Phase 1 goal is to build:
-
-- **Calendar Integration** - Aggregate events from Google Calendar, Apple Calendar, Outlook
-- **Email Integration** - Metadata-only tracking (privacy-first)
-- **Tasks Integration** - Unified view across Todoist, Apple Reminders, Notion
-- **AI Insights** - Pattern recognition to surface conflicts, suggest optimizations, and help you take control
-
-See [ONBOARDING.md](./docs/ONBOARDING.md) for our mission and CCCE principles (Clarity, Control, Confidence, Empowerment).
+Quick reference for common development tasks. For our mission, architecture, and contribution guidelines, see [CONTRIBUTING.md](../CONTRIBUTING.md).
 
 ---
 
