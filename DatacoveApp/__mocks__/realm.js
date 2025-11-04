@@ -32,7 +32,7 @@ class MockRealm {
         },
         filtered: (query, ...args) => {
           // Helper to parse value from placeholder or literal
-          const parseValue = (valueStr) => {
+          const parseValue = valueStr => {
             if (valueStr.startsWith('$')) {
               const argIndex = parseInt(valueStr.replace('$', ''), 10);
               return args[argIndex];
@@ -64,7 +64,9 @@ class MockRealm {
 
             for (const { symbol, compare } of operators) {
               if (condition.includes(symbol)) {
-                const [field, valueStr] = condition.split(symbol).map(s => s.trim());
+                const [field, valueStr] = condition
+                  .split(symbol)
+                  .map(s => s.trim());
                 const value = parseValue(valueStr);
                 return compare(item[field], value);
               }
@@ -78,8 +80,8 @@ class MockRealm {
           // Handle AND conditions
           if (query.includes(' AND ')) {
             const conditions = query.split(' AND ');
-            filtered = filtered.filter(item => 
-              conditions.every(condition => evaluateCondition(condition, item))
+            filtered = filtered.filter(item =>
+              conditions.every(condition => evaluateCondition(condition, item)),
             );
           }
           // Handle single condition
@@ -97,11 +99,16 @@ class MockRealm {
                 return fieldValue.some(v =>
                   typeof v === 'string' && typeof searchValue === 'string'
                     ? v.toLowerCase().includes(searchValue.toLowerCase())
-                    : v === searchValue
+                    : v === searchValue,
                 );
               }
-              if (typeof fieldValue === 'string' && typeof searchValue === 'string') {
-                return fieldValue.toLowerCase().includes(searchValue.toLowerCase());
+              if (
+                typeof fieldValue === 'string' &&
+                typeof searchValue === 'string'
+              ) {
+                return fieldValue
+                  .toLowerCase()
+                  .includes(searchValue.toLowerCase());
               }
               return false;
             });
@@ -156,7 +163,7 @@ class MockRealm {
     }
     return (
       this.data[schemaName].find(
-        item => item._id?.toString() === primaryKey?.toString()
+        item => item._id?.toString() === primaryKey?.toString(),
       ) || null
     );
   }
