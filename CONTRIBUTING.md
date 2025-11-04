@@ -188,7 +188,7 @@ git checkout -b feature/your-name/brief-description
 
 ### 4. **Write Code Following Our Standards**
 
-See [Development Best Practices](#development-best-practices) below.
+See [Development Best Practices](#-development-best-practices) below.
 
 ### 5. **Test Thoroughly**
 
@@ -474,7 +474,7 @@ function filterTasks(filter: any) {
 
 ---
 
-## 🎉 Welcome to the Team!
+## 🎉 Welcome to the Team
 
 You're now part of building something that will genuinely help people take control of their digital lives. Every line of code you write contributes to:
 
