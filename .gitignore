@@ -78,3 +78,8 @@ captures/
 *.log
 *.swp
 *~
+
+# Utility scripts (one-time use, keep local)
+create-issues.ps1
+create-ux-issues.ps1
+domain-checker.py

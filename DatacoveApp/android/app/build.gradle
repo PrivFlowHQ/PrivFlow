@@ -1,7 +1,6 @@
 apply plugin: "com.android.application"
 apply plugin: "org.jetbrains.kotlin.android"
 apply plugin: "com.facebook.react"
-apply plugin: "io.realm.react"
 
 /**
  * This is the configuration block to customize your React Native Android app.
@@ -85,7 +84,31 @@ android {
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1
         versionName "1.0"
+        
+        // Architecture filters from gradle.properties (if specified)
+        if (project.hasProperty('reactNativeArchitectures')) {
+            ndk {
+                abiFilters (*project.property('reactNativeArchitectures').split(','))
+            }
+        }
     }
+    
+    // Performance optimizations
+    buildFeatures {
+        buildConfig = true
+    }
+    
+    // Enable ABI splits for smaller APKs (each device downloads only what it needs)
+    // This is production-ready configuration
+    splits {
+        abi {
+            enable true
+            reset()
+            include "armeabi-v7a", "arm64-v8a", "x86", "x86_64"
+            universalApk false  // Set to true if you want one universal APK
+        }
+    }
+    
     signingConfigs {
         debug {
             storeFile file('debug.keystore')
@@ -97,6 +120,12 @@ android {
     buildTypes {
         debug {
             signingConfig signingConfigs.debug
+            // Override: Use only x86_64 for fast local emulator builds
+            ndk {
+                abiFilters "x86_64"
+            }
+            // Disable ABI splits for debug (faster builds)
+            splits.abi.enable = false
         }
         release {
             // Caution! In production, you need to generate your own keystore file.
@@ -104,6 +133,8 @@ android {
             signingConfig signingConfigs.debug
             minifyEnabled enableProguardInReleaseBuilds
             proguardFiles getDefaultProguardFile("proguard-android.txt"), "proguard-rules.pro"
+            // Release uses all architectures (from defaultConfig above)
+            // ABI splits enabled for smaller per-device downloads
         }
     }
 }
