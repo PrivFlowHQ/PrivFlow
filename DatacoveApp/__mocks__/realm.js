@@ -31,129 +31,60 @@ class MockRealm {
           return data.length;
         },
         filtered: (query, ...args) => {
-          // Parse simple Realm queries
-          // Don't copy here - filter should return references to original objects
-          let filtered = data;
-
-          //Handle AND conditions first (more complex)
-          if (query.includes(' AND ')) {
-            const conditions = query.split(' AND ');
-            filtered = filtered.filter(item => {
-              return conditions.every(condition => {
-                // Handle !=  nil check
-                if (condition.includes('!= nil')) {
-                  const field = condition.split('!=')[0].trim();
-                  return item[field] != null && item[field] !== undefined;
-                }
-                // Handle equality
-                if (condition.includes('==')) {
-                  const [field, valueOrPlaceholder] = condition
-                    .split('==')
-                    .map(s => s.trim());
-                  let value;
-
-                  if (valueOrPlaceholder.startsWith('$')) {
-                    const argIndex = parseInt(
-                      valueOrPlaceholder.replace('$', ''),
-                      10
-                    );
-                    value = args[argIndex];
-                  } else {
-                    if (valueOrPlaceholder === 'true') value = true;
-                    else if (valueOrPlaceholder === 'false') value = false;
-                    else if (valueOrPlaceholder === 'null') value = null;
-                    else if (!isNaN(valueOrPlaceholder))
-                      value = Number(valueOrPlaceholder);
-                    else value = valueOrPlaceholder.replace(/['"]/g, '');
-                  }
-
-                  if (value === true || value === false) {
-                    return item[field.trim()] === value;
-                  }
-                  return item[field.trim()] === value;
-                }
-                if (condition.includes('>=')) {
-                  const [field, placeholder] = condition
-                    .split('>=')
-                    .map(s => s.trim());
-                  const argIndex = parseInt(placeholder.replace('$', ''), 10);
-                  const value = args[argIndex];
-                  return item[field.trim()] >= value;
-                }
-                if (condition.includes('<=')) {
-                  const [field, placeholder] = condition
-                    .split('<=')
-                    .map(s => s.trim());
-                  const argIndex = parseInt(placeholder.replace('$', ''), 10);
-                  const value = args[argIndex];
-                  return item[field.trim()] <= value;
-                }
-                if (condition.includes('<')) {
-                  const [field, placeholder] = condition
-                    .split('<')
-                    .map(s => s.trim());
-                  const argIndex = parseInt(placeholder.replace('$', ''), 10);
-                  const value = args[argIndex];
-                  return item[field.trim()] < value;
-                }
-                if (condition.includes('>')) {
-                  const [field, placeholder] = condition
-                    .split('>')
-                    .map(s => s.trim());
-                  const argIndex = parseInt(placeholder.replace('$', ''), 10);
-                  const value = args[argIndex];
-                  return item[field.trim()] > value;
-                }
-                return true;
-              });
-            });
-          }
-          // Handle simple equality check with single condition
-          else if (query.includes('==')) {
-            const [field, valueStr] = query.split('==').map(s => s.trim());
-
-            let value;
-            // Check if it's a placeholder ($0, $1, etc) or a literal value
+          // Helper to parse value from placeholder or literal
+          const parseValue = (valueStr) => {
             if (valueStr.startsWith('$')) {
               const argIndex = parseInt(valueStr.replace('$', ''), 10);
-              value = args[argIndex];
-            } else {
-              // Parse literal value
-              if (valueStr === 'true') value = true;
-              else if (valueStr === 'false') value = false;
-              else if (valueStr === 'null') value = null;
-              else if (!isNaN(valueStr)) value = Number(valueStr);
-              else value = valueStr.replace(/['"]/g, ''); // Remove quotes
+              return args[argIndex];
+            }
+            // Parse literal value
+            if (valueStr === 'true') return true;
+            if (valueStr === 'false') return false;
+            if (valueStr === 'null') return null;
+            if (!isNaN(valueStr)) return Number(valueStr);
+            return valueStr.replace(/['"]/g, ''); // Remove quotes
+          };
+
+          // Helper to evaluate a single condition
+          const evaluateCondition = (condition, item) => {
+            // Handle != nil check
+            if (condition.includes('!= nil')) {
+              const field = condition.split('!=')[0].trim();
+              return item[field] != null && item[field] !== undefined;
             }
 
-            filtered = filtered.filter(item => {
-              if (value === true || value === false) {
-                return item[field.trim()] === value;
+            // Handle comparison operators (order matters: >= before >, <= before <)
+            const operators = [
+              { symbol: '==', compare: (a, b) => a === b },
+              { symbol: '>=', compare: (a, b) => a >= b },
+              { symbol: '<=', compare: (a, b) => a <= b },
+              { symbol: '>', compare: (a, b) => a > b },
+              { symbol: '<', compare: (a, b) => a < b },
+            ];
+
+            for (const { symbol, compare } of operators) {
+              if (condition.includes(symbol)) {
+                const [field, valueStr] = condition.split(symbol).map(s => s.trim());
+                const value = parseValue(valueStr);
+                return compare(item[field], value);
               }
-              return item[field.trim()] === value;
-            });
+            }
+
+            return true; // Unknown condition, pass through
+          };
+
+          let filtered = data;
+
+          // Handle AND conditions
+          if (query.includes(' AND ')) {
+            const conditions = query.split(' AND ');
+            filtered = filtered.filter(item => 
+              conditions.every(condition => evaluateCondition(condition, item))
+            );
           }
-          // Handle simple comparison operators
-          else if (query.includes('>=')) {
-            const [field, placeholder] = query.split('>=').map(s => s.trim());
-            const argIndex = parseInt(placeholder.replace('$', ''), 10);
-            const value = args[argIndex];
-            filtered = filtered.filter(item => item[field.trim()] >= value);
-          } else if (query.includes('<=')) {
-            const [field, placeholder] = query.split('<=').map(s => s.trim());
-            const argIndex = parseInt(placeholder.replace('$', ''), 10);
-            const value = args[argIndex];
-            filtered = filtered.filter(item => item[field.trim()] <= value);
-          } else if (query.includes('<')) {
-            const [field, placeholder] = query.split('<').map(s => s.trim());
-            const argIndex = parseInt(placeholder.replace('$', ''), 10);
-            const value = args[argIndex];
-            filtered = filtered.filter(item => item[field.trim()] < value);
-          } else if (query.includes('>')) {
-            const [field, placeholder] = query.split('>').map(s => s.trim());
-            const argIndex = parseInt(placeholder.replace('$', ''), 10);
-            const value = args[argIndex];
-            filtered = filtered.filter(item => item[field.trim()] > value);
+          // Handle single condition
+          else {
+            filtered = filtered.filter(item => evaluateCondition(query, item));
           }
 
           // Handle CONTAINS for strings/arrays
@@ -161,7 +92,7 @@ class MockRealm {
             const [field] = query.split('CONTAINS').map(s => s.trim());
             const searchValue = args[0];
             filtered = filtered.filter(item => {
-              const fieldValue = item[field.trim()];
+              const fieldValue = item[field];
               if (Array.isArray(fieldValue)) {
                 return fieldValue.some(v =>
                   typeof v === 'string' && typeof searchValue === 'string'
@@ -169,13 +100,8 @@ class MockRealm {
                     : v === searchValue
                 );
               }
-              if (
-                typeof fieldValue === 'string' &&
-                typeof searchValue === 'string'
-              ) {
-                return fieldValue
-                  .toLowerCase()
-                  .includes(searchValue.toLowerCase());
+              if (typeof fieldValue === 'string' && typeof searchValue === 'string') {
+                return fieldValue.toLowerCase().includes(searchValue.toLowerCase());
               }
               return false;
             });
