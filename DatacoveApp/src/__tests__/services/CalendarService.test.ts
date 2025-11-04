@@ -132,7 +132,7 @@ describe('CalendarService', () => {
 
       const events = CalendarService.getEventsByDateRange(
         new Date('2025-11-05T00:00:00'),
-        new Date('2025-11-06T23:59:59')
+        new Date('2025-11-06T23:59:59'),
       );
 
       expect(events.length).toBe(2);
@@ -190,7 +190,7 @@ describe('CalendarService', () => {
       expect(updated.title).toBe('Updated Title');
       expect(updated.description).toBe('New description');
       expect(updated.updatedAt.getTime()).toBeGreaterThan(
-        event.createdAt.getTime()
+        event.createdAt.getTime(),
       );
     });
 

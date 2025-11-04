@@ -73,7 +73,7 @@ export class TaskService {
     const filtered = tasks.filtered(
       'externalId == $0 AND source == $1',
       externalId,
-      source
+      source,
     );
 
     return filtered.length > 0 ? filtered[0] : null;
@@ -83,7 +83,7 @@ export class TaskService {
    * Get tasks by source
    */
   static getTasksBySource(
-    source: 'todoist' | 'notion' | 'apple-reminders'
+    source: 'todoist' | 'notion' | 'apple-reminders',
   ): Task[] {
     const db = getDatabase();
     const tasks = db.objects<Task>('Task');
@@ -177,7 +177,7 @@ export class TaskService {
    */
   static updateTask(
     id: Realm.BSON.ObjectId,
-    updates: Partial<TaskInput> & { syncedAt?: Date }
+    updates: Partial<TaskInput> & { syncedAt?: Date },
   ): Task {
     const db = getDatabase();
     const task = db.objectForPrimaryKey<Task>('Task', id);
@@ -236,7 +236,7 @@ export class TaskService {
    * Delete all tasks from a specific source
    */
   static deleteTasksBySource(
-    source: 'todoist' | 'notion' | 'apple-reminders'
+    source: 'todoist' | 'notion' | 'apple-reminders',
   ): number {
     const db = getDatabase();
     const tasks = db.objects<Task>('Task').filtered('source == $0', source);
@@ -256,7 +256,7 @@ export class TaskService {
   static syncTask(
     externalId: string,
     source: 'todoist' | 'notion' | 'apple-reminders',
-    taskData: Omit<TaskInput, 'externalId' | 'source'>
+    taskData: Omit<TaskInput, 'externalId' | 'source'>,
   ): Task {
     const existingTask = this.getTaskByExternalId(externalId, source);
 

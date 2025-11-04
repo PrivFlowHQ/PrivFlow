@@ -71,7 +71,7 @@ export class CalendarService {
    * Get calendar events by source
    */
   static getEventsBySource(
-    source: 'google' | 'outlook' | 'icloud'
+    source: 'google' | 'outlook' | 'icloud',
   ): CalendarEvent[] {
     const db = getDatabase();
     const allEvents = db.objects<CalendarEvent>('CalendarEvent');
@@ -92,14 +92,14 @@ export class CalendarService {
    */
   static getEventByExternalId(
     externalId: string,
-    source: string
+    source: string,
   ): CalendarEvent | null {
     const db = getDatabase();
     const events = db.objects<CalendarEvent>('CalendarEvent');
     const filtered = events.filtered(
       'externalId == $0 AND source == $1',
       externalId,
-      source
+      source,
     );
 
     return filtered.length > 0 ? filtered[0] : null;
@@ -110,7 +110,7 @@ export class CalendarService {
    */
   static updateEvent(
     id: Realm.BSON.ObjectId,
-    updates: Partial<CalendarEventInput> & { syncedAt?: Date }
+    updates: Partial<CalendarEventInput> & { syncedAt?: Date },
   ): CalendarEvent {
     const db = getDatabase();
     const event = db.objectForPrimaryKey<CalendarEvent>('CalendarEvent', id);
@@ -169,7 +169,7 @@ export class CalendarService {
   static syncEvent(
     externalId: string,
     source: 'google' | 'outlook' | 'icloud',
-    eventData: Omit<CalendarEventInput, 'externalId' | 'source'>
+    eventData: Omit<CalendarEventInput, 'externalId' | 'source'>,
   ): CalendarEvent {
     const existingEvent = this.getEventByExternalId(externalId, source);
 

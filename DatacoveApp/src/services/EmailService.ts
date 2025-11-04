@@ -70,14 +70,14 @@ export class EmailService {
    */
   static getEmailByExternalId(
     externalId: string,
-    source: string
+    source: string,
   ): EmailMetadata | null {
     const db = getDatabase();
     const emails = db.objects<EmailMetadata>('EmailMetadata');
     const filtered = emails.filtered(
       'externalId == $0 AND source == $1',
       externalId,
-      source
+      source,
     );
 
     return filtered.length > 0 ? filtered[0] : null;
@@ -212,7 +212,7 @@ export class EmailService {
    */
   static updateEmail(
     id: Realm.BSON.ObjectId,
-    updates: Partial<EmailMetadataInput> & { syncedAt?: Date }
+    updates: Partial<EmailMetadataInput> & { syncedAt?: Date },
   ): EmailMetadata {
     const db = getDatabase();
     const email = db.objectForPrimaryKey<EmailMetadata>('EmailMetadata', id);
@@ -293,7 +293,7 @@ export class EmailService {
   static syncEmail(
     externalId: string,
     source: 'gmail' | 'outlook',
-    emailData: Omit<EmailMetadataInput, 'externalId' | 'source'>
+    emailData: Omit<EmailMetadataInput, 'externalId' | 'source'>,
   ): EmailMetadata {
     const existingEmail = this.getEmailByExternalId(externalId, source);
 

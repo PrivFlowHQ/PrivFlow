@@ -20,7 +20,7 @@ let realmInstance: Realm | null = null;
  * @returns Realm instance
  */
 export const initializeDatabase = async (
-  encryptionKey?: ArrayBuffer
+  encryptionKey?: ArrayBuffer,
 ): Promise<Realm> => {
   if (realmInstance && !realmInstance.isClosed) {
     return realmInstance;
@@ -35,7 +35,7 @@ export const initializeDatabase = async (
     onMigration: (oldRealm, newRealm) => {
       // Handle schema migrations here as we evolve the database
       log.info(
-        `Migrating database from version ${oldRealm.schemaVersion} to ${newRealm.schemaVersion}`
+        `Migrating database from version ${oldRealm.schemaVersion} to ${newRealm.schemaVersion}`,
       );
     },
   };
@@ -58,7 +58,7 @@ export const initializeDatabase = async (
 export const getDatabase = (): Realm => {
   if (!realmInstance || realmInstance.isClosed) {
     throw new Error(
-      'Database not initialized. Call initializeDatabase() first.'
+      'Database not initialized. Call initializeDatabase() first.',
     );
   }
   return realmInstance;
