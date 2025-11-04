@@ -8,6 +8,13 @@ on:
     paths:
       - 'DatacoveApp/**'
       - '.github/workflows/pr-validation.yml'
+  workflow_dispatch:
+    inputs:
+      run_ios_build:
+        description: 'Run iOS build (takes 21 min + macOS runner)'
+        required: false
+        type: boolean
+        default: false
 
 jobs:
   validate:
@@ -111,6 +118,9 @@ jobs:
   ios-build:
     name: Build iOS App (Optional - Blocked by Issue #6)
     runs-on: macos-latest
+    # Disabled by default to save CI resources (21 min + expensive macOS runner)
+    # To run manually: Go to Actions tab → PR Validation → Run workflow → Check "Run iOS build"
+    if: github.event.inputs.run_ios_build == 'true'
     continue-on-error: true  # Don't fail PR if iOS build fails (known blocker)
     
     defaults:
