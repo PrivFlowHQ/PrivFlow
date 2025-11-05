@@ -7,13 +7,17 @@
     "ios": "react-native run-ios",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
+    "lint:md": "markdownlint ../*.md --ignore node_modules --config ../.markdownlint.json",
+    "lint:md:fix": "markdownlint ../*.md --ignore node_modules --config ../.markdownlint.json --fix",
     "format": "prettier --write \"src/**/*.{ts,tsx,js,jsx,json}\"",
+    "format:md": "prettier --write \"../*.md\"",
     "type-check": "tsc --noEmit",
     "test": "jest",
     "test:watch": "jest --watch",
     "test:coverage": "jest --coverage",
     "build": "react-native bundle --platform android --dev false --entry-file index.js --bundle-output android/app/build/index.android.bundle --assets-dest android/app/build",
-    "validate": "npm run type-check && npm run lint && npm run test",
+    "validate": "npm run type-check && npm run lint && npm run lint:md && npm run test",
+    "fix-all": "npm run lint:fix && npm run lint:md:fix && npm run format && npm run format:md",
     "start": "react-native start"
   },
   "dependencies": {
