@@ -77,6 +77,7 @@ DataCove unifies your digital life and uses AI to give you clarity, control, and
 Every feature we build must serve these four principles:
 
 ### **Clarity**
+
 > "I understand my digital life"
 
 - Unified view of all your data
@@ -85,6 +86,7 @@ Every feature we build must serve these four principles:
 - No complexity, just answers
 
 ### **Control**
+
 > "I decide what happens"
 
 - Your data, your rules
@@ -93,6 +95,7 @@ Every feature we build must serve these four principles:
 - Export/delete anytime
 
 ### **Confidence**
+
 > "I trust this system"
 
 - Transparent AI reasoning
@@ -101,6 +104,7 @@ Every feature we build must serve these four principles:
 - Community governance
 
 ### **Empowerment**
+
 > "I achieve more with less stress"
 
 - Proactive recommendations
@@ -115,11 +119,13 @@ Every feature we build must serve these four principles:
 ### **How We Make Money:**
 
 **Freemium Subscription:**
+
 - Free tier: Core value forever
 - Pro tier ($4.99/month): Advanced AI features
 - We aim for 5% conversion rate (95% stay free)
 
 **Why This Model?**
+
 - ✅ Aligns our interests with yours (better product = more subscribers)
 - ✅ No ads (we're not selling your attention)
 - ✅ No data sales (we're not selling your information)
@@ -128,12 +134,14 @@ Every feature we build must serve these four principles:
 ### **What Your Money Goes To:**
 
 For every $4.99 subscription:
+
 - $2.00: AI costs (OpenAI/Anthropic APIs)
 - $1.00: Infrastructure (Azure, servers)
 - $0.50: Payment processing
 - $1.49: Development & support
 
 **We're transparent:** Our profit margin is 30%, which we reinvest in:
+
 - Building new features
 - Supporting free users
 - Community access programs
@@ -144,20 +152,24 @@ For every $4.99 subscription:
 ## 🌟 Community Access Programs
 
 ### **Students**
+
 - ✅ Free Pro access with .edu email
 - ✅ No credit card required
 - ✅ Unlimited duration (as long as enrolled)
 
 ### **Low-Income**
+
 - ✅ Income-based pricing (honor system)
 - ✅ Apply via simple form (no invasive questions)
 - ✅ Approved within 24 hours
 
 ### **Non-Profits**
+
 - ✅ 50% discount for 501(c)(3) organizations
 - ✅ Free for education/health non-profits
 
 ### **Developing Countries**
+
 - ✅ Purchasing Power Parity (PPP) pricing
 - ✅ Example: Pro tier might be $1.99/month in India vs $4.99 in US
 - ✅ Automatic based on location
@@ -171,6 +183,7 @@ For every $4.99 subscription:
 ### **Phase 2: SDK Goes Open Source (Q2 2026)**
 
 **What we'll open-source:**
+
 - ✅ Core data aggregation engine
 - ✅ Offline AI insights logic
 - ✅ Privacy anonymization layer
@@ -178,6 +191,7 @@ For every $4.99 subscription:
 - ✅ React Native UI components
 
 **Why?**
+
 - Build trust through transparency
 - Enable enterprise self-hosting
 - Community-driven innovation
@@ -186,6 +200,7 @@ For every $4.99 subscription:
 **License:** MIT (use it for anything, even commercial)
 
 **What stays proprietary:**
+
 - Backend infrastructure (Azure Functions)
 - Hosted service (convenience, support)
 - Advanced features (proactive notifications, etc.)
@@ -199,17 +214,20 @@ For every $4.99 subscription:
 ### **When we offer B2B (Phase 4, 2027):**
 
 **For Employees:**
+
 - ✅ Same privacy guarantees (company can't see your data)
 - ✅ Opt-in only (never forced)
 - ✅ Personal data stays personal (work calendar ≠ access to personal Gmail)
 
 **For Companies:**
+
 - ✅ Transparent pricing (no hidden fees)
 - ✅ SOC 2 Type II compliance
 - ✅ Self-hosted option (your cloud, your control)
 - ✅ No vendor lock-in (export data anytime)
 
 **What we'll NEVER do:**
+
 - ❌ Sell employee data to employers
 - ❌ Give employers access to individual insights
 - ❌ Force features employees don't want
@@ -231,6 +249,7 @@ For every $4.99 subscription:
 8. **Lock you in** (export everything, switch to competitors easily)
 
 **If we ever consider changing these promises, we will:**
+
 - Give 90-day notice
 - Seek community vote
 - Allow full data export
@@ -245,6 +264,7 @@ For every $4.99 subscription:
 **Situation:** Investor wants us to add ads to increase revenue.
 
 **Our Response:**
+
 - ❌ "No. Ads compromise privacy and user experience."
 - ✅ "We'll find other revenue (enterprise, premium features)."
 - ✅ "If we can't sustain, we'll open-source before selling out."
@@ -254,6 +274,7 @@ For every $4.99 subscription:
 **Situation:** Government requests user data.
 
 **Our Response:**
+
 - ✅ "We don't have it. Data is encrypted on user devices."
 - ✅ "We'll publish transparency reports of all requests."
 - ✅ "We'll fight legally for user privacy."
@@ -263,6 +284,7 @@ For every $4.99 subscription:
 **Situation:** Big Tech wants to buy DataCove.
 
 **Our Response:**
+
 - ✅ "Only if they honor our promises."
 - ✅ "User vote required (51% approval)."
 - ✅ "If terms change, users get 90-day notice + data export."
@@ -272,6 +294,7 @@ For every $4.99 subscription:
 ## 💪 How You Can Hold Us Accountable
 
 **Transparency Dashboard** (Live soon):
+
 - Current user count
 - Revenue breakdown
 - Open issues/roadmap
@@ -279,21 +302,24 @@ For every $4.99 subscription:
 - Downtime history
 
 **Annual Reports:**
+
 - Financial transparency
 - Privacy audit results
 - Carbon footprint
 - Community impact
 
 **Public Board Meetings:**
+
 - Quarterly livestreams
 - Q&A with founders
 - Roadmap discussions
 - Vote on major decisions
 
 **Contact Us:**
-- Email: privacy@datacove.app
-- Report concerns: trust@datacove.app
-- Suggest features: feedback@datacove.app
+
+- Email: <<privacy@datacove.app>>
+- Report concerns: <<trust@datacove.app>>
+- Suggest features: <<feedback@datacove.app>>
 
 ---
 
@@ -316,6 +342,7 @@ For every $4.99 subscription:
 By using DataCove, you're not just organizing your life - you're supporting a vision of technology that respects humanity.
 
 Together, we're proving that:
+
 - Privacy and convenience can coexist
 - Free tiers can be generous
 - Open source can be sustainable
