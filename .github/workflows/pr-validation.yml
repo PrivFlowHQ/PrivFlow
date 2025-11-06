@@ -1,4 +1,4 @@
-name: PR Validation
+﻿name: PR Validation
 
 on:
   pull_request:
@@ -6,7 +6,7 @@ on:
       - master
       - main
     paths:
-      - 'DatacoveApp/**'
+      - 'PrivFlowApp/**'
       - '.github/workflows/pr-validation.yml'
   workflow_dispatch:
     inputs:
@@ -23,7 +23,7 @@ jobs:
     
     defaults:
       run:
-        working-directory: DatacoveApp
+        working-directory: PrivFlowApp
 
     steps:
       - name: Checkout code
@@ -34,7 +34,7 @@ jobs:
         with:
           node-version: '20'
           cache: 'npm'
-          cache-dependency-path: DatacoveApp/package-lock.json
+          cache-dependency-path: PrivFlowApp/package-lock.json
 
       - name: Install dependencies
         run: npm ci
@@ -65,7 +65,7 @@ jobs:
     
     defaults:
       run:
-        working-directory: DatacoveApp
+        working-directory: PrivFlowApp
 
     steps:
       - name: Checkout code
@@ -76,7 +76,7 @@ jobs:
         with:
           node-version: '20'
           cache: 'npm'
-          cache-dependency-path: DatacoveApp/package-lock.json
+          cache-dependency-path: PrivFlowApp/package-lock.json
 
       - name: Install dependencies
         run: npm ci
@@ -112,20 +112,20 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: app-debug
-          path: DatacoveApp/android/app/build/outputs/apk/debug/app-debug.apk
+          path: PrivFlowApp/android/app/build/outputs/apk/debug/app-debug.apk
           retention-days: 7
 
   ios-build:
     name: Build iOS App (Optional - Blocked by Issue #6)
     runs-on: macos-latest
     # Disabled by default to save CI resources (21 min + expensive macOS runner)
-    # To run manually: Go to Actions tab → PR Validation → Run workflow → Check "Run iOS build"
+    # To run manually: Go to Actions tab -> PR Validation -> Run workflow -> Check "Run iOS build"
     if: github.event.inputs.run_ios_build == 'true'
     continue-on-error: true  # Don't fail PR if iOS build fails (known blocker)
     
     defaults:
       run:
-        working-directory: DatacoveApp
+        working-directory: PrivFlowApp
 
     steps:
       - name: Checkout code
@@ -136,7 +136,7 @@ jobs:
         with:
           node-version: '20'
           cache: 'npm'
-          cache-dependency-path: DatacoveApp/package-lock.json
+          cache-dependency-path: PrivFlowApp/package-lock.json
 
       - name: Install dependencies
         run: npm ci
@@ -149,8 +149,8 @@ jobs:
       - name: Build iOS App
         run: |
           cd ios
-          xcodebuild -workspace DatacoveApp.xcworkspace \
-            -scheme DatacoveApp \
+          xcodebuild -workspace PrivFlowApp.xcworkspace \
+            -scheme PrivFlowApp \
             -configuration Debug \
             -sdk iphonesimulator \
             -derivedDataPath build \
@@ -175,7 +175,7 @@ jobs:
         run: npm install -g markdownlint-cli
 
       - name: Lint markdown files
-        run: markdownlint '**/*.md' --ignore node_modules --ignore DatacoveApp/node_modules
+        run: markdownlint '**/*.md' --ignore node_modules --ignore PrivFlowApp/node_modules
 
   status-check:
     name: All Checks Passed
@@ -190,8 +190,9 @@ jobs:
           if [ "${{ needs.validate.result }}" != "success" ] || \
              [ "${{ needs.android-build.result }}" != "success" ] || \
              [ "${{ needs.markdown-lint.result }}" != "success" ]; then
-            echo "❌ Some checks failed. Please fix the issues before merging."
+            echo "Some checks failed. Please fix the issues before merging."
             exit 1
           fi
-          echo "✅ All required validation checks passed!"
-          echo "ℹ️  Note: iOS build is optional until Issue #6 is resolved."
+          echo "All required validation checks passed!"
+          echo "Note: iOS build is optional until Issue #6 is resolved."
+

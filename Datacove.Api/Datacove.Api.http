@@ -1,6 +1,0 @@
-@Datacove.Api_HostAddress = http://localhost:5159
-
-GET {{Datacove.Api_HostAddress}}/weatherforecast/
-Accept: application/json
-
-###

@@ -1,0 +1,6 @@
+@Privflow.Api_HostAddress = http://localhost:5159
+
+GET {{Privflow.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
