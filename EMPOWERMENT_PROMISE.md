@@ -317,9 +317,9 @@ For every $4.99 subscription:
 
 **Contact Us:**
 
-- Email: <<privacy@PrivFlow.app>>
-- Report concerns: <<trust@PrivFlow.app>>
-- Suggest features: <<feedback@PrivFlow.app>>
+- Email: [privacy@PrivFlow.app](mailto:privacy@PrivFlow.app)
+- Report concerns: [trust@PrivFlow.app](mailto:trust@PrivFlow.app)
+- Suggest features: [feedback@PrivFlow.app](mailto:feedback@PrivFlow.app)
 
 ---
 
