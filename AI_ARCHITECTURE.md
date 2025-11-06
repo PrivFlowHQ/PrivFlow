@@ -1,46 +1,46 @@
-# DataCove AI Architecture
+﻿# PrivFlow AI Architecture
 
 > Privacy-first, offline-capable AI insights for unified digital life management
 
 ---
 
-## 🎯 Mission-Aligned Design
+## ðŸŽ¯ Mission-Aligned Design
 
 **Core Principle:** Users maintain **Control** over their data while receiving **Clarity** through AI insights, building **Confidence** in privacy, leading to **Empowerment**.
 
 ---
 
-## 🏗️ System Architecture
+## ðŸ—ï¸ System Architecture
 
 ### High-Level Flow
 
 ```mermaid
 graph TD
-    A[📱 Mobile App - Realm DB] -->|Has Internet?| B{Network Check}
+    A[ðŸ“± Mobile App - Realm DB] -->|Has Internet?| B{Network Check}
     B -->|Yes| C[Online Mode]
     B -->|No| D[Offline Mode]
     
-    C -->|User Data| E[🛡️ Anonymization Layer]
-    E -->|Aggregated Data| F[☁️ Azure Backend API]
+    C -->|User Data| E[ðŸ›¡ï¸ Anonymization Layer]
+    E -->|Aggregated Data| F[â˜ï¸ Azure Backend API]
     F -->|API Call| G{Provider Selection}
     
-    G -->|Premium| H[🤖 GPT-4/Claude]
-    G -->|Free Tier| I[🤖 Gemini]
+    G -->|Premium| H[ðŸ¤– GPT-4/Claude]
+    G -->|Free Tier| I[ðŸ¤– Gemini]
     G -->|All Down| D
     
     H -->|Insights| F
     I -->|Insights| F
     F -->|Return| A
     
-    D -->|Local Logic| J[📊 Smart Templates Engine]
+    D -->|Local Logic| J[ðŸ“Š Smart Templates Engine]
     J -->|Insights| A
     
-    A -->|Display| K[👤 User]
+    A -->|Display| K[ðŸ‘¤ User]
 ```
 
 ---
 
-## 🔒 Privacy Architecture
+## ðŸ”’ Privacy Architecture
 
 ### Data Flow Layers
 
@@ -48,12 +48,12 @@ graph TD
 
 ```text
 Realm Database (AES-256 Encrypted)
-├─ Raw email content
-├─ Full calendar details  
-├─ Complete task descriptions
-└─ All personal identifiers (names, emails, etc.)
+â”œâ”€ Raw email content
+â”œâ”€ Full calendar details  
+â”œâ”€ Complete task descriptions
+â””â”€ All personal identifiers (names, emails, etc.)
 
-❌ NEVER leaves device
+âŒ NEVER leaves device
 ```
 
 #### Layer 2: Anonymization (On-Device)
@@ -66,20 +66,20 @@ const anonymizedData = {
     times: ['09:00', '14:00', '16:00'],
     durations: [60, 30, 45],
     categories: ['work', 'personal', 'work']
-    // ❌ NO: attendees, subjects, locations
+    // âŒ NO: attendees, subjects, locations
   },
   emails: {
     count: 12,
     unreadCount: 5,
     priorityCount: 5,
     categories: ['work', 'personal', 'newsletter']
-    // ❌ NO: senders, subjects, bodies
+    // âŒ NO: senders, subjects, bodies
   },
   tasks: {
     count: 7,
     dueToday: 2,
     priorities: ['high', 'medium', 'low', ...],
-    // ❌ NO: descriptions, assignees
+    // âŒ NO: descriptions, assignees
   }
 };
 ```
@@ -88,19 +88,19 @@ const anonymizedData = {
 
 ```text
 Azure Backend API
-├─ Receives: Aggregated counts + timestamps
-├─ Sends: Anonymized data → LLM
-├─ Stores: Insights only (no raw data)
-└─ Logs: Audit trail (what was requested, when)
+â”œâ”€ Receives: Aggregated counts + timestamps
+â”œâ”€ Sends: Anonymized data â†’ LLM
+â”œâ”€ Stores: Insights only (no raw data)
+â””â”€ Logs: Audit trail (what was requested, when)
 
-✅ Zero PII storage
-✅ 7-day data retention
-✅ Full audit logs
+âœ… Zero PII storage
+âœ… 7-day data retention
+âœ… Full audit logs
 ```
 
 ---
 
-## 🧠 Hybrid Intelligence System
+## ðŸ§  Hybrid Intelligence System
 
 ### Three-Tier Fallback Strategy
 
@@ -129,15 +129,15 @@ Azure Backend API
 - **Speed:** Instant (<100ms)
 - **Example Output:**
   > "Your day at a glance:
-  > • 3 meetings (9am, 2pm, 4pm)
-  > • 12 unread emails (5 high priority)
-  > • 7 pending tasks (2 due today)
+  > â€¢ 3 meetings (9am, 2pm, 4pm)
+  > â€¢ 12 unread emails (5 high priority)
+  > â€¢ 7 pending tasks (2 due today)
   >
   > Pattern detected: Your Mondays are typically 40% busier than average. Consider blocking focus time for email before your first meeting."
 
 ---
 
-## 🎛️ Offline Intelligence Engine
+## ðŸŽ›ï¸ Offline Intelligence Engine
 
 ### Smart Templates System
 
@@ -184,66 +184,66 @@ if (meetings.today > 3 && firstMeeting.time > 10) {
 
 ---
 
-## ☁️ Azure Backend Architecture
+## â˜ï¸ Azure Backend Architecture
 
 ### Infrastructure Components
 
 ```text
-Azure Resource Group: datacove-prod
-├─ Azure Functions (Serverless API)
-│  ├─ /insights/generate (POST)
-│  ├─ /insights/history (GET)
-│  ├─ /user/preferences (GET/PUT)
-│  └─ /providers/status (GET)
-│
-├─ Azure Cosmos DB
-│  ├─ Users collection (auth + preferences)
-│  ├─ Insights collection (history, 7-day TTL)
-│  └─ Analytics collection (usage metrics)
-│
-├─ Azure Key Vault
-│  ├─ OpenAI API key
-│  ├─ Anthropic API key
-│  ├─ Gemini API key
-│  └─ JWT signing secret
-│
-├─ Azure Application Insights
-│  ├─ Performance monitoring
-│  ├─ Error tracking
-│  └─ Usage analytics
-│
-└─ Azure Redis Cache
-   ├─ Rate limiting (per-user quotas)
-   ├─ Response caching (reduce LLM costs)
-   └─ Session management
+Azure Resource Group: PrivFlow-prod
+â”œâ”€ Azure Functions (Serverless API)
+â”‚  â”œâ”€ /insights/generate (POST)
+â”‚  â”œâ”€ /insights/history (GET)
+â”‚  â”œâ”€ /user/preferences (GET/PUT)
+â”‚  â””â”€ /providers/status (GET)
+â”‚
+â”œâ”€ Azure Cosmos DB
+â”‚  â”œâ”€ Users collection (auth + preferences)
+â”‚  â”œâ”€ Insights collection (history, 7-day TTL)
+â”‚  â””â”€ Analytics collection (usage metrics)
+â”‚
+â”œâ”€ Azure Key Vault
+â”‚  â”œâ”€ OpenAI API key
+â”‚  â”œâ”€ Anthropic API key
+â”‚  â”œâ”€ Gemini API key
+â”‚  â””â”€ JWT signing secret
+â”‚
+â”œâ”€ Azure Application Insights
+â”‚  â”œâ”€ Performance monitoring
+â”‚  â”œâ”€ Error tracking
+â”‚  â””â”€ Usage analytics
+â”‚
+â””â”€ Azure Redis Cache
+   â”œâ”€ Rate limiting (per-user quotas)
+   â”œâ”€ Response caching (reduce LLM costs)
+   â””â”€ Session management
 ```
 
 ---
 
-## 🔄 Request Flow (Detailed)
+## ðŸ”„ Request Flow (Detailed)
 
 ### Online Insight Generation
 
 ```text
 1. USER ACTION
-   └─ User opens app or requests insight
+   â””â”€ User opens app or requests insight
 
 2. LOCAL CHECK
-   ├─ Is internet available?
-   │  ├─ No → Use Offline Engine
-   │  └─ Yes → Continue
-   └─ Has user enabled AI?
-      ├─ No → Use Offline Engine
-      └─ Yes → Continue
+   â”œâ”€ Is internet available?
+   â”‚  â”œâ”€ No â†’ Use Offline Engine
+   â”‚  â””â”€ Yes â†’ Continue
+   â””â”€ Has user enabled AI?
+      â”œâ”€ No â†’ Use Offline Engine
+      â””â”€ Yes â†’ Continue
 
 3. DATA AGGREGATION (On-Device)
-   └─ CalendarService.getToday()
-   └─ EmailService.getUnread()
-   └─ TaskService.getPending()
-   └─ Anonymize() → Strip PII
+   â””â”€ CalendarService.getToday()
+   â””â”€ EmailService.getUnread()
+   â””â”€ TaskService.getPending()
+   â””â”€ Anonymize() â†’ Strip PII
 
 4. API REQUEST
-   POST https://api.datacove.app/insights/generate
+   POST https://api.PrivFlow.app/insights/generate
    Headers:
      Authorization: Bearer <JWT>
      X-Device-ID: <UUID>
@@ -254,28 +254,28 @@ Azure Resource Group: datacove-prod
      }
 
 5. BACKEND PROCESSING
-   ├─ Authenticate user (JWT)
-   ├─ Check quota (free: 5/day, paid: unlimited)
-   ├─ Check cache (Redis - save $$$)
-   ├─ If cache miss:
-   │  ├─ Select provider (user preference + health check)
-   │  ├─ Build prompt (structured, privacy-aware)
-   │  ├─ Call LLM API
-   │  ├─ Parse response
-   │  └─ Cache result (30 min TTL)
-   └─ Return insight
+   â”œâ”€ Authenticate user (JWT)
+   â”œâ”€ Check quota (free: 5/day, paid: unlimited)
+   â”œâ”€ Check cache (Redis - save $$$)
+   â”œâ”€ If cache miss:
+   â”‚  â”œâ”€ Select provider (user preference + health check)
+   â”‚  â”œâ”€ Build prompt (structured, privacy-aware)
+   â”‚  â”œâ”€ Call LLM API
+   â”‚  â”œâ”€ Parse response
+   â”‚  â””â”€ Cache result (30 min TTL)
+   â””â”€ Return insight
 
 6. DEVICE DISPLAY
-   └─ Show insight with:
-      ├─ Content (natural language)
-      ├─ Confidence score (0-100%)
-      ├─ Data used indicator ("Based on 3 meetings, 12 emails")
-      └─ Provider badge (GPT-4/Claude/Gemini)
+   â””â”€ Show insight with:
+      â”œâ”€ Content (natural language)
+      â”œâ”€ Confidence score (0-100%)
+      â”œâ”€ Data used indicator ("Based on 3 meetings, 12 emails")
+      â””â”€ Provider badge (GPT-4/Claude/Gemini)
 ```
 
 ---
 
-## 🎯 LLM Provider Strategy
+## ðŸŽ¯ LLM Provider Strategy
 
 ### Multi-Provider Configuration
 
@@ -317,9 +317,9 @@ const providers = {
 
 ```text
 User's Chosen Provider
-  ↓ (if unavailable)
+  â†“ (if unavailable)
 Fallback Provider (next best)
-  ↓ (if unavailable)
+  â†“ (if unavailable)
 Offline Engine (always works)
 ```
 
@@ -331,20 +331,20 @@ Offline Engine (always works)
 
 ---
 
-## 📊 Freemium Model Implementation
+## ðŸ“Š Freemium Model Implementation
 
 ### Tier Comparison
 
-| Feature | Free Forever | DataCove Pro |
+| Feature | Free Forever | PrivFlow Pro |
 |---------|--------------|--------------|
-| **Offline Insights** | ✅ Unlimited | ✅ Unlimited |
+| **Offline Insights** | âœ… Unlimited | âœ… Unlimited |
 | **Online AI Insights** | 5 per day (Gemini) | Unlimited (GPT-4/Claude) |
 | **Provider Choice** | Gemini only | All providers |
-| **Conversational AI** | ❌ | ✅ |
-| **Proactive Notifications** | ❌ | ✅ |
+| **Conversational AI** | âŒ | âœ… |
+| **Proactive Notifications** | âŒ | âœ… |
 | **Insights History** | 7 days | Unlimited |
 | **Pattern Detection** | Basic | Advanced |
-| **Priority Support** | ❌ | ✅ |
+| **Priority Support** | âŒ | âœ… |
 | **Price** | $0 | $4.99/month or $49/year |
 
 ### Usage Tracking
@@ -376,27 +376,27 @@ async function checkQuota(userId: string): Promise<boolean> {
 
 ---
 
-## 🔐 Security & Compliance
+## ðŸ” Security & Compliance
 
 ### Data Protection Measures
 
 **Encryption:**
 
-- ✅ At rest: AES-256 (Realm DB on device)
-- ✅ In transit: TLS 1.3 (HTTPS)
-- ✅ Backups: Encrypted (Azure Storage)
+- âœ… At rest: AES-256 (Realm DB on device)
+- âœ… In transit: TLS 1.3 (HTTPS)
+- âœ… Backups: Encrypted (Azure Storage)
 
 **Authentication:**
 
-- ✅ Device-level: PIN/Biometric
-- ✅ API-level: JWT tokens (15min expiry)
-- ✅ Refresh tokens: Secure storage (Keychain/Keystore)
+- âœ… Device-level: PIN/Biometric
+- âœ… API-level: JWT tokens (15min expiry)
+- âœ… Refresh tokens: Secure storage (Keychain/Keystore)
 
 **Compliance:**
 
-- ✅ GDPR: Data export, deletion, consent
-- ✅ CCPA: Do not sell, opt-out
-- ✅ SOC 2 Type II: Audit trail, access controls
+- âœ… GDPR: Data export, deletion, consent
+- âœ… CCPA: Do not sell, opt-out
+- âœ… SOC 2 Type II: Audit trail, access controls
 
 **Audit Logging:**
 
@@ -414,7 +414,7 @@ interface AuditLog {
 
 ---
 
-## 📈 Performance & Optimization
+## ðŸ“ˆ Performance & Optimization
 
 ### Caching Strategy
 
@@ -422,14 +422,14 @@ interface AuditLog {
 
 ```text
 Level 1: Device Cache (5 min TTL)
-  └─ Most recent insight for instant display
+  â””â”€ Most recent insight for instant display
 
 Level 2: Redis Cache (30 min TTL)
-  └─ Similar queries from other users
-  └─ Saves LLM costs (huge!)
+  â””â”€ Similar queries from other users
+  â””â”€ Saves LLM costs (huge!)
 
 Level 3: Cosmos DB (7 days)
-  └─ Historical insights for trends
+  â””â”€ Historical insights for trends
 ```
 
 **Cost Optimization:**
@@ -456,7 +456,7 @@ await redis.set(cacheKey, insight, ttl=1800);
 
 ---
 
-## 🔮 Future Enhancements
+## ðŸ”® Future Enhancements
 
 ### Phase 2+
 
@@ -487,7 +487,7 @@ await redis.set(cacheKey, insight, ttl=1800);
 
 ---
 
-## 📚 References
+## ðŸ“š References
 
 - [OpenAI API Documentation](https://platform.openai.com/docs)
 - [Anthropic Claude API](https://docs.anthropic.com)
@@ -499,4 +499,5 @@ await redis.set(cacheKey, insight, ttl=1800);
 
 **Last Updated:** November 5, 2025  
 **Version:** 1.0  
-**Maintained by:** DataCove Engineering Team
+**Maintained by:** PrivFlow Engineering Team
+
