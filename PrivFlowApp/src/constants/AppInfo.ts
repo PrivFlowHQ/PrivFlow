@@ -8,17 +8,17 @@ export const APP_INFO = {
   description:
     'AI-powered clarity for all your data—making life more meaningful, confident, and stress-free.',
   version: '0.0.1',
-  
+
   mission: {
     title: 'Our Mission',
     text: 'To unlock personal potential by transforming everyday data into a clear, confident, and controlled path to empowerment.',
   },
-  
+
   vision: {
     title: 'What We Do',
     text: 'PrivFlow uses AI to tackle all your data in one place—calendars, emails, finances, health, and more—giving you a holistic understanding of your life. We help you make your daily life more meaningful and stress-free through data-driven insights, with privacy at the core.',
   },
-  
+
   principles: {
     title: 'Core Principles (CCCE)',
     items: [
@@ -26,7 +26,7 @@ export const APP_INFO = {
         key: 'clarity',
         title: 'Clarity',
         description:
-          'Gain a crystal-clear understanding of your life\'s patterns and behaviors across all your data sources.',
+          "Gain a crystal-clear understanding of your life's patterns and behaviors across all your data sources.",
         icon: '💎',
       },
       {
@@ -52,14 +52,14 @@ export const APP_INFO = {
       },
     ],
   },
-  
+
   privacy: {
     title: 'Privacy First',
     text: 'All your personal data is stored locally on your device. We only use cloud-based AI for analyzing recent data patterns to provide insights—ensuring you remain in complete control of your information.',
   },
-  
+
   team: {
     title: 'Built with Partnership',
-    text: 'PrivFlow is the result of a unique collaboration between human vision and AI partnership. Created by Sidharth Sharma with GitHub Copilot as a development partner, this project represents our shared belief that technology should serve humanity by respecting privacy, empowering individuals, and making life more meaningful. Together, we\'re working to set an example of how AI can be used responsibly to change the world for the better—one person at a time.',
+    text: "PrivFlow is the result of a unique collaboration between human vision and AI partnership. Created by Sidharth Sharma with GitHub Copilot as a development partner, this project represents our shared belief that technology should serve humanity by respecting privacy, empowering individuals, and making life more meaningful. Together, we're working to set an example of how AI can be used responsibly to change the world for the better—one person at a time.",
   },
 };

@@ -23,22 +23,26 @@
 ## Checklist - Files to Update
 
 ### 📁 Repository & Organization (Manual - GitHub)
+
 - [ ] Repository name: DataCove → Privflow
 - [ ] Organization name: DataCoveHQ → PrivflowHQ
 - [ ] Update repository description
 - [ ] Update GitHub topics/tags
 
 ### 📝 Root Documentation
+
 - [x] README.md
 - [x] CONTRIBUTING.md
 - [x] check-domains.js (cleanup after rename)
 
 ### 🏗️ Strategic Documentation
+
 - [ ] AI_ARCHITECTURE.md
 - [ ] EMPOWERMENT_PROMISE.md
 - [ ] ENTERPRISE_STRATEGY.md
 
 ### 📱 Mobile App (DatacoveApp → PrivflowApp)
+
 - [ ] Folder rename: DatacoveApp/ → PrivflowApp/
 - [ ] package.json - name
 - [ ] package-lock.json - name
@@ -50,6 +54,7 @@
 - [ ] onboard.bat
 
 ### 🍎 iOS Specific
+
 - [ ] Podfile - target name
 - [ ] project.pbxproj - ALL occurrences
 - [ ] DatacoveApp.xcscheme
@@ -60,6 +65,7 @@
 - [ ] Xcode project rename: DatacoveApp.xcodeproj → PrivflowApp.xcodeproj
 
 ### 🤖 Android Specific
+
 - [ ] settings.gradle - rootProject.name
 - [ ] app/build.gradle - namespace & applicationId
 - [ ] strings.xml - app_name
@@ -68,21 +74,25 @@
 - [ ] Folder rename: android/app/src/main/java/com/datacoveapp/ → com/privflow/app/
 
 ### 🔧 Backend API
+
 - [ ] Folder rename: Datacove.Api/ → Privflow.Api/
 - [ ] Datacove.Api.csproj → Privflow.Api.csproj
 - [ ] Datacove.Api.http file
 - [ ] Namespace updates in C# files
 
 ### 📦 Source Code
+
 - [ ] src/models/index.ts - comment
 - [ ] src/utils/logger.ts - comment
 - [ ] src/database.ts - comments
 
 ### ⚙️ CI/CD & GitHub
+
 - [ ] .github/workflows/pr-validation.yml - paths & commands
 - [ ] .github/BRANCH_PROTECTION.md - URLs
 
 ### 🧪 Tests
+
 - [ ] Update test file references
 - [ ] Update mock references
 
@@ -91,6 +101,7 @@
 ## Post-Rename Tasks
 
 ### ✅ Validation
+
 - [ ] Run `npm run lint` in PrivflowApp/
 - [ ] Run `npm run lint:md:fix` for markdown
 - [ ] Run `npm test` to verify tests pass
@@ -99,6 +110,7 @@
 - [ ] Verify git status shows expected changes
 
 ### 📋 GitHub Updates (After Merge)
+
 - [ ] Update repository name on GitHub
 - [ ] Update organization name on GitHub
 - [ ] Update issue templates
@@ -106,12 +118,14 @@
 - [ ] Verify all issue links still work
 
 ### 🌐 Domain & Email Setup
+
 - [ ] Configure DNS for privflow.ai
-- [ ] Set up Microsoft 365 email (sidharth@privflow.ai)
+- [ ] Set up Microsoft 365 email (<sidharth@privflow.ai>)
 - [ ] Create email aliases (hello@, support@, dev@)
 - [ ] Configure redirects for other domains
 
 ### 📱 App Store Preparation
+
 - [ ] Update bundle identifiers in Apple Developer
 - [ ] Update bundle identifiers in Google Play Console
 - [ ] Prepare new app store listings
@@ -163,4 +177,4 @@
 
 ---
 
-**Let's make history, partner! 🚀**
+Let's make history, partner! 🚀
