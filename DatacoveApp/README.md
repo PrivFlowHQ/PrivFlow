@@ -1,12 +1,12 @@
-# Datacove
+# Privflow
 
-This repository contains the mobile application for Datacove.
+This repository contains the mobile application for Privflow.
 
 ## Mission
 
 **To unlock personal potential by transforming everyday data into a clear, confident, and controlled path to empowerment.**
 
-We aim to empower individuals to make quicker, more informed, and stress-free decisions by providing deep insights into their personal data. Datacove securely analyzes data from a variety of sources, including calendars, emails, financial institutions (like loans and mortgages), and lifestyle apps (like Strava), to identify patterns and behaviors.
+We aim to empower individuals to make quicker, more informed, and stress-free decisions by providing deep insights into their personal data. Privflow securely analyzes data from a variety of sources, including calendars, emails, financial institutions (like loans and mortgages), and lifestyle apps (like Strava), to identify patterns and behaviors.
 
 ## Core Principles (CCCE)
 
@@ -24,7 +24,7 @@ We are committed to user privacy. All personal data is stored locally on the use
 ```mermaid
 graph TD
     subgraph User's Device
-        A[Calendar] --> B{Datacove App};
+        A[Calendar] --> B{Privflow App};
         C[Emails] --> B;
         D[Financial Apps] --> B;
         E[Strava] --> B;
@@ -53,7 +53,7 @@ For details on our phased rollout, please see the [Rollout Plan](./docs/ROLLOUT_
 
 ### Setup
 
-For a quick setup, run the setup script from the root of the `DatacoveApp` directory:
+For a quick setup, run the setup script from the root of the `PrivflowApp` directory:
 
 ```sh
 ./setup.sh

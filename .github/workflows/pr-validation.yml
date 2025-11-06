@@ -6,7 +6,7 @@ on:
       - master
       - main
     paths:
-      - 'DatacoveApp/**'
+      - 'PrivflowApp/**'
       - '.github/workflows/pr-validation.yml'
   workflow_dispatch:
     inputs:
@@ -23,7 +23,7 @@ jobs:
     
     defaults:
       run:
-        working-directory: DatacoveApp
+        working-directory: PrivflowApp
 
     steps:
       - name: Checkout code
@@ -34,7 +34,7 @@ jobs:
         with:
           node-version: '20'
           cache: 'npm'
-          cache-dependency-path: DatacoveApp/package-lock.json
+          cache-dependency-path: PrivflowApp/package-lock.json
 
       - name: Install dependencies
         run: npm ci
@@ -65,7 +65,7 @@ jobs:
     
     defaults:
       run:
-        working-directory: DatacoveApp
+        working-directory: PrivflowApp
 
     steps:
       - name: Checkout code
@@ -76,7 +76,7 @@ jobs:
         with:
           node-version: '20'
           cache: 'npm'
-          cache-dependency-path: DatacoveApp/package-lock.json
+          cache-dependency-path: PrivflowApp/package-lock.json
 
       - name: Install dependencies
         run: npm ci
@@ -112,7 +112,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: app-debug
-          path: DatacoveApp/android/app/build/outputs/apk/debug/app-debug.apk
+          path: PrivflowApp/android/app/build/outputs/apk/debug/app-debug.apk
           retention-days: 7
 
   ios-build:
@@ -125,7 +125,7 @@ jobs:
     
     defaults:
       run:
-        working-directory: DatacoveApp
+        working-directory: PrivflowApp
 
     steps:
       - name: Checkout code
@@ -136,7 +136,7 @@ jobs:
         with:
           node-version: '20'
           cache: 'npm'
-          cache-dependency-path: DatacoveApp/package-lock.json
+          cache-dependency-path: PrivflowApp/package-lock.json
 
       - name: Install dependencies
         run: npm ci
@@ -149,8 +149,8 @@ jobs:
       - name: Build iOS App
         run: |
           cd ios
-          xcodebuild -workspace DatacoveApp.xcworkspace \
-            -scheme DatacoveApp \
+          xcodebuild -workspace PrivflowApp.xcworkspace \
+            -scheme PrivflowApp \
             -configuration Debug \
             -sdk iphonesimulator \
             -derivedDataPath build \
@@ -175,7 +175,7 @@ jobs:
         run: npm install -g markdownlint-cli
 
       - name: Lint markdown files
-        run: markdownlint '**/*.md' --ignore node_modules --ignore DatacoveApp/node_modules
+        run: markdownlint '**/*.md' --ignore node_modules --ignore PrivflowApp/node_modules
 
   status-check:
     name: All Checks Passed

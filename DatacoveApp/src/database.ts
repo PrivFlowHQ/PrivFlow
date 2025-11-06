@@ -5,7 +5,7 @@ import { log } from './utils/logger';
 /**
  * Database Configuration
  *
- * This file initializes and configures the Realm database for Datacove.
+ * This file initializes and configures the Realm database for Privflow.
  * All user data is stored locally with AES-256 encryption.
  */
 
@@ -42,7 +42,7 @@ export const initializeDatabase = async (
 
   try {
     realmInstance = await Realm.open(config);
-    log.info('Datacove database initialized successfully');
+    log.info('Privflow database initialized successfully');
     return realmInstance;
   } catch (error) {
     log.error('Failed to initialize database', { error });

@@ -159,7 +159,7 @@ git commit -m "your message"
 ### "Module not found" errors
 
 ```powershell
-cd DatacoveApp
+cd PrivflowApp
 npm install
 ```
 

@@ -1,4 +1,4 @@
-package com.datacoveapp
+package com.privflow.app
 
 import android.app.Application
 import com.facebook.react.PackageList

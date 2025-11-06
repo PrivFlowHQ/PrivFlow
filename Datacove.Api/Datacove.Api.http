@@ -1,6 +1,6 @@
-@Datacove.Api_HostAddress = http://localhost:5159
+@Privflow.Api_HostAddress = http://localhost:5159
 
-GET {{Datacove.Api_HostAddress}}/weatherforecast/
+GET {{Privflow.Api_HostAddress}}/weatherforecast/
 Accept: application/json
 
 ###

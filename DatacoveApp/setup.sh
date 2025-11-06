@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# This script is for new developers to set up the Datacove project.
+# This script is for new developers to set up the Privflow project.
 
 # Install npm dependencies
 echo "Installing npm dependencies..."

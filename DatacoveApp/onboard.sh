@@ -1,11 +1,11 @@
 #!/bin/bash
 
-# Datacove Developer Onboarding Script
+# Privflow Developer Onboarding Script
 # This script sets up your development environment automatically
 
 echo "╔══════════════════════════════════════════════════════════════╗"
 echo "║                                                              ║"
-echo "║              Welcome to Datacove! 🌊                         ║"
+echo "║              Welcome to Privflow! 🌊                         ║"
 echo "║                                                              ║"
 echo "║  Mission: Transform everyday data into clarity, control,    ║"
 echo "║           confidence, and empowerment through AI             ║"

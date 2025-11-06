@@ -1,10 +1,10 @@
 @echo off
-REM Datacove Developer Onboarding Script (Windows)
+REM Privflow Developer Onboarding Script (Windows)
 REM This script sets up your development environment automatically
 
 echo ================================================================
 echo.
-echo               Welcome to Datacove! 🌊
+echo                Welcome to Privflow! 🌊
 echo.
 echo   Mission: Transform everyday data into clarity, control,
 echo            confidence, and empowerment through AI
