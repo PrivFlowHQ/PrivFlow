@@ -15,9 +15,9 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "13B07F861A680F5B00A75B9A"
-               BuildableName = "DatacoveApp.app"
-               BlueprintName = "DatacoveApp"
-               ReferencedContainer = "container:DatacoveApp.xcodeproj">
+               BuildableName = "PrivflowApp.app"
+               BlueprintName = "PrivflowApp"
+               ReferencedContainer = "container:PrivflowApp.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
       </BuildActionEntries>
@@ -33,9 +33,9 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "00E356ED1AD99517003FC87E"
-               BuildableName = "DatacoveAppTests.xctest"
-               BlueprintName = "DatacoveAppTests"
-               ReferencedContainer = "container:DatacoveApp.xcodeproj">
+               BuildableName = "PrivflowAppTests.xctest"
+               BlueprintName = "PrivflowAppTests"
+               ReferencedContainer = "container:PrivflowApp.xcodeproj">
             </BuildableReference>
          </TestableReference>
       </Testables>
@@ -55,9 +55,9 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "13B07F861A680F5B00A75B9A"
-            BuildableName = "DatacoveApp.app"
-            BlueprintName = "DatacoveApp"
-            ReferencedContainer = "container:DatacoveApp.xcodeproj">
+            BuildableName = "PrivflowApp.app"
+            BlueprintName = "PrivflowApp"
+            ReferencedContainer = "container:PrivflowApp.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </LaunchAction>
@@ -72,9 +72,9 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "13B07F861A680F5B00A75B9A"
-            BuildableName = "DatacoveApp.app"
-            BlueprintName = "DatacoveApp"
-            ReferencedContainer = "container:DatacoveApp.xcodeproj">
+            BuildableName = "PrivflowApp.app"
+            BlueprintName = "PrivflowApp"
+            ReferencedContainer = "container:PrivflowApp.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </ProfileAction>
