@@ -45,6 +45,9 @@ jobs:
       - name: Run linter
         run: npm run lint
 
+      - name: Lint markdown files
+        run: npm run lint:md
+
       - name: Run tests
         run: npm run test
 

@@ -7,14 +7,19 @@
     "ios": "react-native run-ios",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
+    "lint:md": "markdownlint ../*.md ../.github/*.md --ignore node_modules --config ../.markdownlint.json",
+    "lint:md:fix": "markdownlint ../*.md ../.github/*.md --ignore node_modules --config ../.markdownlint.json --fix",
     "format": "prettier --write \"src/**/*.{ts,tsx,js,jsx,json}\"",
+    "format:md": "prettier --write \"../*.md\"",
     "type-check": "tsc --noEmit",
     "test": "jest",
     "test:watch": "jest --watch",
     "test:coverage": "jest --coverage",
     "build": "react-native bundle --platform android --dev false --entry-file index.js --bundle-output android/app/build/index.android.bundle --assets-dest android/app/build",
-    "validate": "npm run type-check && npm run lint && npm run test",
-    "start": "react-native start"
+    "validate": "npm run type-check && npm run lint && npm run lint:md && npm run test",
+    "fix-all": "npm run lint:fix && npm run lint:md:fix && npm run format && npm run format:md",
+    "start": "react-native start",
+    "prepare": "husky"
   },
   "dependencies": {
     "@react-native/new-app-screen": "0.82.1",
@@ -45,7 +50,9 @@
     "eslint-plugin-prettier": "^5.5.4",
     "eslint-plugin-react": "^7.37.5",
     "eslint-plugin-react-native": "^5.0.0",
+    "husky": "^9.1.7",
     "jest": "^29.6.3",
+    "lint-staged": "^16.2.6",
     "markdownlint-cli": "^0.45.0",
     "prettier": "^3.3.3",
     "react-test-renderer": "19.1.1",
@@ -53,5 +60,20 @@
   },
   "engines": {
     "node": ">=20"
+  },
+  "lint-staged": {
+    "*.{ts,tsx,js,jsx}": [
+      "eslint --fix",
+      "prettier --write"
+    ],
+    "*.json": [
+      "prettier --write"
+    ],
+    "../*.md": [
+      "markdownlint --fix --config ../.markdownlint.json"
+    ],
+    "../.github/*.md": [
+      "markdownlint --fix --config ../.markdownlint.json"
+    ]
   }
 }
