@@ -86,3 +86,4 @@ domain-checker.py
 
 # Internal strategy documents (never commit)
 PRIVACY_POSITIONING.md
+SECURITY_ARCHITECTURE.md
