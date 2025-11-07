@@ -2,7 +2,7 @@
  * Tests for useBackgroundBlur Hook
  */
 
-import { renderHook, act } from '@testing-library/react-hooks';
+import { renderHook, act } from '@testing-library/react-native';
 import { AppState, AppStateStatus } from 'react-native';
 import { useBackgroundBlur } from '../../hooks/useBackgroundBlur';
 
