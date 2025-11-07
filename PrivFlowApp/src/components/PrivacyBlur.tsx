@@ -1,0 +1,72 @@
+/**
+ * PrivacyBlur Component
+ *
+ * Full-screen blur overlay that appears when app goes to background.
+ * Prevents sensitive content from appearing in app switcher preview.
+ *
+ * Features:
+ * - Automatic activation when app backgrounds
+ * - Configurable blur intensity
+ * - Zero performance impact when not visible
+ * - Native blur on iOS, fallback on Android
+ *
+ * Usage:
+ * ```tsx
+ * <PrivacyBlur />
+ * ```
+ */
+
+import React from 'react';
+import { StyleSheet, View } from 'react-native';
+import { BlurView } from '@react-native-community/blur';
+import { useBackgroundBlur } from '../hooks/useBackgroundBlur';
+
+interface PrivacyBlurProps {
+  /**
+   * Blur intensity (0-100)
+   * @default 90
+   */
+  blurAmount?: number;
+
+  /**
+   * Blur type for iOS
+   * @default 'light'
+   */
+  blurType?: 'dark' | 'light' | 'xlight';
+}
+
+/**
+ * Full-screen blur overlay for privacy protection
+ */
+export const PrivacyBlur: React.FC<PrivacyBlurProps> = ({
+  blurAmount = 90,
+  blurType = 'light',
+}) => {
+  const isInBackground = useBackgroundBlur();
+
+  // Only render when app is in background
+  if (!isInBackground) {
+    return null;
+  }
+
+  return (
+    <View style={styles.container} pointerEvents="none">
+      <BlurView
+        style={styles.absolute}
+        blurType={blurType}
+        blurAmount={blurAmount}
+        reducedTransparencyFallbackColor="white"
+      />
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: {
+    ...StyleSheet.absoluteFillObject,
+    zIndex: 9999, // Ensure blur is on top of all content
+  },
+  absolute: {
+    ...StyleSheet.absoluteFillObject,
+  },
+});
