@@ -6,7 +6,7 @@ module.exports = {
     '**/?(*.)+(spec|test).[jt]s?(x)',
   ],
   transformIgnorePatterns: [
-    'node_modules/(?!(@react-native|react-native|realm|@realm)/)',
+    'node_modules/(?!(@react-native|react-native|realm|@realm|@react-navigation|react-native-gesture-handler|@react-native-async-storage)/)',
   ],
   moduleNameMapper: {
     '^realm$': '<rootDir>/__mocks__/realm.js',
