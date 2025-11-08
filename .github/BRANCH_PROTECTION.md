@@ -8,7 +8,7 @@ Run these commands to set up branch protection (requires admin access):
 
 ```bash
 # Enable branch protection with required status checks
-gh api repos/PrivflowHQ/Privflow/branches/master/protection \
+gh api repos/PrivFlowHQ/PrivFlow/branches/master/protection \
   --method PUT \
   --field required_status_checks='{"strict":true,"contexts":["Validate React Native App","Validate Markdown Documentation","All Checks Passed"]}' \
   --field enforce_admins=false \
@@ -22,7 +22,7 @@ gh api repos/PrivflowHQ/Privflow/branches/master/protection \
 
 If you prefer to configure via the GitHub web interface:
 
-1. Go to: `https://github.com/PrivflowHQ/Privflow/settings/branches`
+1. Go to: `https://github.com/PrivFlowHQ/PrivFlow/settings/branches`
 2. Click **Add rule** or edit existing rule for `master`
 3. Configure the following settings:
 
