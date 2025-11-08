@@ -20,6 +20,7 @@
 import ReactNativeBiometrics from 'react-native-biometrics';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { encryptData, decryptData } from '../utils/encryption';
+import { log } from '../utils/logger';
 
 // Storage keys (all encrypted)
 const STORAGE_KEYS = {
@@ -74,7 +75,7 @@ class BiometricAuthService {
 
       return { available, biometryType: type };
     } catch (error) {
-      console.error('Error checking biometric availability:', error);
+      log.error('Error checking biometric availability:', { error });
       return { available: false, biometryType: 'None' };
     }
   }
@@ -108,7 +109,7 @@ class BiometricAuthService {
       const decrypted = await decryptData(encryptedValue);
       return decrypted === 'true';
     } catch (error) {
-      console.error('Error checking biometric enabled status:', error);
+      log.error('Error checking biometric enabled status:', { error });
       return false;
     }
   }
@@ -165,7 +166,7 @@ class BiometricAuthService {
         return false;
       }
     } catch (error: any) {
-      console.error('Biometric authentication error:', error);
+      log.error('Biometric authentication error:', { error });
       
       // If user cancelled, don't increment failed attempts
       if (error.message?.includes('cancelled') || error.message?.includes('User canceled')) {
@@ -189,7 +190,7 @@ class BiometricAuthService {
       const decrypted = await decryptData(encryptedValue);
       return parseInt(decrypted, 10) || 0;
     } catch (error) {
-      console.error('Error getting failed attempts:', error);
+      log.error('Error getting failed attempts:', { error });
       return 0;
     }
   }
@@ -230,7 +231,7 @@ class BiometricAuthService {
       const decrypted = await decryptData(encryptedValue);
       return decrypted === 'true';
     } catch (error) {
-      console.error('Error checking lockout status:', error);
+      log.error('Error checking lockout status:', { error });
       return false;
     }
   }
@@ -243,7 +244,7 @@ class BiometricAuthService {
     await AsyncStorage.setItem(STORAGE_KEYS.LOCKOUT_STATUS, encrypted);
     
     // TODO: Issue #72 - Send email notification about lockout
-    console.warn('SECURITY ALERT: Account locked due to 3 failed biometric attempts');
+    log.warn('SECURITY ALERT: Account locked due to 3 failed biometric attempts');
   }
 
   /**
@@ -266,7 +267,7 @@ class BiometricAuthService {
       const decrypted = await decryptData(encryptedValue);
       return parseInt(decrypted, 10) || AUTO_LOCK_OPTIONS.FIVE_MINUTES;
     } catch (error) {
-      console.error('Error getting auto-lock timeout:', error);
+      log.error('Error getting auto-lock timeout:', { error });
       return AUTO_LOCK_OPTIONS.FIVE_MINUTES;
     }
   }
@@ -299,7 +300,7 @@ class BiometricAuthService {
       const decrypted = await decryptData(encryptedValue);
       return parseInt(decrypted, 10) || Date.now();
     } catch (error) {
-      console.error('Error getting last auth time:', error);
+      log.error('Error getting last auth time:', { error });
       return Date.now();
     }
   }
