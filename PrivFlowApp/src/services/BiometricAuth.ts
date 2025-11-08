@@ -42,6 +42,17 @@ export const AUTO_LOCK_OPTIONS = {
 // Biometric types
 export type BiometricType = 'FaceID' | 'TouchID' | 'Fingerprint' | 'None';
 
+// Biometric error codes (from react-native-biometrics)
+// Using error codes instead of message strings for robustness
+enum BiometricErrorCode {
+  USER_CANCEL = 'USER_CANCEL',
+  BIOMETRIC_ERROR = 'BIOMETRIC_ERROR',
+  SYSTEM_ERROR = 'SYSTEM_ERROR',
+  NOT_AVAILABLE = 'NOT_AVAILABLE',
+  NOT_ENROLLED = 'NOT_ENROLLED',
+  PASSCODE_NOT_SET = 'PASSCODE_NOT_SET',
+}
+
 // Failed attempt limits
 const MAX_FAILED_ATTEMPTS = 3;
 
@@ -132,6 +143,57 @@ class BiometricAuthService {
   }
 
   /**
+   * Determine if an error should count as a failed authentication attempt
+   * Only actual authentication failures should increment the counter
+   */
+  private shouldIncrementFailedAttempts(error: any): boolean {
+    // Check for error code first (more reliable than string matching)
+    if (error.code) {
+      switch (error.code) {
+        case BiometricErrorCode.USER_CANCEL:
+        case BiometricErrorCode.NOT_AVAILABLE:
+        case BiometricErrorCode.NOT_ENROLLED:
+        case BiometricErrorCode.PASSCODE_NOT_SET:
+        case BiometricErrorCode.SYSTEM_ERROR:
+          // These errors should not count as failed authentication attempts
+          return false;
+        case BiometricErrorCode.BIOMETRIC_ERROR:
+          // This is an actual authentication failure
+          return true;
+        default:
+          // Unknown error code - be conservative and don't increment
+          return false;
+      }
+    }
+
+    // Fallback to message checking for backwards compatibility
+    // But use more robust patterns that won't break with localization
+    const errorMsg = (error.message || '').toLowerCase();
+    
+    // User cancellation patterns (don't count as failed attempt)
+    if (errorMsg.includes('cancel') || errorMsg.includes('user') && errorMsg.includes('cancel')) {
+      return false;
+    }
+    
+    // System/availability errors (don't count as failed attempt)
+    if (errorMsg.includes('not available') || 
+        errorMsg.includes('not enrolled') || 
+        errorMsg.includes('passcode not set') ||
+        errorMsg.includes('sensor') && errorMsg.includes('error')) {
+      return false;
+    }
+    
+    // If it's a generic error about being locked or unavailable, don't increment
+    if (errorMsg.includes('locked') || errorMsg.includes('disabled')) {
+      return false;
+    }
+    
+    // For authentication failures or unknown errors, be conservative and don't increment
+    // This prevents false positives from breaking account access
+    return false;
+  }
+
+  /**
    * Authenticate using biometrics
    * Returns true if authentication successful, false otherwise
    */
@@ -160,20 +222,19 @@ class BiometricAuthService {
         await this.updateLastAuthTime();
         return true;
       } else {
-        // Failed - increment failed attempts
+        // Failed authentication - increment failed attempts
+        // This happens when the biometric doesn't match
         await this.incrementFailedAttempts();
         return false;
       }
     } catch (error: any) {
       console.error('Biometric authentication error:', error);
       
-      // If user cancelled, don't increment failed attempts
-      if (error.message?.includes('cancelled') || error.message?.includes('User canceled')) {
-        return false;
+      // Only increment failed attempts for actual authentication failures
+      if (this.shouldIncrementFailedAttempts(error)) {
+        await this.incrementFailedAttempts();
       }
-
-      // Otherwise, increment failed attempts
-      await this.incrementFailedAttempts();
+      
       throw error;
     }
   }

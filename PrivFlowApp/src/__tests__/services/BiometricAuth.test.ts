@@ -172,6 +172,130 @@ describe('BiometricAuth Service', () => {
 
       await expect(biometricAuth.authenticate()).rejects.toThrow('not available');
     });
+
+    it('should not increment failed attempts on user cancellation with error code', async () => {
+      const mockBiometrics = ReactNativeBiometrics as jest.Mocked<typeof ReactNativeBiometrics>;
+      mockBiometrics.prototype.isSensorAvailable = jest.fn().mockResolvedValue({
+        available: true,
+        biometryType: 'FaceID',
+      });
+      mockBiometrics.prototype.simplePrompt = jest.fn().mockRejectedValue({
+        code: 'USER_CANCEL',
+        message: 'User cancelled biometric authentication',
+      });
+
+      (AsyncStorage.getItem as jest.Mock).mockImplementation((key: string) => {
+        if (key.includes('lockout')) return Promise.resolve(Buffer.from('false').toString('base64'));
+        if (key.includes('failed_attempts')) return Promise.resolve(Buffer.from('1').toString('base64'));
+        return Promise.resolve(null);
+      });
+
+      await expect(biometricAuth.authenticate()).rejects.toThrow();
+      
+      // Should NOT increment failed attempts (check that only 1 setItem call was made for fetching, not updating)
+      const setItemCalls = (AsyncStorage.setItem as jest.Mock).mock.calls;
+      const failedAttemptsCalls = setItemCalls.filter((call: any[]) => call[0].includes('failed_attempts'));
+      expect(failedAttemptsCalls.length).toBe(0); // No increment
+    });
+
+    it('should not increment failed attempts on biometric not available error', async () => {
+      const mockBiometrics = ReactNativeBiometrics as jest.Mocked<typeof ReactNativeBiometrics>;
+      mockBiometrics.prototype.isSensorAvailable = jest.fn().mockResolvedValue({
+        available: true,
+        biometryType: 'FaceID',
+      });
+      mockBiometrics.prototype.simplePrompt = jest.fn().mockRejectedValue({
+        code: 'NOT_AVAILABLE',
+        message: 'Biometric sensor not available',
+      });
+
+      (AsyncStorage.getItem as jest.Mock).mockImplementation((key: string) => {
+        if (key.includes('lockout')) return Promise.resolve(Buffer.from('false').toString('base64'));
+        if (key.includes('failed_attempts')) return Promise.resolve(Buffer.from('1').toString('base64'));
+        return Promise.resolve(null);
+      });
+
+      await expect(biometricAuth.authenticate()).rejects.toThrow();
+      
+      // Should NOT increment failed attempts
+      const setItemCalls = (AsyncStorage.setItem as jest.Mock).mock.calls;
+      const failedAttemptsCalls = setItemCalls.filter((call: any[]) => call[0].includes('failed_attempts'));
+      expect(failedAttemptsCalls.length).toBe(0);
+    });
+
+    it('should increment failed attempts on actual biometric authentication failure', async () => {
+      const mockBiometrics = ReactNativeBiometrics as jest.Mocked<typeof ReactNativeBiometrics>;
+      mockBiometrics.prototype.isSensorAvailable = jest.fn().mockResolvedValue({
+        available: true,
+        biometryType: 'FaceID',
+      });
+      mockBiometrics.prototype.simplePrompt = jest.fn().mockRejectedValue({
+        code: 'BIOMETRIC_ERROR',
+        message: 'Biometric authentication failed',
+      });
+
+      (AsyncStorage.getItem as jest.Mock).mockImplementation((key: string) => {
+        if (key.includes('lockout')) return Promise.resolve(Buffer.from('false').toString('base64'));
+        if (key.includes('failed_attempts')) return Promise.resolve(Buffer.from('1').toString('base64'));
+        return Promise.resolve(null);
+      });
+
+      await expect(biometricAuth.authenticate()).rejects.toThrow();
+      
+      // Should increment failed attempts
+      const setItemCalls = (AsyncStorage.setItem as jest.Mock).mock.calls;
+      const failedAttemptsCalls = setItemCalls.filter((call: any[]) => call[0].includes('failed_attempts'));
+      expect(failedAttemptsCalls.length).toBeGreaterThan(0);
+    });
+
+    it('should not increment failed attempts for unknown error codes (conservative approach)', async () => {
+      const mockBiometrics = ReactNativeBiometrics as jest.Mocked<typeof ReactNativeBiometrics>;
+      mockBiometrics.prototype.isSensorAvailable = jest.fn().mockResolvedValue({
+        available: true,
+        biometryType: 'FaceID',
+      });
+      mockBiometrics.prototype.simplePrompt = jest.fn().mockRejectedValue({
+        code: 'UNKNOWN_ERROR_CODE',
+        message: 'Some unknown error',
+      });
+
+      (AsyncStorage.getItem as jest.Mock).mockImplementation((key: string) => {
+        if (key.includes('lockout')) return Promise.resolve(Buffer.from('false').toString('base64'));
+        if (key.includes('failed_attempts')) return Promise.resolve(Buffer.from('1').toString('base64'));
+        return Promise.resolve(null);
+      });
+
+      await expect(biometricAuth.authenticate()).rejects.toThrow();
+      
+      // Should NOT increment failed attempts (conservative approach)
+      const setItemCalls = (AsyncStorage.setItem as jest.Mock).mock.calls;
+      const failedAttemptsCalls = setItemCalls.filter((call: any[]) => call[0].includes('failed_attempts'));
+      expect(failedAttemptsCalls.length).toBe(0);
+    });
+
+    it('should handle errors with no error code using message fallback', async () => {
+      const mockBiometrics = ReactNativeBiometrics as jest.Mocked<typeof ReactNativeBiometrics>;
+      mockBiometrics.prototype.isSensorAvailable = jest.fn().mockResolvedValue({
+        available: true,
+        biometryType: 'FaceID',
+      });
+      mockBiometrics.prototype.simplePrompt = jest.fn().mockRejectedValue({
+        message: 'User canceled authentication',
+      });
+
+      (AsyncStorage.getItem as jest.Mock).mockImplementation((key: string) => {
+        if (key.includes('lockout')) return Promise.resolve(Buffer.from('false').toString('base64'));
+        if (key.includes('failed_attempts')) return Promise.resolve(Buffer.from('1').toString('base64'));
+        return Promise.resolve(null);
+      });
+
+      await expect(biometricAuth.authenticate()).rejects.toThrow();
+      
+      // Should NOT increment failed attempts (cancellation detected via message)
+      const setItemCalls = (AsyncStorage.setItem as jest.Mock).mock.calls;
+      const failedAttemptsCalls = setItemCalls.filter((call: any[]) => call[0].includes('failed_attempts'));
+      expect(failedAttemptsCalls.length).toBe(0);
+    });
   });
 
   describe('Failed Attempts & Lockout', () => {
