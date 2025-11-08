@@ -10,7 +10,7 @@ import { log } from './logger';
 
 const ENCRYPTION_KEY_SERVICE = 'com.privflow.app.encryption';
 const ENCRYPTION_KEY_USERNAME = 'realm-encryption-key';
-const KEY_SIZE_BYTES = 64; // 512 bits for AES-256
+const KEY_SIZE_BYTES = 64; // 64-byte encryption key for Realm (used for AES-256 and HMAC validation)
 
 /**
  * Generate a cryptographically secure 64-byte encryption key
