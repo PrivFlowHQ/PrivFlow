@@ -19,6 +19,8 @@
 
 import ReactNativeBiometrics from 'react-native-biometrics';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { encryptData, decryptData } from '../utils/encryption';
+import { log } from '../utils/logger';
 
 // Storage keys (stored in AsyncStorage which is sandboxed per-app)
 const STORAGE_KEYS = {
@@ -40,6 +42,17 @@ export const AUTO_LOCK_OPTIONS = {
 
 // Biometric types
 export type BiometricType = 'FaceID' | 'TouchID' | 'Fingerprint' | 'None';
+
+// Biometric error codes (from react-native-biometrics)
+// Using error codes instead of message strings for robustness
+enum BiometricErrorCode {
+  USER_CANCEL = 'USER_CANCEL',
+  BIOMETRIC_ERROR = 'BIOMETRIC_ERROR',
+  SYSTEM_ERROR = 'SYSTEM_ERROR',
+  NOT_AVAILABLE = 'NOT_AVAILABLE',
+  NOT_ENROLLED = 'NOT_ENROLLED',
+  PASSCODE_NOT_SET = 'PASSCODE_NOT_SET',
+}
 
 // Failed attempt limits
 const MAX_FAILED_ATTEMPTS = 3;
@@ -73,7 +86,7 @@ class BiometricAuthService {
 
       return { available, biometryType: type };
     } catch (error) {
-      console.error('Error checking biometric availability:', error);
+      log.error('Error checking biometric availability:', { error });
       return { available: false, biometryType: 'None' };
     }
   }
@@ -104,7 +117,7 @@ class BiometricAuthService {
       const value = await AsyncStorage.getItem(STORAGE_KEYS.BIOMETRIC_ENABLED);
       return value === 'true';
     } catch (error) {
-      console.error('Error checking biometric enabled status:', error);
+      log.error('Error checking biometric enabled status:', { error });
       return false;
     }
   }
@@ -123,6 +136,57 @@ class BiometricAuthService {
   async disableBiometric(): Promise<void> {
     await AsyncStorage.setItem(STORAGE_KEYS.BIOMETRIC_ENABLED, 'false');
     await this.resetFailedAttempts();
+  }
+
+  /**
+   * Determine if an error should count as a failed authentication attempt
+   * Only actual authentication failures should increment the counter
+   */
+  private shouldIncrementFailedAttempts(error: any): boolean {
+    // Check for error code first (more reliable than string matching)
+    if (error.code) {
+      switch (error.code) {
+        case BiometricErrorCode.USER_CANCEL:
+        case BiometricErrorCode.NOT_AVAILABLE:
+        case BiometricErrorCode.NOT_ENROLLED:
+        case BiometricErrorCode.PASSCODE_NOT_SET:
+        case BiometricErrorCode.SYSTEM_ERROR:
+          // These errors should not count as failed authentication attempts
+          return false;
+        case BiometricErrorCode.BIOMETRIC_ERROR:
+          // This is an actual authentication failure
+          return true;
+        default:
+          // Unknown error code - be conservative and don't increment
+          return false;
+      }
+    }
+
+    // Fallback to message checking for backwards compatibility
+    // But use more robust patterns that won't break with localization
+    const errorMsg = (error.message || '').toLowerCase();
+    
+    // User cancellation patterns (don't count as failed attempt)
+    if (errorMsg.includes('cancel') || errorMsg.includes('user') && errorMsg.includes('cancel')) {
+      return false;
+    }
+    
+    // System/availability errors (don't count as failed attempt)
+    if (errorMsg.includes('not available') || 
+        errorMsg.includes('not enrolled') || 
+        errorMsg.includes('passcode not set') ||
+        errorMsg.includes('sensor') && errorMsg.includes('error')) {
+      return false;
+    }
+    
+    // If it's a generic error about being locked or unavailable, don't increment
+    if (errorMsg.includes('locked') || errorMsg.includes('disabled')) {
+      return false;
+    }
+    
+    // For authentication failures or unknown errors, be conservative and don't increment
+    // This prevents false positives from breaking account access
+    return false;
   }
 
   /**
@@ -154,20 +218,19 @@ class BiometricAuthService {
         await this.updateLastAuthTime();
         return true;
       } else {
-        // Failed - increment failed attempts
+        // Failed authentication - increment failed attempts
+        // This happens when the biometric doesn't match
         await this.incrementFailedAttempts();
         return false;
       }
     } catch (error: any) {
-      console.error('Biometric authentication error:', error);
+      log.error('Biometric authentication error:', { error });
       
-      // If user cancelled, don't increment failed attempts
-      if (error.message?.includes('cancelled') || error.message?.includes('User canceled')) {
-        return false;
+      // Only increment failed attempts for actual authentication failures
+      if (this.shouldIncrementFailedAttempts(error)) {
+        await this.incrementFailedAttempts();
       }
-
-      // Otherwise, increment failed attempts
-      await this.incrementFailedAttempts();
+      
       throw error;
     }
   }
@@ -182,7 +245,7 @@ class BiometricAuthService {
 
       return parseInt(value, 10) || 0;
     } catch (error) {
-      console.error('Error getting failed attempts:', error);
+      log.error('Error getting failed attempts:', { error });
       return 0;
     }
   }
@@ -218,7 +281,7 @@ class BiometricAuthService {
       const value = await AsyncStorage.getItem(STORAGE_KEYS.LOCKOUT_STATUS);
       return value === 'true';
     } catch (error) {
-      console.error('Error checking lockout status:', error);
+      log.error('Error checking lockout status:', { error });
       return false;
     }
   }
@@ -230,7 +293,7 @@ class BiometricAuthService {
     await AsyncStorage.setItem(STORAGE_KEYS.LOCKOUT_STATUS, 'true');
     
     // TODO: Issue #72 - Send email notification about lockout
-    console.warn('SECURITY ALERT: Account locked due to 3 failed biometric attempts');
+    log.warn('SECURITY ALERT: Account locked due to 3 failed biometric attempts');
   }
 
   /**
@@ -251,7 +314,7 @@ class BiometricAuthService {
 
       return parseInt(value, 10) || AUTO_LOCK_OPTIONS.FIVE_MINUTES;
     } catch (error) {
-      console.error('Error getting auto-lock timeout:', error);
+      log.error('Error getting auto-lock timeout:', { error });
       return AUTO_LOCK_OPTIONS.FIVE_MINUTES;
     }
   }
@@ -281,7 +344,7 @@ class BiometricAuthService {
 
       return parseInt(value, 10) || Date.now();
     } catch (error) {
-      console.error('Error getting last auth time:', error);
+      log.error('Error getting last auth time:', { error });
       return Date.now();
     }
   }

@@ -1,6 +1,6 @@
-# Contributing to Privflow 🌊
+# Contributing to PrivFlow 🌊
 
-Thank you for your interest in contributing to Privflow! This guide will help you understand our mission, architecture, and how to contribute effectively.
+Thank you for your interest in contributing to PrivFlow! This guide will help you understand our mission, architecture, and how to contribute effectively.
 
 ---
 
@@ -25,11 +25,11 @@ Modern life creates a **data overload paradox**: We generate massive amounts of 
 
 ### Real-World Impact
 
-**Before Privflow:**
+**Before PrivFlow:**
 
 > "I have 3 calendar apps, 2 email accounts, tasks in 4 different places, and I still forget important deadlines. I'm constantly reacting instead of planning."
 
-**With Privflow:**
+**With PrivFlow:**
 
 > "I see all my commitments in one place. AI tells me when I'm overcommitting, suggests when to tackle my biggest tasks, and helps me actually stay on top of everything."
 
@@ -154,7 +154,7 @@ interface Insight {
 
 ### 1. **Find an Issue**
 
-Browse our [GitHub Issues](https://github.com/PrivflowHQ/Privflow/issues) for work:
+Browse our [GitHub Issues](https://github.com/PrivFlowHQ/PrivFlow/issues) for work:
 
 - **Good First Issues:** Tagged `good first issue`
 - **Phase 1 (Current):** Tagged `phase-1`
@@ -165,8 +165,8 @@ Browse our [GitHub Issues](https://github.com/PrivflowHQ/Privflow/issues) for wo
 
 ```bash
 # Clone the repo
-git clone https://github.com/PrivflowHQ/Privflow.git
-cd Privflow/PrivflowApp
+git clone https://github.com/PrivFlowHQ/PrivFlow.git
+cd PrivFlow/PrivFlowApp
 
 # Run automated onboarding
 ./onboard.sh       # macOS/Linux
@@ -177,7 +177,7 @@ onboard.bat        # Windows
 npm run validate   # Should pass all checks
 ```
 
-See [PrivflowApp/README.md](./PrivflowApp/README.md) for detailed setup instructions.
+See [PrivFlowApp/README.md](./PrivFlowApp/README.md) for detailed setup instructions.
 
 ### 3. **Create a Feature Branch**
 
@@ -432,8 +432,8 @@ function filterTasks(filter: any) {
 ### Documentation
 
 - [Project README](./README.md) - Overview
-- [PrivflowApp README](./PrivflowApp/README.md) - Setup
-- [Development Guide](./PrivflowApp/DEVELOPMENT.md) - Commands
+- [PrivFlowApp README](./PrivFlowApp/README.md) - Setup
+- [Development Guide](./PrivFlowApp/DEVELOPMENT.md) - Commands
 
 ### External APIs
 
@@ -487,4 +487,4 @@ You're now part of building something that will genuinely help people take contr
 
 ---
 
-_Questions? Open a [GitHub Discussion](https://github.com/PrivflowHQ/Privflow/discussions) or comment on a related issue._
+_Questions? Open a [GitHub Discussion](https://github.com/PrivFlowHQ/PrivFlow/discussions) or comment on a related issue._

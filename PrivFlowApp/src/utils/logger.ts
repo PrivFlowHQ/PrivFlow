@@ -1,7 +1,7 @@
 /**
  * Secure logging utility using Winston
  * Provides structured logging with appropriate log levels
- * for Privflow's CCCE principles (Clarity, Control, Confidence, Empowerment)
+ * for PrivFlow's CCCE principles (Clarity, Control, Confidence, Empowerment)
  */
 
 import winston from 'winston';

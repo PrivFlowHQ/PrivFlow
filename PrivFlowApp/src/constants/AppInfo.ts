@@ -62,4 +62,8 @@ export const APP_INFO = {
     title: 'Built with Partnership',
     text: "PrivFlow is the result of a unique collaboration between human vision and AI partnership. Created by Sidharth Sharma with GitHub Copilot as a development partner, this project represents our shared belief that technology should serve humanity by respecting privacy, empowering individuals, and making life more meaningful. Together, we're working to set an example of how AI can be used responsibly to change the world for the better—one person at a time.",
   },
+
+  contact: {
+    supportEmail: 'support@privflow.com',
+  },
 };
