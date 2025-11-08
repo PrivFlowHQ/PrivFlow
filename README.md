@@ -79,6 +79,13 @@ See our [GitHub Issues](https://github.com/PrivflowHQ/Privflow/issues) for detai
 - 💻 [Development Guide](./PrivflowApp/DEVELOPMENT.md) - Commands and workflow reference
 - 📋 [GitHub Issues](https://github.com/PrivflowHQ/Privflow/issues) - Roadmap, features, bugs
 
+### Legal & Privacy
+
+- 🔒 [Privacy Policy](./docs/legal/PRIVACY_POLICY.md) - How we handle your data
+- 📜 [Terms of Service](./docs/legal/TERMS_OF_SERVICE.md) - Terms governing app use
+- 🍪 [Cookie Policy](./docs/legal/COOKIE_POLICY.md) - Cookie usage (web component)
+- 📱 [App Store Submission Guide](./docs/APP_STORE_SUBMISSION.md) - Guide for app store submissions
+
 ## 🤝 Contributing
 
 We welcome contributions! Here's how to get started:
