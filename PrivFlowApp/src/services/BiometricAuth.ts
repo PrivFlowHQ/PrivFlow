@@ -1,0 +1,341 @@
+/**
+ * BiometricAuth Service
+ * 
+ * Handles biometric authentication (Face ID, Touch ID, Fingerprint) for app-level security.
+ * Closes the password reuse security gap identified in PR #64 security review.
+ * 
+ * CCCE Principles:
+ * - Control: User controls when biometric is required (can disable with warning)
+ * - Context: Adapts to device capabilities (Face ID vs Touch ID vs Fingerprint)
+ * - Privacy: Failed attempts stored locally, encrypted, never sent to cloud
+ * - Empowerment: Protects against weak/known device PIN attacks
+ * 
+ * Security Model:
+ * - Max 3 failed attempts before permanent lockout
+ * - Auto-lock after configurable inactivity (1/5/15/30 minutes)
+ * - Biometric is SEPARATE from device unlock (closes password reuse gap)
+ * - Lockout requires email recovery (prevents brute force)
+ */
+
+import ReactNativeBiometrics from 'react-native-biometrics';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { encryptData, decryptData } from '../utils/encryption';
+
+// Storage keys (all encrypted)
+const STORAGE_KEYS = {
+  BIOMETRIC_ENABLED: 'biometric_enabled',
+  FAILED_ATTEMPTS: 'biometric_failed_attempts',
+  LOCKOUT_STATUS: 'biometric_lockout',
+  AUTO_LOCK_TIMEOUT: 'biometric_auto_lock_timeout',
+  LAST_AUTH_TIME: 'biometric_last_auth',
+};
+
+// Auto-lock timeout options (in minutes)
+export const AUTO_LOCK_OPTIONS = {
+  ONE_MINUTE: 1,
+  FIVE_MINUTES: 5,
+  FIFTEEN_MINUTES: 15,
+  THIRTY_MINUTES: 30,
+  DISABLED: -1,
+};
+
+// Biometric types
+export type BiometricType = 'FaceID' | 'TouchID' | 'Fingerprint' | 'None';
+
+// Failed attempt limits
+const MAX_FAILED_ATTEMPTS = 3;
+
+export interface BiometricStatus {
+  available: boolean;
+  biometryType: BiometricType;
+  enabled: boolean;
+  lockedOut: boolean;
+  failedAttempts: number;
+}
+
+class BiometricAuthService {
+  private rnBiometrics: ReactNativeBiometrics;
+
+  constructor() {
+    this.rnBiometrics = new ReactNativeBiometrics();
+  }
+
+  /**
+   * Check if biometric authentication is available on this device
+   */
+  async isBiometricAvailable(): Promise<{ available: boolean; biometryType: BiometricType }> {
+    try {
+      const { available, biometryType } = await this.rnBiometrics.isSensorAvailable();
+      
+      let type: BiometricType = 'None';
+      if (available && biometryType) {
+        type = biometryType as BiometricType;
+      }
+
+      return { available, biometryType: type };
+    } catch (error) {
+      console.error('Error checking biometric availability:', error);
+      return { available: false, biometryType: 'None' };
+    }
+  }
+
+  /**
+   * Get current biometric status (enabled, locked out, failed attempts)
+   */
+  async getStatus(): Promise<BiometricStatus> {
+    const { available, biometryType } = await this.isBiometricAvailable();
+    const enabled = await this.isBiometricEnabled();
+    const lockedOut = await this.isLockedOut();
+    const failedAttempts = await this.getFailedAttempts();
+
+    return {
+      available,
+      biometryType,
+      enabled,
+      lockedOut,
+      failedAttempts,
+    };
+  }
+
+  /**
+   * Check if user has enabled biometric authentication
+   */
+  async isBiometricEnabled(): Promise<boolean> {
+    try {
+      const encryptedValue = await AsyncStorage.getItem(STORAGE_KEYS.BIOMETRIC_ENABLED);
+      if (!encryptedValue) return false;
+
+      const decrypted = await decryptData(encryptedValue);
+      return decrypted === 'true';
+    } catch (error) {
+      console.error('Error checking biometric enabled status:', error);
+      return false;
+    }
+  }
+
+  /**
+   * Enable biometric authentication
+   */
+  async enableBiometric(): Promise<void> {
+    const encrypted = await encryptData('true');
+    await AsyncStorage.setItem(STORAGE_KEYS.BIOMETRIC_ENABLED, encrypted);
+    await this.resetFailedAttempts(); // Reset on enable
+  }
+
+  /**
+   * Disable biometric authentication (with user confirmation)
+   */
+  async disableBiometric(): Promise<void> {
+    const encrypted = await encryptData('false');
+    await AsyncStorage.setItem(STORAGE_KEYS.BIOMETRIC_ENABLED, encrypted);
+    await this.resetFailedAttempts();
+  }
+
+  /**
+   * Authenticate using biometrics
+   * Returns true if authentication successful, false otherwise
+   */
+  async authenticate(promptMessage: string = 'Authenticate to access PrivFlow'): Promise<boolean> {
+    try {
+      // Check if locked out
+      if (await this.isLockedOut()) {
+        throw new Error('Account is locked due to too many failed attempts. Please contact support.');
+      }
+
+      // Check if biometric is available
+      const { available } = await this.isBiometricAvailable();
+      if (!available) {
+        throw new Error('Biometric authentication is not available on this device.');
+      }
+
+      // Prompt for biometric authentication
+      const { success } = await this.rnBiometrics.simplePrompt({
+        promptMessage,
+        cancelButtonText: 'Cancel',
+      });
+
+      if (success) {
+        // Success - reset failed attempts and update last auth time
+        await this.resetFailedAttempts();
+        await this.updateLastAuthTime();
+        return true;
+      } else {
+        // Failed - increment failed attempts
+        await this.incrementFailedAttempts();
+        return false;
+      }
+    } catch (error: any) {
+      console.error('Biometric authentication error:', error);
+      
+      // If user cancelled, don't increment failed attempts
+      if (error.message?.includes('cancelled') || error.message?.includes('User canceled')) {
+        return false;
+      }
+
+      // Otherwise, increment failed attempts
+      await this.incrementFailedAttempts();
+      throw error;
+    }
+  }
+
+  /**
+   * Get number of failed authentication attempts
+   */
+  async getFailedAttempts(): Promise<number> {
+    try {
+      const encryptedValue = await AsyncStorage.getItem(STORAGE_KEYS.FAILED_ATTEMPTS);
+      if (!encryptedValue) return 0;
+
+      const decrypted = await decryptData(encryptedValue);
+      return parseInt(decrypted, 10) || 0;
+    } catch (error) {
+      console.error('Error getting failed attempts:', error);
+      return 0;
+    }
+  }
+
+  /**
+   * Increment failed authentication attempts
+   * Triggers lockout if max attempts reached
+   */
+  async incrementFailedAttempts(): Promise<void> {
+    const currentAttempts = await this.getFailedAttempts();
+    const newAttempts = currentAttempts + 1;
+
+    const encrypted = await encryptData(newAttempts.toString());
+    await AsyncStorage.setItem(STORAGE_KEYS.FAILED_ATTEMPTS, encrypted);
+
+    // Check if should trigger lockout
+    if (newAttempts >= MAX_FAILED_ATTEMPTS) {
+      await this.triggerLockout();
+    }
+  }
+
+  /**
+   * Reset failed authentication attempts
+   */
+  async resetFailedAttempts(): Promise<void> {
+    const encrypted = await encryptData('0');
+    await AsyncStorage.setItem(STORAGE_KEYS.FAILED_ATTEMPTS, encrypted);
+  }
+
+  /**
+   * Check if account is locked out
+   */
+  async isLockedOut(): Promise<boolean> {
+    try {
+      const encryptedValue = await AsyncStorage.getItem(STORAGE_KEYS.LOCKOUT_STATUS);
+      if (!encryptedValue) return false;
+
+      const decrypted = await decryptData(encryptedValue);
+      return decrypted === 'true';
+    } catch (error) {
+      console.error('Error checking lockout status:', error);
+      return false;
+    }
+  }
+
+  /**
+   * Trigger account lockout (called after max failed attempts)
+   */
+  async triggerLockout(): Promise<void> {
+    const encrypted = await encryptData('true');
+    await AsyncStorage.setItem(STORAGE_KEYS.LOCKOUT_STATUS, encrypted);
+    
+    // TODO: Issue #72 - Send email notification about lockout
+    console.warn('SECURITY ALERT: Account locked due to 3 failed biometric attempts');
+  }
+
+  /**
+   * Unlock account (requires email verification - to be implemented in Issue #72)
+   */
+  async unlockAccount(): Promise<void> {
+    const encryptedLockout = await encryptData('false');
+    await AsyncStorage.setItem(STORAGE_KEYS.LOCKOUT_STATUS, encryptedLockout);
+    await this.resetFailedAttempts();
+  }
+
+  /**
+   * Get auto-lock timeout setting (in minutes)
+   */
+  async getAutoLockTimeout(): Promise<number> {
+    try {
+      const encryptedValue = await AsyncStorage.getItem(STORAGE_KEYS.AUTO_LOCK_TIMEOUT);
+      if (!encryptedValue) return AUTO_LOCK_OPTIONS.FIVE_MINUTES; // Default: 5 minutes
+
+      const decrypted = await decryptData(encryptedValue);
+      return parseInt(decrypted, 10) || AUTO_LOCK_OPTIONS.FIVE_MINUTES;
+    } catch (error) {
+      console.error('Error getting auto-lock timeout:', error);
+      return AUTO_LOCK_OPTIONS.FIVE_MINUTES;
+    }
+  }
+
+  /**
+   * Set auto-lock timeout (in minutes)
+   */
+  async setAutoLockTimeout(minutes: number): Promise<void> {
+    const encrypted = await encryptData(minutes.toString());
+    await AsyncStorage.setItem(STORAGE_KEYS.AUTO_LOCK_TIMEOUT, encrypted);
+  }
+
+  /**
+   * Update last authentication time (used for auto-lock)
+   */
+  async updateLastAuthTime(): Promise<void> {
+    const now = Date.now().toString();
+    const encrypted = await encryptData(now);
+    await AsyncStorage.setItem(STORAGE_KEYS.LAST_AUTH_TIME, encrypted);
+  }
+
+  /**
+   * Get last authentication time
+   */
+  async getLastAuthTime(): Promise<number> {
+    try {
+      const encryptedValue = await AsyncStorage.getItem(STORAGE_KEYS.LAST_AUTH_TIME);
+      if (!encryptedValue) return Date.now(); // If never authenticated, return now
+
+      const decrypted = await decryptData(encryptedValue);
+      return parseInt(decrypted, 10) || Date.now();
+    } catch (error) {
+      console.error('Error getting last auth time:', error);
+      return Date.now();
+    }
+  }
+
+  /**
+   * Check if app should be locked based on inactivity timeout
+   */
+  async shouldAutoLock(): Promise<boolean> {
+    const timeout = await this.getAutoLockTimeout();
+    
+    // If auto-lock is disabled
+    if (timeout === AUTO_LOCK_OPTIONS.DISABLED) {
+      return false;
+    }
+
+    const lastAuthTime = await this.getLastAuthTime();
+    const currentTime = Date.now();
+    const elapsedMinutes = (currentTime - lastAuthTime) / (1000 * 60);
+
+    return elapsedMinutes >= timeout;
+  }
+
+  /**
+   * Clear all biometric data (for account deletion or reset)
+   */
+  async clearAllData(): Promise<void> {
+    await AsyncStorage.multiRemove([
+      STORAGE_KEYS.BIOMETRIC_ENABLED,
+      STORAGE_KEYS.FAILED_ATTEMPTS,
+      STORAGE_KEYS.LOCKOUT_STATUS,
+      STORAGE_KEYS.AUTO_LOCK_TIMEOUT,
+      STORAGE_KEYS.LAST_AUTH_TIME,
+    ]);
+  }
+}
+
+// Export singleton instance
+export const biometricAuth = new BiometricAuthService();
+export default biometricAuth;
