@@ -1,4 +1,4 @@
-# DataCove → Privflow Rename Plan
+# DataCove → PrivFlow Rename Plan
 
 **Branch:** `feature/sid-shar-dev/datacove-to-privflow-rename`
 **Date:** November 5, 2025
@@ -10,12 +10,12 @@
 
 | Old | New |
 |-----|-----|
-| DataCove | Privflow |
-| Datacove | Privflow |
+| DataCove | PrivFlow |
+| Datacove | PrivFlow |
 | datacove | privflow |
 | DATACOVE | PRIVFLOW |
-| DatacoveApp | PrivflowApp |
-| DataCoveHQ | PrivflowHQ |
+| DatacoveApp | PrivFlowApp |
+| DataCoveHQ | PrivFlowHQ |
 | com.datacoveapp | com.privflow.app |
 
 ---
@@ -24,8 +24,8 @@
 
 ### 📁 Repository & Organization (Manual - GitHub)
 
-- [ ] Repository name: DataCove → Privflow
-- [ ] Organization name: DataCoveHQ → PrivflowHQ
+- [ ] Repository name: DataCove → PrivFlow
+- [ ] Organization name: DataCoveHQ → PrivFlowHQ
 - [ ] Update repository description
 - [ ] Update GitHub topics/tags
 
@@ -41,9 +41,9 @@
 - [ ] EMPOWERMENT_PROMISE.md
 - [ ] ENTERPRISE_STRATEGY.md
 
-### 📱 Mobile App (DatacoveApp → PrivflowApp)
+### 📱 Mobile App (DatacoveApp → PrivFlowApp)
 
-- [ ] Folder rename: DatacoveApp/ → PrivflowApp/
+- [ ] Folder rename: DatacoveApp/ → PrivFlowApp/
 - [ ] package.json - name
 - [ ] package-lock.json - name
 - [ ] app.json - name & displayName
@@ -61,8 +61,8 @@
 - [ ] Info.plist - bundle display name
 - [ ] AppDelegate.swift - module name
 - [ ] LaunchScreen.storyboard - text
-- [ ] Folder rename: ios/DatacoveApp/ → ios/PrivflowApp/
-- [ ] Xcode project rename: DatacoveApp.xcodeproj → PrivflowApp.xcodeproj
+- [ ] Folder rename: ios/DatacoveApp/ → ios/PrivFlowApp/
+- [ ] Xcode project rename: DatacoveApp.xcodeproj → PrivFlowApp.xcodeproj
 
 ### 🤖 Android Specific
 
@@ -75,8 +75,8 @@
 
 ### 🔧 Backend API
 
-- [ ] Folder rename: Datacove.Api/ → Privflow.Api/
-- [ ] Datacove.Api.csproj → Privflow.Api.csproj
+- [ ] Folder rename: Datacove.Api/ → PrivFlow.Api/
+- [ ] Datacove.Api.csproj → PrivFlow.Api.csproj
 - [ ] Datacove.Api.http file
 - [ ] Namespace updates in C# files
 
@@ -102,7 +102,7 @@
 
 ### ✅ Validation
 
-- [ ] Run `npm run lint` in PrivflowApp/
+- [ ] Run `npm run lint` in PrivFlowApp/
 - [ ] Run `npm run lint:md:fix` for markdown
 - [ ] Run `npm test` to verify tests pass
 - [ ] Build Android: `cd android && ./gradlew assembleDebug`

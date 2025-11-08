@@ -36,7 +36,7 @@ PrivFlow is the result of a unique collaboration between human vision and AI par
 ```mermaid
 graph TD
     subgraph User's Device
-        A[Calendar] --> B{Privflow App};
+        A[Calendar] --> B{PrivFlow App};
         C[Emails] --> B;
         D[Financial Apps] --> B;
         E[Strava] --> B;
@@ -65,7 +65,7 @@ For details on our phased rollout, please see the [Rollout Plan](./docs/ROLLOUT_
 
 ### Setup
 
-For a quick setup, run the setup script from the root of the `PrivflowApp` directory:
+For a quick setup, run the setup script from the root of the `PrivFlowApp` directory:
 
 ```sh
 ./setup.sh
