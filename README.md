@@ -78,6 +78,9 @@ See our [GitHub Issues](https://github.com/PrivflowHQ/Privflow/issues) for detai
 - 🛠️ [PrivflowApp README](./PrivflowApp/README.md) - App setup and installation
 - 💻 [Development Guide](./PrivflowApp/DEVELOPMENT.md) - Commands and workflow reference
 - 📋 [GitHub Issues](https://github.com/PrivflowHQ/Privflow/issues) - Roadmap, features, bugs
+- 🎨 [Brand Guidelines](./BRAND_GUIDELINES.md) - Visual identity, colors, typography, logo usage
+- 📝 [Naming Decision](./NAMING_DECISION.md) - How we chose "PrivFlow" and why
+- 🌐 [Domain Status](./DOMAIN_STATUS.md) - Domain strategy and email setup
 
 ## 🤝 Contributing
 
