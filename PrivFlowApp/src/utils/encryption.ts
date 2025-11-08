@@ -23,14 +23,12 @@ export const generateEncryptionKey = async (): Promise<ArrayBuffer> => {
     const key = new Uint8Array(KEY_SIZE_BYTES);
 
     // Fill with cryptographically secure random values
-    if (typeof crypto !== 'undefined' && crypto.getRandomValues) {
-      crypto.getRandomValues(key);
-    } else {
+    if (typeof crypto === 'undefined' || !crypto.getRandomValues) {
       // Fallback for environments without crypto.getRandomValues
       // This should never happen in React Native but good to be safe
       throw new Error('crypto.getRandomValues not available');
     }
-
+    crypto.getRandomValues(key);
     log.info('Generated new encryption key');
     return key.buffer;
   } catch (error) {
