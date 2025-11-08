@@ -439,6 +439,38 @@ List item component for displaying content in lists.
 />
 ```
 
+### Badge
+
+Small count and label indicator.
+
+#### Props
+
+- `variant`: 'primary' | 'secondary' | 'success' | 'warning' | 'error' | 'info'
+- `size`: 'sm' | 'md' | 'lg'
+- `dot`: boolean (indicator only, no text)
+
+#### Examples
+
+```tsx
+// Number badge
+<Badge>5</Badge>
+
+// Status badge
+<Badge variant="success">Active</Badge>
+
+// Warning badge
+<Badge variant="warning">Beta</Badge>
+
+// Dot indicator
+<Badge dot variant="success" />
+
+// With list item
+<ListItem
+  title="Notifications"
+  badge={<Badge variant="error">3</Badge>}
+/>
+```
+
 ## Accessibility
 
 All components include accessibility support:
@@ -493,13 +525,44 @@ const { theme } = useTheme();
 <Text style={{ color: '#000' }}>
 ```
 
+## Badge
+
+Small count and label indicator.
+
+### Props
+
+- `variant`: 'primary' | 'secondary' | 'success' | 'warning' | 'error' | 'info'
+- `size`: 'sm' | 'md' | 'lg'
+- `dot`: boolean (indicator only, no text)
+
+### Examples
+
+```tsx
+// Number badge
+<Badge>5</Badge>
+
+// Status badge
+<Badge variant="success">Active</Badge>
+
+// Warning badge
+<Badge variant="warning">Beta</Badge>
+
+// Dot indicator
+<Badge dot variant="success" />
+
+// With list item
+<ListItem
+  title="Notifications"
+  badge={<Badge variant="error">3</Badge>}
+/>
+```
+
 ## Future Enhancements
 
 - Icon library integration
 - Bottom navigation component
 - Top navigation/header component
 - Toast notifications
-- Badge component
 - Avatar component
 - Chip component
 - Progress indicators

@@ -16,6 +16,7 @@ import {
   ErrorState,
   Modal,
   ListItem,
+  Badge,
 } from './src/components/ui';
 
 function DesignSystemDemo() {
@@ -180,19 +181,45 @@ function DesignSystemDemo() {
             title="Tasks"
             subtitle="5 pending"
             iconLeft={<Text style={styles.icon}>📋</Text>}
+            badge={<Badge variant="primary">5</Badge>}
             showChevron
           />
           <ListItem
             title="Calendar"
             subtitle="3 events today"
             iconLeft={<Text style={styles.icon}>📅</Text>}
+            badge={<Badge variant="info">3</Badge>}
             showChevron
           />
           <ListItem
             title="Settings"
             iconLeft={<Text style={styles.icon}>⚙️</Text>}
+            badge={<Badge dot variant="success" />}
             showChevron
           />
+        </View>
+
+        {/* Badges Section */}
+        <Text
+          style={[
+            styles.sectionTitle,
+            {
+              color: theme.colors.text,
+              fontSize: theme.typography.fontSize.xl,
+              fontWeight: theme.typography.fontWeight.semibold,
+              marginTop: theme.spacing[6],
+              marginBottom: theme.spacing[3],
+            },
+          ]}
+        >
+          Badges
+        </Text>
+        <View style={[styles.row, { gap: theme.spacing[2] }]}>
+          <Badge variant="primary">5</Badge>
+          <Badge variant="success">New</Badge>
+          <Badge variant="warning">Beta</Badge>
+          <Badge variant="error">!</Badge>
+          <Badge dot variant="success" />
         </View>
 
         {/* Modal Demo */}
