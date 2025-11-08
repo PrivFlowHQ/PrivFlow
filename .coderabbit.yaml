@@ -1,0 +1,61 @@
+# CodeRabbit AI Configuration
+# https://docs.coderabbit.ai/guides/configure-coderabbit
+
+# Language settings
+language: en-US
+early_access: true
+enable_free_tier: true
+
+# Review settings
+reviews:
+  profile: chill  # Options: chill, assertive
+  request_changes_workflow: false
+  high_level_summary: true
+  poem: false
+  review_status: true
+  collapse_walkthrough: false
+  
+  # What to review
+  auto_review:
+    enabled: true
+    drafts: true  # Enable reviews on draft PRs (Copilot generates drafts)
+    base_branches:
+      - master
+      - main
+  
+  # Ignore patterns
+  path_filters:
+    - "!**/*.md"
+    - "!**/package-lock.json"
+    - "!**/yarn.lock"
+    - "!**/*.json"
+  
+  # Custom instructions for reviews
+  instructions:
+    - "Focus on CCCE principles: Control (user choice), Context (adaptive UI), Privacy (local-first), Empowerment (user safety)"
+    - "Check for proper TypeScript types - avoid 'any' unless necessary"
+    - "Verify error handling and logging in all async functions"
+    - "Look for React Native performance issues (unnecessary re-renders, memory leaks in useEffect)"
+    - "Ensure biometric/sensitive data never leaves device or gets logged"
+    - "Check test coverage for edge cases (null, undefined, errors)"
+    - "Flag security issues (hardcoded secrets, insecure storage, missing input validation)"
+    - "Identify code smells (long functions >50 lines, deep nesting >3 levels, duplicated code)"
+    - "Suggest improvements for readability and maintainability"
+
+# Chat settings
+chat:
+  auto_reply: true
+
+# Knowledge base
+knowledge_base:
+  learnings:
+    scope: auto
+  
+  # Project-specific context
+  context:
+    - "PrivFlow is a privacy-first personal data aggregation app"
+    - "All user data must be encrypted at rest using AES-256"
+    - "Biometric authentication is SEPARATE from device unlock (closes password reuse gap)"
+    - "We follow CCCE principles in every feature"
+    - "Target users: domestic abuse survivors, privacy-conscious individuals"
+    - "Tech stack: React Native, TypeScript, Realm Database, React Native Biometrics"
