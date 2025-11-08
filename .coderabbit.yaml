@@ -4,7 +4,6 @@
 # Language settings
 language: en-US
 early_access: true
-enable_free_tier: true
 
 # Review settings
 reviews:
