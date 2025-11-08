@@ -83,3 +83,14 @@ captures/
 create-issues.ps1
 create-ux-issues.ps1
 domain-checker.py
+
+# Sprint planning & session notes (internal, not for repo)
+STRATEGY_DECISIONS.md
+MISSING_INTEGRATIONS.md
+PRODUCT_ROADMAP_VISUAL.md
+COMPLETE_VERIFICATION.md
+SESSION_SUMMARY.md
+REMOTE_WIPE_ANALYSIS.md
+RENAME_PLAN.md
+.github/REMOTE_WIPE_ANALYSIS.md
+.github/SESSION_SUMMARY.md
