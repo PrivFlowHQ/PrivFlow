@@ -21,6 +21,7 @@ describe('Encryption Utilities', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     // Mock getRandomValues to return predictable values for testing
+    // Use predictable pattern for testing - real implementation uses crypto.getRandomValues
     mockRandomValues.mockImplementation((array: Uint8Array) => {
       for (let i = 0; i < array.length; i++) {
         array[i] = i % 256;
