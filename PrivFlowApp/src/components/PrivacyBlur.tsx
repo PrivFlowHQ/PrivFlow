@@ -50,7 +50,12 @@ export const PrivacyBlur: React.FC<PrivacyBlurProps> = ({
   }
 
   return (
-    <View style={styles.container} pointerEvents="none">
+    <View
+      style={styles.container}
+      pointerEvents="none"
+      accessibilityLabel="Privacy screen overlay"
+      accessibilityRole="none"
+    >
       <BlurView
         style={styles.absolute}
         blurType={blurType}
