@@ -1,12 +1,18 @@
 import Realm from 'realm';
 import { schemas } from './models';
 import { log } from './utils/logger';
+import { getOrCreateEncryptionKey } from './utils/encryption';
 
 /**
  * Database Configuration
  *
- * This file initializes and configures the Realm database for Privflow.
+ * This file initializes and configures the Realm database for PrivFlow.
  * All user data is stored locally with AES-256 encryption.
+ *
+ * Privacy-First Architecture:
+ * - Encryption is REQUIRED, not optional
+ * - 64-byte encryption key stored in OS Keychain/Keystore
+ * - Data cannot be accessed without the encryption key
  */
 
 const SCHEMA_VERSION = 1;
@@ -14,9 +20,18 @@ const SCHEMA_VERSION = 1;
 let realmInstance: Realm | null = null;
 
 /**
- * Initialize the Realm database
+ * Initialize the Realm database with encryption
  *
- * @param encryptionKey - Optional 64-byte encryption key for AES-256 encryption
+ * On first launch:
+ * - Generates a cryptographically secure 64-byte key
+ * - Stores key in OS Keychain (iOS) / Keystore (Android)
+ * - Opens encrypted Realm database
+ *
+ * On subsequent launches:
+ * - Retrieves encryption key from secure storage
+ * - Opens existing encrypted database
+ *
+ * @param encryptionKey - Optional encryption key (for testing). If not provided, will be auto-generated/retrieved.
  * @returns Realm instance
  */
 export const initializeDatabase = async (
@@ -26,26 +41,29 @@ export const initializeDatabase = async (
     return realmInstance;
   }
 
-  const config: Realm.Configuration = {
-    schema: schemas,
-    schemaVersion: SCHEMA_VERSION,
-    // Enable encryption if key is provided
-    ...(encryptionKey && { encryptionKey: new Uint8Array(encryptionKey) }),
-    // Migration function (will be needed when we update schemas in the future)
-    onMigration: (oldRealm, newRealm) => {
-      // Handle schema migrations here as we evolve the database
-      log.info(
-        `Migrating database from version ${oldRealm.schemaVersion} to ${newRealm.schemaVersion}`,
-      );
-    },
-  };
-
   try {
+    // Get or create encryption key if not provided (production path)
+    const key = encryptionKey || (await getOrCreateEncryptionKey());
+
+    const config: Realm.Configuration = {
+      schema: schemas,
+      schemaVersion: SCHEMA_VERSION,
+      // ALWAYS use encryption - privacy-first!
+      encryptionKey: new Uint8Array(key),
+      // Migration function (will be needed when we update schemas in the future)
+      onMigration: (oldRealm, newRealm) => {
+        // Handle schema migrations here as we evolve the database
+        log.info(
+          `Migrating database from version ${oldRealm.schemaVersion} to ${newRealm.schemaVersion}`,
+        );
+      },
+    };
+
     realmInstance = await Realm.open(config);
-    log.info('Privflow database initialized successfully');
+    log.info('PrivFlow database initialized with AES-256 encryption');
     return realmInstance;
   } catch (error) {
-    log.error('Failed to initialize database', { error });
+    log.error('Failed to initialize encrypted database', { error });
     throw error;
   }
 };
