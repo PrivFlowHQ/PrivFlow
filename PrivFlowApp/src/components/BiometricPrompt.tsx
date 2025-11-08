@@ -93,8 +93,12 @@ export const BiometricPrompt: React.FC<BiometricPromptProps> = ({
     } catch (error) {
       console.error('Error loading biometric status:', error);
       setIsLoading(false);
-      // On error, allow access (fail open to avoid locking user out)
-      setIsAuthenticated(true);
+      // On error, keep user locked out and show error message
+      setIsAuthenticated(false);
+      Alert.alert(
+        'Authentication Error',
+        'Unable to verify your identity. Please try again or use fallback authentication if available.',
+      );
     }
   };
 
