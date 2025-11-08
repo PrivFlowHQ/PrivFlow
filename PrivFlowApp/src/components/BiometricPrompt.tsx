@@ -23,6 +23,7 @@ import {
 } from 'react-native';
 import biometricAuth from '../services/BiometricAuth';
 import type { BiometricStatus } from '../services/BiometricAuth';
+import { APP_INFO } from '../constants/AppInfo';
 
 interface BiometricPromptProps {
   children: React.ReactNode;
@@ -207,7 +208,7 @@ export const BiometricPrompt: React.FC<BiometricPromptProps> = ({
           <Text style={styles.lockoutInstructions}>
             For security, please contact support to unlock your account.
           </Text>
-          <Text style={styles.lockoutEmail}>support@privflow.com</Text>
+          <Text style={styles.lockoutEmail}>{APP_INFO.contact.supportEmail}</Text>
           
           {/* TODO: Issue #72 - Add email recovery flow */}
           <TouchableOpacity style={styles.recoveryButton} disabled>
