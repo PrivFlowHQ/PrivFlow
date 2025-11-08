@@ -25,6 +25,7 @@ jest.mock('@react-native-async-storage/async-storage', () => ({
 
 // Mock react-native-gesture-handler
 jest.mock('react-native-gesture-handler', () => {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
   const View = require('react-native').View;
   return {
     Swipeable: View,
@@ -72,4 +73,3 @@ jest.mock('@react-navigation/native', () => {
     }),
   };
 });
-
