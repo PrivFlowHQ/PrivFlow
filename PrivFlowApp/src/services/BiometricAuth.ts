@@ -66,6 +66,7 @@ export interface BiometricStatus {
 
 class BiometricAuthService {
   private rnBiometrics: ReactNativeBiometrics;
+  private authLock: Promise<void> = Promise.resolve();
 
   constructor() {
     this.rnBiometrics = new ReactNativeBiometrics();
@@ -262,17 +263,23 @@ class BiometricAuthService {
   /**
    * Increment failed authentication attempts
    * Triggers lockout if max attempts reached
+   * Uses mutex to prevent race conditions from concurrent authentication attempts
    */
   async incrementFailedAttempts(): Promise<void> {
-    const currentAttempts = await this.getFailedAttempts();
-    const newAttempts = currentAttempts + 1;
+    // Serialize increments to prevent race conditions
+    this.authLock = this.authLock.then(async () => {
+      const currentAttempts = await this.getFailedAttempts();
+      const newAttempts = currentAttempts + 1;
 
-    await AsyncStorage.setItem(STORAGE_KEYS.FAILED_ATTEMPTS, newAttempts.toString());
+      await AsyncStorage.setItem(STORAGE_KEYS.FAILED_ATTEMPTS, newAttempts.toString());
 
-    // Check if should trigger lockout
-    if (newAttempts >= MAX_FAILED_ATTEMPTS) {
-      await this.triggerLockout();
-    }
+      // Check if should trigger lockout
+      if (newAttempts >= MAX_FAILED_ATTEMPTS) {
+        await this.triggerLockout();
+      }
+    });
+
+    await this.authLock;
   }
 
   /**
