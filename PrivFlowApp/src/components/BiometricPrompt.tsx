@@ -40,6 +40,9 @@ export const BiometricPrompt: React.FC<BiometricPromptProps> = ({
   const [isLoading, setIsLoading] = useState(true);
   const [status, setStatus] = useState<BiometricStatus | null>(null);
   const [appState, setAppState] = useState<AppStateStatus>(AppState.currentState);
+  const [retryCount, setRetryCount] = useState(0);
+
+  const MAX_RETRY_ATTEMPTS = 5;
 
   /**
    * Load biometric status and check if authentication is required
@@ -132,6 +135,7 @@ export const BiometricPrompt: React.FC<BiometricPromptProps> = ({
       
       if (success) {
         setIsAuthenticated(true);
+        setRetryCount(0); // Reset retry counter on success
         onAuthenticated?.();
       } else {
         // Check if locked out after failed attempt
@@ -144,38 +148,55 @@ export const BiometricPrompt: React.FC<BiometricPromptProps> = ({
         } else {
           // Show remaining attempts
           const remainingAttempts = 3 - currentStatus.failedAttempts;
+          const canRetry = retryCount < MAX_RETRY_ATTEMPTS;
+          
           Alert.alert(
             'Authentication Failed',
             `Incorrect biometric. ${remainingAttempts} attempt${remainingAttempts === 1 ? '' : 's'} remaining.`,
             [
-              { text: 'Try Again', onPress: () => promptBiometric() },
+              canRetry
+                ? { text: 'Try Again', onPress: () => { setRetryCount(retryCount + 1); promptBiometric(); } }
+                : { text: 'Contact Support', onPress: () => {
+                    Alert.alert('Support', `Please contact ${APP_INFO.contact.supportEmail} for assistance.`);
+                  }},
               { text: 'Cancel', style: 'cancel' },
             ]
           );
         }
       }
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Biometric authentication error:', error);
       
+      const canRetry = retryCount < MAX_RETRY_ATTEMPTS;
+      
       // Handle specific errors
-      if (error.message?.includes('locked')) {
-        showLockoutAlert();
-      } else if (error.message?.includes('not available')) {
-        Alert.alert(
-          'Biometric Unavailable',
-          'Biometric authentication is not available. Please check your device settings.',
-          [{ text: 'OK' }]
-        );
-      } else {
-        Alert.alert(
-          'Authentication Error',
-          'An error occurred. Please try again.',
-          [
-            { text: 'Try Again', onPress: () => promptBiometric() },
-            { text: 'Cancel', style: 'cancel' },
-          ]
-        );
+      if (error && typeof error === 'object' && 'message' in error && typeof error.message === 'string') {
+        if (error.message.includes('locked')) {
+          showLockoutAlert();
+          return;
+        } else if (error.message.includes('not available')) {
+          Alert.alert(
+            'Biometric Unavailable',
+            'Biometric authentication is not available. Please check your device settings.',
+            [{ text: 'OK' }]
+          );
+          return;
+        }
       }
+      
+      // Generic error with retry limit
+      Alert.alert(
+        'Authentication Error',
+        'An error occurred. Please try again.',
+        [
+          canRetry
+            ? { text: 'Try Again', onPress: () => { setRetryCount(retryCount + 1); promptBiometric(); } }
+            : { text: 'Contact Support', onPress: () => {
+                Alert.alert('Support', `Please contact ${APP_INFO.contact.supportEmail} for assistance.`);
+              }},
+          { text: 'Cancel', style: 'cancel' },
+        ]
+      );
     }
   };
 

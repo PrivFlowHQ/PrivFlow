@@ -45,7 +45,7 @@ export type BiometricType = 'FaceID' | 'TouchID' | 'Fingerprint' | 'None';
 
 // Biometric error codes (from react-native-biometrics)
 // Using error codes instead of message strings for robustness
-enum BiometricErrorCode {
+export enum BiometricErrorCode {
   USER_CANCEL = 'USER_CANCEL',
   BIOMETRIC_ERROR = 'BIOMETRIC_ERROR',
   SYSTEM_ERROR = 'SYSTEM_ERROR',
@@ -81,7 +81,14 @@ class BiometricAuthService {
       
       let type: BiometricType = 'None';
       if (available && biometryType) {
-        type = biometryType as BiometricType;
+        // Validate biometry type before casting
+        const validTypes: BiometricType[] = ['FaceID', 'TouchID', 'Fingerprint'];
+        if (validTypes.includes(biometryType as BiometricType)) {
+          type = biometryType as BiometricType;
+        } else {
+          log.warn('Unexpected biometry type received from library:', { biometryType });
+          type = 'None';
+        }
       }
 
       return { available, biometryType: type };
@@ -142,10 +149,11 @@ class BiometricAuthService {
    * Determine if an error should count as a failed authentication attempt
    * Only actual authentication failures should increment the counter
    */
-  private shouldIncrementFailedAttempts(error: any): boolean {
+  private shouldIncrementFailedAttempts(error: unknown): boolean {
     // Check for error code first (more reliable than string matching)
-    if (error.code) {
-      switch (error.code) {
+    if (error && typeof error === 'object' && 'code' in error) {
+      const errorCode = (error as { code: string }).code;
+      switch (errorCode) {
         case BiometricErrorCode.USER_CANCEL:
         case BiometricErrorCode.NOT_AVAILABLE:
         case BiometricErrorCode.NOT_ENROLLED:
@@ -164,7 +172,9 @@ class BiometricAuthService {
 
     // Fallback to message checking for backwards compatibility
     // But use more robust patterns that won't break with localization
-    const errorMsg = (error.message || '').toLowerCase();
+    const errorMsg = (error && typeof error === 'object' && 'message' in error && typeof error.message === 'string' 
+      ? error.message 
+      : '').toLowerCase();
     
     // User cancellation patterns (don't count as failed attempt)
     if (errorMsg.includes('cancel') || errorMsg.includes('user') && errorMsg.includes('cancel')) {
@@ -223,7 +233,7 @@ class BiometricAuthService {
         await this.incrementFailedAttempts();
         return false;
       }
-    } catch (error: any) {
+    } catch (error: unknown) {
       log.error('Biometric authentication error:', { error });
       
       // Only increment failed attempts for actual authentication failures

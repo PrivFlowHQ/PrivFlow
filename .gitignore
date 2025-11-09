@@ -86,7 +86,6 @@ domain-checker.py
 
 # Internal strategy documents (never commit)
 PRIVACY_POSITIONING.md
-SECURITY_ARCHITECTURE.md
 
 # Sprint planning & session notes (internal, not for repo)
 STRATEGY_DECISIONS.md
