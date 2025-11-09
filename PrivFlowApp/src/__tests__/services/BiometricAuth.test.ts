@@ -93,9 +93,12 @@ describe('BiometricAuth Service', () => {
       });
 
       (AsyncStorage.getItem as jest.Mock).mockImplementation((key: string) => {
-        if (key.includes('enabled')) return Promise.resolve(encodeValue('true'));
-        if (key.includes('failed_attempts')) return Promise.resolve(encodeValue('1'));
-        if (key.includes('lockout')) return Promise.resolve(encodeValue('false'));
+        if (key.includes('enabled'))
+          return Promise.resolve(encodeValue('true'));
+        if (key.includes('failed_attempts'))
+          return Promise.resolve(encodeValue('1'));
+        if (key.includes('lockout'))
+          return Promise.resolve(encodeValue('false'));
         return Promise.resolve(null);
       });
 
@@ -125,7 +128,8 @@ describe('BiometricAuth Service', () => {
       });
 
       (AsyncStorage.getItem as jest.Mock).mockImplementation((key: string) => {
-        if (key.includes('lockout')) return Promise.resolve(encodeValue('false'));
+        if (key.includes('lockout'))
+          return Promise.resolve(encodeValue('false'));
         return Promise.resolve(null);
       });
 
@@ -153,8 +157,10 @@ describe('BiometricAuth Service', () => {
       });
 
       (AsyncStorage.getItem as jest.Mock).mockImplementation((key: string) => {
-        if (key.includes('lockout')) return Promise.resolve(encodeValue('false'));
-        if (key.includes('failed_attempts')) return Promise.resolve(encodeValue('0'));
+        if (key.includes('lockout'))
+          return Promise.resolve(encodeValue('false'));
+        if (key.includes('failed_attempts'))
+          return Promise.resolve(encodeValue('0'));
         return Promise.resolve(null);
       });
 
@@ -167,7 +173,8 @@ describe('BiometricAuth Service', () => {
 
     it('should throw error when locked out', async () => {
       (AsyncStorage.getItem as jest.Mock).mockImplementation((key: string) => {
-        if (key.includes('lockout')) return Promise.resolve(encodeValue('true'));
+        if (key.includes('lockout'))
+          return Promise.resolve(encodeValue('true'));
         return Promise.resolve(null);
       });
 
@@ -184,7 +191,8 @@ describe('BiometricAuth Service', () => {
       });
 
       (AsyncStorage.getItem as jest.Mock).mockImplementation((key: string) => {
-        if (key.includes('lockout')) return Promise.resolve(encodeValue('false'));
+        if (key.includes('lockout'))
+          return Promise.resolve(encodeValue('false'));
         return Promise.resolve(null);
       });
 
@@ -219,8 +227,11 @@ describe('BiometricAuth Service', () => {
       });
 
       // Should NOT increment failed attempts (check that only 1 setItem call was made for fetching, not updating)
-      const setItemCalls = (AsyncStorage.setItem as jest.Mock).mock.calls;
-      const failedAttemptsCalls = setItemCalls.filter((call: any[]) =>
+      const setItemCalls = (AsyncStorage.setItem as jest.Mock).mock.calls as [
+        string,
+        string,
+      ][];
+      const failedAttemptsCalls = setItemCalls.filter(call =>
         call[0].includes('failed_attempts'),
       );
       expect(failedAttemptsCalls.length).toBe(0); // No increment
@@ -252,8 +263,11 @@ describe('BiometricAuth Service', () => {
       });
 
       // Should NOT increment failed attempts
-      const setItemCalls = (AsyncStorage.setItem as jest.Mock).mock.calls;
-      const failedAttemptsCalls = setItemCalls.filter((call: any[]) =>
+      const setItemCalls = (AsyncStorage.setItem as jest.Mock).mock.calls as [
+        string,
+        string,
+      ][];
+      const failedAttemptsCalls = setItemCalls.filter(call =>
         call[0].includes('failed_attempts'),
       );
       expect(failedAttemptsCalls.length).toBe(0);
@@ -285,8 +299,11 @@ describe('BiometricAuth Service', () => {
       });
 
       // Should increment failed attempts
-      const setItemCalls = (AsyncStorage.setItem as jest.Mock).mock.calls;
-      const failedAttemptsCalls = setItemCalls.filter((call: any[]) =>
+      const setItemCalls = (AsyncStorage.setItem as jest.Mock).mock.calls as [
+        string,
+        string,
+      ][];
+      const failedAttemptsCalls = setItemCalls.filter(call =>
         call[0].includes('failed_attempts'),
       );
       expect(failedAttemptsCalls.length).toBeGreaterThan(0);
@@ -318,8 +335,11 @@ describe('BiometricAuth Service', () => {
       });
 
       // SHOULD increment failed attempts (fail-secure approach)
-      const setItemCalls = (AsyncStorage.setItem as jest.Mock).mock.calls;
-      const failedAttemptsCalls = setItemCalls.filter((call: any[]) =>
+      const setItemCalls = (AsyncStorage.setItem as jest.Mock).mock.calls as [
+        string,
+        string,
+      ][];
+      const failedAttemptsCalls = setItemCalls.filter(call =>
         call[0].includes('failed_attempts'),
       );
       expect(failedAttemptsCalls.length).toBeGreaterThan(0);
@@ -350,8 +370,11 @@ describe('BiometricAuth Service', () => {
       });
 
       // Should NOT increment failed attempts (cancellation detected via message)
-      const setItemCalls = (AsyncStorage.setItem as jest.Mock).mock.calls;
-      const failedAttemptsCalls = setItemCalls.filter((call: any[]) =>
+      const setItemCalls = (AsyncStorage.setItem as jest.Mock).mock.calls as [
+        string,
+        string,
+      ][];
+      const failedAttemptsCalls = setItemCalls.filter(call =>
         call[0].includes('failed_attempts'),
       );
       expect(failedAttemptsCalls.length).toBe(0);
@@ -399,7 +422,9 @@ describe('BiometricAuth Service', () => {
     });
 
     it('should check lockout status correctly', async () => {
-      (AsyncStorage.getItem as jest.Mock).mockResolvedValue(encodeValue('true'));
+      (AsyncStorage.getItem as jest.Mock).mockResolvedValue(
+        encodeValue('true'),
+      );
 
       const isLocked = await biometricAuth.isLockedOut();
       expect(isLocked).toBe(true);
@@ -441,7 +466,8 @@ describe('BiometricAuth Service', () => {
       (AsyncStorage.getItem as jest.Mock).mockImplementation((key: string) => {
         if (key.includes('last_auth'))
           return Promise.resolve(encodeValue(tenMinutesAgo.toString()));
-        if (key.includes('auto_lock_timeout')) return Promise.resolve(encodeValue('5')); // 5 min timeout
+        if (key.includes('auto_lock_timeout'))
+          return Promise.resolve(encodeValue('5')); // 5 min timeout
         return Promise.resolve(null);
       });
 
@@ -455,7 +481,8 @@ describe('BiometricAuth Service', () => {
       (AsyncStorage.getItem as jest.Mock).mockImplementation((key: string) => {
         if (key.includes('last_auth'))
           return Promise.resolve(encodeValue(twoMinutesAgo.toString()));
-        if (key.includes('auto_lock_timeout')) return Promise.resolve(encodeValue('5')); // 5 min timeout
+        if (key.includes('auto_lock_timeout'))
+          return Promise.resolve(encodeValue('5')); // 5 min timeout
         return Promise.resolve(null);
       });
 
@@ -465,7 +492,8 @@ describe('BiometricAuth Service', () => {
 
     it('should not auto-lock when disabled', async () => {
       (AsyncStorage.getItem as jest.Mock).mockImplementation((key: string) => {
-        if (key.includes('auto_lock_timeout')) return Promise.resolve(encodeValue('-1')); // Disabled
+        if (key.includes('auto_lock_timeout'))
+          return Promise.resolve(encodeValue('-1')); // Disabled
         return Promise.resolve(null);
       });
 
@@ -494,7 +522,9 @@ describe('BiometricAuth Service', () => {
     });
 
     it('should check if biometric is enabled', async () => {
-      (AsyncStorage.getItem as jest.Mock).mockResolvedValue(encodeValue('true'));
+      (AsyncStorage.getItem as jest.Mock).mockResolvedValue(
+        encodeValue('true'),
+      );
 
       const isEnabled = await biometricAuth.isBiometricEnabled();
       expect(isEnabled).toBe(true);

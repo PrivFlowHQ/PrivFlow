@@ -32,7 +32,7 @@ const uint8ArrayToBase64 = (bytes: Uint8Array): string => {
 const mockRandomValues = jest.fn();
 global.crypto = {
   getRandomValues: mockRandomValues,
-} as any;
+} satisfies typeof global.crypto;
 
 describe('Encryption Utilities', () => {
   beforeEach(() => {
@@ -64,7 +64,7 @@ describe('Encryption Utilities', () => {
     it('should throw error if crypto.getRandomValues is not available', async () => {
       // Temporarily remove crypto.getRandomValues
       const originalCrypto = global.crypto;
-      global.crypto = undefined as any;
+      global.crypto = undefined;
 
       await expect(generateEncryptionKey()).rejects.toThrow(
         'crypto.getRandomValues not available',

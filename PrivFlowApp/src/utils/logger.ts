@@ -40,11 +40,13 @@ export const log = {
   },
   info: (message: string, meta?: object) => {
     if (isDevelopment) {
+      // eslint-disable-next-line no-console
       console.info(formatLog('info', message, meta));
     }
   },
   debug: (message: string, meta?: object) => {
     if (isDevelopment) {
+      // eslint-disable-next-line no-console
       console.log(formatLog('debug', message, meta));
     }
   },
