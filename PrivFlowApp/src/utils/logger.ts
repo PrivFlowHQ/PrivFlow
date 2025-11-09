@@ -5,6 +5,11 @@
  *
  * Note: Using console methods instead of Winston to avoid Node.js dependencies
  * in React Native environment
+ *
+ * PRODUCTION BEHAVIOR:
+ * - All logs are suppressed in production (__DEV__ = false)
+ * - Errors are handled gracefully without exposing sensitive information
+ * - For production error tracking, integrate a crash reporting service (e.g., Sentry)
  */
 
 // Safe check for development environment
@@ -21,10 +26,17 @@ const formatLog = (level: string, message: string, meta?: object): string => {
 // Wrapper functions for clean API
 export const log = {
   error: (message: string, meta?: object) => {
-    console.error(formatLog('error', message, meta));
+    // Only log in development - in production, errors should be handled silently
+    // or sent to a crash reporting service (e.g., Sentry)
+    if (isDevelopment) {
+      console.error(formatLog('error', message, meta));
+    }
   },
   warn: (message: string, meta?: object) => {
-    console.warn(formatLog('warn', message, meta));
+    // Only log in development - warnings should not appear in production logs
+    if (isDevelopment) {
+      console.warn(formatLog('warn', message, meta));
+    }
   },
   info: (message: string, meta?: object) => {
     if (isDevelopment) {

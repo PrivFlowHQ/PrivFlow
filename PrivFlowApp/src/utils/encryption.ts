@@ -2,6 +2,13 @@ import * as Keychain from 'react-native-keychain';
 import base64 from 'react-native-base64';
 import { log } from './logger';
 
+// Type declarations for global objects
+declare const global: {
+  crypto?: {
+    getRandomValues: (array: Uint8Array) => void;
+  };
+};
+
 /**
  * Encryption Utility
  *
@@ -14,6 +21,29 @@ const ENCRYPTION_KEY_USERNAME = 'realm-encryption-key';
 const KEY_SIZE_BYTES = 64; // 64-byte encryption key for Realm (used for AES-256 and HMAC validation)
 
 /**
+ * Convert Uint8Array to base64 string
+ */
+const uint8ArrayToBase64 = (bytes: Uint8Array): string => {
+  let binary = '';
+  for (let i = 0; i < bytes.length; i++) {
+    binary += String.fromCharCode(bytes[i]);
+  }
+  return base64.encode(binary);
+};
+
+/**
+ * Convert base64 string to Uint8Array
+ */
+const base64ToUint8Array = (base64String: string): Uint8Array => {
+  const binary = base64.decode(base64String);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) {
+    bytes[i] = binary.charCodeAt(i);
+  }
+  return bytes;
+};
+
+/**
  * Generate a cryptographically secure 64-byte encryption key
  *
  * @returns ArrayBuffer containing the encryption key
@@ -24,12 +54,15 @@ export const generateEncryptionKey = async (): Promise<ArrayBuffer> => {
     const key = new Uint8Array(KEY_SIZE_BYTES);
 
     // Fill with cryptographically secure random values
-    if (typeof crypto === 'undefined' || !crypto.getRandomValues) {
+    // In React Native, crypto is available globally via polyfill
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const globalCrypto = (global as any).crypto;
+    if (!globalCrypto || !globalCrypto.getRandomValues) {
       // Fallback for environments without crypto.getRandomValues
-      // This should never happen in React Native but good to be safe
+      // This should never happen in modern React Native but good to be safe
       throw new Error('crypto.getRandomValues not available');
     }
-    crypto.getRandomValues(key);
+    globalCrypto.getRandomValues(key);
     log.info('Generated new encryption key');
     return key.buffer;
   } catch (error) {
@@ -51,7 +84,7 @@ export const generateEncryptionKey = async (): Promise<ArrayBuffer> => {
 export const storeEncryptionKey = async (key: ArrayBuffer): Promise<void> => {
   // Convert ArrayBuffer to base64 string for storage
   const keyArray = new Uint8Array(key);
-  const keyString = Buffer.from(keyArray).toString('base64');
+  const keyString = uint8ArrayToBase64(keyArray);
 
   try {
     // Try hardware-backed security first (best security)
@@ -105,11 +138,10 @@ export const getEncryptionKey = async (): Promise<ArrayBuffer | null> => {
     }
 
     // Convert base64 string back to ArrayBuffer
-    const keyBuffer = Buffer.from(credentials.password, 'base64');
-    const keyArray = new Uint8Array(keyBuffer);
+    const keyArray = base64ToUint8Array(credentials.password);
 
     log.info('Retrieved encryption key from keychain');
-    return keyArray.buffer;
+    return keyArray.buffer as ArrayBuffer;
   } catch (error) {
     log.error('Failed to retrieve encryption key', { error });
     throw error;
