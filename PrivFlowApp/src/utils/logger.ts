@@ -16,6 +16,12 @@
 // Uses __DEV__ which is defined by React Native and injected in test environment
 const isDevelopment = typeof __DEV__ !== 'undefined' ? __DEV__ : false;
 
+// Allow tests to silence logs to keep output clean
+let silenced = false;
+export const setLogSilenced = (value: boolean) => {
+  silenced = value;
+};
+
 // Sensitive field patterns to redact from logs
 const SENSITIVE_FIELDS = [
   'password',
@@ -104,7 +110,7 @@ const reportProductionError = (
 // Wrapper functions for clean API
 export const log = {
   error: (message: string, meta?: object) => {
-    if (isDevelopment) {
+    if (isDevelopment && !silenced) {
       console.error(formatLog('error', message, meta));
     } else {
       // Production: Send sanitized errors to crash reporting
@@ -112,7 +118,7 @@ export const log = {
     }
   },
   warn: (message: string, meta?: object) => {
-    if (isDevelopment) {
+    if (isDevelopment && !silenced) {
       console.warn(formatLog('warn', message, meta));
     } else {
       // Production: Send sanitized warnings to crash reporting
@@ -120,13 +126,13 @@ export const log = {
     }
   },
   info: (message: string, meta?: object) => {
-    if (isDevelopment) {
+    if (isDevelopment && !silenced) {
       // eslint-disable-next-line no-console
       console.info(formatLog('info', message, meta));
     }
   },
   debug: (message: string, meta?: object) => {
-    if (isDevelopment) {
+    if (isDevelopment && !silenced) {
       // eslint-disable-next-line no-console
       console.log(formatLog('debug', message, meta));
     }

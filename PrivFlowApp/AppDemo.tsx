@@ -6,6 +6,7 @@
 
 import React, { useState } from 'react';
 import { ScrollView, View, Text, StyleSheet } from 'react-native';
+import { log } from './src/utils/logger';
 import { ThemeProvider, useTheme } from './src/theme';
 import {
   Button,
@@ -173,7 +174,6 @@ function DesignSystemDemo() {
             {
               backgroundColor: theme.colors.surface,
               borderRadius: theme.borderRadius.md,
-              overflow: 'hidden',
             },
           ]}
         >
@@ -257,7 +257,7 @@ function DesignSystemDemo() {
               variant="primary"
               onPress={() => {
                 setModalVisible(false);
-                console.log('Confirmed');
+                log.info('Modal confirmed action');
               }}
             >
               Confirm
@@ -302,7 +302,7 @@ function DesignSystemDemo() {
           title="No tasks yet"
           description="Create your first task to get started"
           actionText="Create Task"
-          onAction={() => console.log('Create task')}
+          onAction={() => log.info('Create task action invoked')}
         />
 
         {/* Error State */}
@@ -323,7 +323,7 @@ function DesignSystemDemo() {
         <ErrorState
           title="Failed to load"
           description="Unable to connect to the server"
-          onRetry={() => console.log('Retry')}
+          onRetry={() => log.warn('Retry action triggered after failure')}
         />
 
         <View style={{ height: theme.spacing[10] }} />
@@ -352,7 +352,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
   },
-  listContainer: {},
+  listContainer: {
+    overflow: 'hidden',
+  },
   icon: {
     fontSize: 24,
   },

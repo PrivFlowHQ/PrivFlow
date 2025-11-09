@@ -47,7 +47,7 @@ describe('Button', () => {
 
   it('should not call onPress when loading', () => {
     const onPress = jest.fn();
-    const { getByA11yState } = render(
+    const { getByRole } = render(
       <ThemeProvider>
         <Button onPress={onPress} loading>
           Click Me
@@ -55,7 +55,7 @@ describe('Button', () => {
       </ThemeProvider>,
     );
 
-    const button = getByA11yState({ busy: true });
+    const button = getByRole('button', { busy: true });
     fireEvent.press(button);
     expect(onPress).not.toHaveBeenCalled();
   });
@@ -145,13 +145,13 @@ describe('Button', () => {
   });
 
   it('should render loading state correctly', () => {
-    const { getByA11yState } = render(
+    const { getByRole } = render(
       <ThemeProvider>
         <Button loading>Loading</Button>
       </ThemeProvider>,
     );
 
-    expect(getByA11yState({ busy: true })).toBeTruthy();
+    expect(getByRole('button', { busy: true })).toBeTruthy();
   });
 
   it('should render with custom testID', () => {

@@ -27,6 +27,19 @@ export class TaskService {
    * Create a new task
    */
   static createTask(taskData: TaskInput): Task {
+    if (!taskData || typeof taskData !== 'object') {
+      throw new Error('Invalid task data');
+    }
+    const { externalId, title, isCompleted } = taskData;
+    if (!externalId || !title || typeof isCompleted !== 'boolean') {
+      throw new Error('Missing required fields for task');
+    }
+    if (
+      taskData.dueDate &&
+      (!(taskData.dueDate instanceof Date) || isNaN(taskData.dueDate.getTime()))
+    ) {
+      throw new Error('dueDate must be a valid Date');
+    }
     const db = getDatabase();
     let createdTask: Task | null = null;
 
@@ -186,6 +199,12 @@ export class TaskService {
       throw new Error(`Task with ID ${id} not found`);
     }
 
+    if (
+      updates.dueDate &&
+      (!(updates.dueDate instanceof Date) || isNaN(updates.dueDate.getTime()))
+    ) {
+      throw new Error('dueDate must be a valid Date');
+    }
     db.write(() => {
       Object.assign(task, {
         ...updates,

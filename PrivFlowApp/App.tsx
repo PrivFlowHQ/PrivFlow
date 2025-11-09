@@ -15,6 +15,7 @@ import {
 import { PrivacyBlur } from './src/components/PrivacyBlur';
 import { BiometricPrompt } from './src/components/BiometricPrompt';
 import { logScreenProtectionInit } from './src/utils/screenProtection';
+import ErrorBoundary from './src/utils/ErrorBoundary';
 
 function App() {
   const isDarkMode = useColorScheme() === 'dark';
@@ -27,9 +28,13 @@ function App() {
   return (
     <SafeAreaProvider>
       <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} />
-      <BiometricPrompt>
-        <AppContent />
-      </BiometricPrompt>
+      <ErrorBoundary fallback={<View style={styles.container} />}>
+        {' '}
+        {/* Fallback can be improved later */}
+        <BiometricPrompt>
+          <AppContent />
+        </BiometricPrompt>
+      </ErrorBoundary>
       <PrivacyBlur />
     </SafeAreaProvider>
   );

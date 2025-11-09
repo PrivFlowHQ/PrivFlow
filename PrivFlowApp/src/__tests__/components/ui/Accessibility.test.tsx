@@ -5,44 +5,65 @@
  */
 
 import React from 'react';
-import { Text } from 'react-native';
+import { Text, StyleSheet } from 'react-native';
 import { render } from '@testing-library/react-native';
 import { ThemeProvider } from '../../../theme';
+import { lightTheme, darkTheme } from '../../../theme/themes';
 import { Button } from '../../../components/ui/Button';
 import { Input } from '../../../components/ui/Input';
 import { Card } from '../../../components/ui/Card';
 import { ListItem } from '../../../components/ui/ListItem';
 import { Badge } from '../../../components/ui/Badge';
+import type { ReactTestInstance } from 'react-test-renderer';
 
 describe('Accessibility Tests', () => {
   describe('Button Accessibility', () => {
-    it('has minimum 44px touch target for all sizes', () => {
+    const MIN_TOUCH_ALL = 44; // Enforce 44px for all sizes per updated accessibility requirement
+
+    /**
+     * Helper to extract the resolved minHeight / height from a rendered button.
+     * React Native Testing Library returns the element with a style prop that
+     * can be an array; we flatten it to inspect sizing values.
+     */
+    function getResolvedSize(button: ReactTestInstance) {
+      const flattened = StyleSheet.flatten(button.props.style) || {};
+      // Some RN versions may set height instead of minHeight; fall back.
+      return flattened.minHeight ?? flattened.height ?? 0;
+    }
+
+    it('enforces documented touch target minHeight across sizes', () => {
+      // Small
       const { getByRole: getByRoleSm } = render(
         <ThemeProvider>
           <Button size="sm">Small Button</Button>
         </ThemeProvider>,
       );
       const smallButton = getByRoleSm('button');
+      const smallSize = getResolvedSize(smallButton);
       expect(smallButton).toBeTruthy();
-      // Small buttons have 32px which is acceptable for small variant
+      expect(smallSize).toBeGreaterThanOrEqual(MIN_TOUCH_ALL);
 
+      // Medium
       const { getByRole: getByRoleMd } = render(
         <ThemeProvider>
           <Button size="md">Medium Button</Button>
         </ThemeProvider>,
       );
       const mediumButton = getByRoleMd('button');
+      const mediumSize = getResolvedSize(mediumButton);
       expect(mediumButton).toBeTruthy();
-      // Medium buttons meet the 44px minimum
+      expect(mediumSize).toBeGreaterThanOrEqual(MIN_TOUCH_ALL);
 
+      // Large
       const { getByRole: getByRoleLg } = render(
         <ThemeProvider>
           <Button size="lg">Large Button</Button>
         </ThemeProvider>,
       );
       const largeButton = getByRoleLg('button');
+      const largeSize = getResolvedSize(largeButton);
       expect(largeButton).toBeTruthy();
-      // Large buttons exceed the 44px minimum
+      expect(largeSize).toBeGreaterThanOrEqual(MIN_TOUCH_ALL);
     });
 
     it('provides proper accessibility label', () => {
@@ -173,66 +194,38 @@ describe('Accessibility Tests', () => {
   });
 
   describe('Color Contrast', () => {
-    it('uses theme colors for proper contrast', () => {
-      const { getByText } = render(
+    it('uses theme colors for proper contrast (light)', () => {
+      const { getByRole, getByText } = render(
         <ThemeProvider initialMode="light">
           <Button variant="primary">Primary Button</Button>
         </ThemeProvider>,
       );
 
-      const button = getByText('Primary Button');
-      // In light mode, primary button should have proper text color
-      expect(button).toBeTruthy();
+      const container = getByRole('button');
+      const text = getByText('Primary Button');
+      const containerStyle = StyleSheet.flatten(container.props.style) || {};
+      const textStyle = StyleSheet.flatten(text.props.style) || {};
+
+      expect(containerStyle.backgroundColor).toBe(lightTheme.colors.primary);
+      expect(textStyle.color).toBe(lightTheme.colors.textInverse);
     });
 
-    it('maintains contrast in dark mode', () => {
-      const { getByText } = render(
+    it('uses theme colors for proper contrast (dark)', () => {
+      const { getByRole, getByText } = render(
         <ThemeProvider initialMode="dark">
           <Button variant="primary">Primary Button</Button>
         </ThemeProvider>,
       );
 
-      const button = getByText('Primary Button');
-      // In dark mode, colors should still have proper contrast
-      expect(button).toBeTruthy();
+      const container = getByRole('button');
+      const text = getByText('Primary Button');
+      const containerStyle = StyleSheet.flatten(container.props.style) || {};
+      const textStyle = StyleSheet.flatten(text.props.style) || {};
+
+      expect(containerStyle.backgroundColor).toBe(darkTheme.colors.primary);
+      expect(textStyle.color).toBe(darkTheme.colors.textInverse);
     });
   });
 
-  describe('Touch Target Sizes', () => {
-    it('Button small size meets minimum 44px', () => {
-      const { getByRole } = render(
-        <ThemeProvider>
-          <Button size="sm">Small</Button>
-        </ThemeProvider>,
-      );
-
-      const button = getByRole('button');
-      expect(button).toBeTruthy();
-      // Small buttons should still be usable (32px is acceptable for small variant)
-    });
-
-    it('Button medium size meets minimum 44px', () => {
-      const { getByRole } = render(
-        <ThemeProvider>
-          <Button size="md">Medium</Button>
-        </ThemeProvider>,
-      );
-
-      const button = getByRole('button');
-      expect(button).toBeTruthy();
-      // Medium buttons meet the 44px minimum
-    });
-
-    it('Button large size exceeds minimum 44px', () => {
-      const { getByRole } = render(
-        <ThemeProvider>
-          <Button size="lg">Large</Button>
-        </ThemeProvider>,
-      );
-
-      const button = getByRole('button');
-      expect(button).toBeTruthy();
-      // Large buttons exceed the 44px minimum
-    });
-  });
+  // Redundant touch size suite removed – consolidated into single assertion suite above
 });

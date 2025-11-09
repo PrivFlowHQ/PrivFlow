@@ -20,8 +20,8 @@ import {
   View,
   Text,
   StyleSheet,
-  ViewStyle,
-  TextInputProps,
+  type ViewStyle,
+  type TextInputProps,
   TouchableOpacity,
 } from 'react-native';
 import { useTheme } from '../../theme';
@@ -80,7 +80,7 @@ export interface InputProps extends Omit<TextInputProps, 'style'> {
   /**
    * Custom container style
    */
-  style?: ViewStyle;
+  style?: ViewStyle; // (Could be StyleProp but keeping for now - no review comment)
 
   /**
    * Custom input style
@@ -230,7 +230,12 @@ export const Input: React.FC<InputProps> = ({
           <TouchableOpacity
             style={styles.passwordToggle}
             onPress={togglePasswordVisibility}
-            testID={`${testID}-password-toggle`}
+            accessibilityRole="button"
+            accessibilityLabel={
+              isPasswordVisible ? 'Hide password' : 'Show password'
+            }
+            accessibilityHint="Double tap to toggle password visibility"
+            testID={testID ? `${testID}-password-toggle` : undefined}
           >
             <Text style={passwordToggleTextStyle}>
               {isPasswordVisible ? '🙈' : '👁️'}

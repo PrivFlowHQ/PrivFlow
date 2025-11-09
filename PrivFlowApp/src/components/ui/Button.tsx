@@ -19,8 +19,9 @@ import {
   Text,
   StyleSheet,
   ActivityIndicator,
-  ViewStyle,
-  TextStyle,
+  type StyleProp,
+  type ViewStyle,
+  type TextStyle,
   View,
 } from 'react-native';
 import { useTheme } from '../../theme';
@@ -79,7 +80,7 @@ export interface ButtonProps {
   /**
    * Custom style
    */
-  style?: ViewStyle;
+  style?: StyleProp<ViewStyle>;
 
   /**
    * Test ID for testing
@@ -132,7 +133,8 @@ export const Button: React.FC<ButtonProps> = ({
       paddingVertical: theme.spacing[2],
       paddingHorizontal: theme.spacing[3],
       fontSize: theme.typography.fontSize.sm,
-      minHeight: 32,
+      // Accessibility: enforce 44px minimum touch target even for small
+      minHeight: 44,
     },
     md: {
       paddingVertical: theme.spacing[3],

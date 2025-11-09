@@ -20,6 +20,7 @@ import {
   TouchableOpacity,
   ViewStyle,
   TouchableWithoutFeedback,
+  type StyleProp,
 } from 'react-native';
 import { useTheme } from '../../theme';
 
@@ -62,7 +63,7 @@ export interface ModalProps {
   /**
    * Custom style
    */
-  style?: ViewStyle;
+  style?: StyleProp<ViewStyle>;
 
   /**
    * Test ID
@@ -87,7 +88,7 @@ export interface ModalHeaderProps {
   /**
    * Custom style
    */
-  style?: ViewStyle;
+  style?: StyleProp<ViewStyle>;
 }
 
 /**
@@ -102,7 +103,7 @@ export interface ModalBodyProps {
   /**
    * Custom style
    */
-  style?: ViewStyle;
+  style?: StyleProp<ViewStyle>;
 }
 
 /**
@@ -117,7 +118,7 @@ export interface ModalFooterProps {
   /**
    * Custom style
    */
-  style?: ViewStyle;
+  style?: StyleProp<ViewStyle>;
 }
 
 /**
@@ -176,9 +177,12 @@ export const Modal: React.FC<ModalProps> & {
       onRequestClose={onClose}
       testID={testID}
     >
-      <TouchableWithoutFeedback onPress={handleBackdropPress}>
+      <TouchableWithoutFeedback
+        onPress={handleBackdropPress}
+        accessible={false}
+      >
         <View style={[styles.backdrop, backdropStyle]}>
-          <TouchableWithoutFeedback>
+          <TouchableWithoutFeedback onPress={() => {}} accessible={false}>
             <View style={[styles.modalContainer, modalContainerStyle, style]}>
               {title && (
                 <ModalHeader

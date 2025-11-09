@@ -30,6 +30,19 @@ export class EmailService {
    * Create a new email metadata entry
    */
   static createEmail(emailData: EmailMetadataInput): EmailMetadata {
+    if (!emailData || typeof emailData !== 'object') {
+      throw new Error('Invalid email metadata');
+    }
+    const { externalId, subject, from, to, timestamp } = emailData;
+    if (!externalId || !subject || !from || !to || !timestamp) {
+      throw new Error('Missing required fields for email metadata');
+    }
+    if (!(timestamp instanceof Date) || isNaN(timestamp.getTime())) {
+      throw new Error('timestamp must be a valid Date');
+    }
+    if (!Array.isArray(to) || to.length === 0) {
+      throw new Error('"to" must be a non-empty array');
+    }
     const db = getDatabase();
     let createdEmail: EmailMetadata | null = null;
 
@@ -221,6 +234,16 @@ export class EmailService {
       throw new Error(`Email metadata with ID ${id} not found`);
     }
 
+    if (
+      updates.timestamp &&
+      (!(updates.timestamp instanceof Date) ||
+        isNaN(updates.timestamp.getTime()))
+    ) {
+      throw new Error('timestamp must be a valid Date');
+    }
+    if (updates.to && (!Array.isArray(updates.to) || updates.to.length === 0)) {
+      throw new Error('"to" must be a non-empty array');
+    }
     db.write(() => {
       Object.assign(email, updates);
     });

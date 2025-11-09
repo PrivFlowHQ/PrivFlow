@@ -10,7 +10,14 @@
  */
 
 import React from 'react';
-import { View, Text, StyleSheet, ViewStyle, TextStyle } from 'react-native';
+import {
+  View,
+  Text,
+  StyleSheet,
+  type ViewStyle,
+  type TextStyle,
+  type StyleProp,
+} from 'react-native';
 import { useTheme } from '../../theme';
 
 /**
@@ -43,12 +50,16 @@ export interface BadgeProps {
   /**
    * Custom style
    */
-  style?: ViewStyle;
+  style?: StyleProp<ViewStyle>;
 
   /**
    * Test ID
    */
   testID?: string;
+  /**
+   * Accessibility label override for status or dot variant
+   */
+  accessibilityLabel?: string;
 }
 
 /**
@@ -73,6 +84,7 @@ export const Badge: React.FC<BadgeProps> = ({
   dot = false,
   style,
   testID,
+  accessibilityLabel,
 }) => {
   const { theme } = useTheme();
 
@@ -152,6 +164,10 @@ export const Badge: React.FC<BadgeProps> = ({
 
   const colors = getVariantColors();
 
+  const resolvedLabel =
+    accessibilityLabel ??
+    (children != null ? children.toString() : `${variant} status`);
+
   if (dot) {
     return (
       <View
@@ -165,6 +181,10 @@ export const Badge: React.FC<BadgeProps> = ({
           },
           style,
         ]}
+        accessible
+        // "status" not in RN AccessibilityRole list; use "text" with label
+        accessibilityRole="text"
+        accessibilityLabel={resolvedLabel}
         testID={testID}
       />
     );
@@ -188,8 +208,10 @@ export const Badge: React.FC<BadgeProps> = ({
   return (
     <View
       style={[styles.container, containerStyle, style]}
+      accessible
+      accessibilityRole="text"
+      accessibilityLabel={resolvedLabel}
       testID={testID}
-      accessibilityLabel={children?.toString()}
     >
       <Text style={[styles.text, textStyle]} numberOfLines={1}>
         {children}

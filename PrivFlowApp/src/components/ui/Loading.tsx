@@ -16,7 +16,8 @@ import {
   Text,
   ActivityIndicator,
   StyleSheet,
-  ViewStyle,
+  type ViewStyle,
+  type StyleProp,
 } from 'react-native';
 import { useTheme } from '../../theme';
 
@@ -49,7 +50,7 @@ export interface LoadingProps {
   /**
    * Custom style
    */
-  style?: ViewStyle;
+  style?: StyleProp<ViewStyle>;
 
   /**
    * Test ID
@@ -86,6 +87,7 @@ export const Loading: React.FC<LoadingProps> = ({
         {
           backgroundColor: theme.colors.background,
         },
+        style,
       ]
     : [styles.container, style];
 

@@ -11,7 +11,13 @@
  */
 
 import React from 'react';
-import { View, Text, StyleSheet, ViewStyle } from 'react-native';
+import {
+  View,
+  Text,
+  StyleSheet,
+  type ViewStyle,
+  type StyleProp,
+} from 'react-native';
 import { useTheme } from '../../theme';
 import { Button } from './Button';
 
@@ -47,7 +53,7 @@ export interface EmptyStateProps {
   /**
    * Custom style
    */
-  style?: ViewStyle;
+  style?: StyleProp<ViewStyle>;
 
   /**
    * Test ID

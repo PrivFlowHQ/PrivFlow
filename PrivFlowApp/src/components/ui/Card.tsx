@@ -20,6 +20,7 @@ import {
   StyleSheet,
   ViewStyle,
   TouchableOpacity,
+  type StyleProp,
 } from 'react-native';
 import { useTheme } from '../../theme';
 
@@ -69,7 +70,7 @@ export interface CardProps {
   /**
    * Custom style
    */
-  style?: ViewStyle;
+  style?: StyleProp<ViewStyle>;
 
   /**
    * Test ID
@@ -99,7 +100,7 @@ export interface CardHeaderProps {
   /**
    * Custom style
    */
-  style?: ViewStyle;
+  style?: StyleProp<ViewStyle>;
 }
 
 /**
@@ -114,7 +115,7 @@ export interface CardBodyProps {
   /**
    * Custom style
    */
-  style?: ViewStyle;
+  style?: StyleProp<ViewStyle>;
 }
 
 /**
@@ -129,7 +130,7 @@ export interface CardFooterProps {
   /**
    * Custom style
    */
-  style?: ViewStyle;
+  style?: StyleProp<ViewStyle>;
 }
 
 /**

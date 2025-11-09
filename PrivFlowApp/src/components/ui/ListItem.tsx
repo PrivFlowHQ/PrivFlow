@@ -19,6 +19,7 @@ import {
   StyleSheet,
   TouchableOpacity,
   ViewStyle,
+  type StyleProp,
 } from 'react-native';
 import { useTheme } from '../../theme';
 
@@ -65,7 +66,7 @@ export interface ListItemProps {
   /**
    * Custom style
    */
-  style?: ViewStyle;
+  style?: StyleProp<ViewStyle>;
 
   /**
    * Test ID
