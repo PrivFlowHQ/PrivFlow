@@ -146,7 +146,7 @@ class BiometricAuthService {
 
   /**
    * Determine if an error should count as a failed authentication attempt
-   * Only actual authentication failures should increment the counter
+   * FAIL SECURE: Unknown errors increment counter to prevent bypass attacks
    */
   private shouldIncrementFailedAttempts(error: unknown): boolean {
     // Check for error code first (more reliable than string matching)
@@ -164,13 +164,13 @@ class BiometricAuthService {
           // This is an actual authentication failure
           return true;
         default:
-          // Unknown error code - be conservative and don't increment
-          return false;
+          // FAIL SECURE: Unknown error codes increment counter to prevent bypass
+          log.warn('Unknown biometric error code - incrementing failed attempts for security', { errorCode });
+          return true;
       }
     }
 
     // Fallback to message checking for backwards compatibility
-    // But use more robust patterns that won't break with localization
     const errorMsg = (error && typeof error === 'object' && 'message' in error && typeof error.message === 'string' 
       ? error.message 
       : '').toLowerCase();
@@ -193,9 +193,9 @@ class BiometricAuthService {
       return false;
     }
     
-    // For authentication failures or unknown errors, be conservative and don't increment
-    // This prevents false positives from breaking account access
-    return false;
+    // FAIL SECURE: Unknown errors increment counter to prevent bypass attacks
+    log.warn('Unknown biometric error message - incrementing failed attempts for security', { errorMsg });
+    return true;
   }
 
   /**
@@ -359,16 +359,23 @@ class BiometricAuthService {
 
   /**
    * Get last authentication time
+   * FAIL SECURE: Returns 0 on errors to force authentication
    */
   async getLastAuthTime(): Promise<number> {
     try {
       const value = await AsyncStorage.getItem(STORAGE_KEYS.LAST_AUTH_TIME);
-      if (!value) return Date.now(); // If never authenticated, return now
+      if (!value) return 0; // Never authenticated - force auth
 
-      return parseInt(value, 10) || Date.now();
+      const timestamp = parseInt(value, 10);
+      if (isNaN(timestamp)) {
+        log.warn('Invalid last auth time - forcing authentication');
+        return 0; // Invalid data - force auth
+      }
+      
+      return timestamp;
     } catch (error) {
-      log.error('Error getting last auth time:', { error });
-      return Date.now();
+      log.error('Error getting last auth time - forcing authentication for security', { error });
+      return 0; // FAIL SECURE: Storage error forces authentication
     }
   }
 
@@ -378,14 +385,20 @@ class BiometricAuthService {
   async shouldAutoLock(): Promise<boolean> {
     const timeout = await this.getAutoLockTimeout();
     
-    // If auto-lock is disabled
+    // Auto-lock disabled
     if (timeout === AUTO_LOCK_OPTIONS.DISABLED) {
       return false;
     }
 
     const lastAuthTime = await this.getLastAuthTime();
-    const currentTime = Date.now();
-    const elapsedMinutes = (currentTime - lastAuthTime) / (1000 * 60);
+    
+    // FAIL SECURE: If lastAuthTime is 0 (error or never authenticated), force lock
+    if (lastAuthTime === 0) {
+      return true;
+    }
+    
+    const now = Date.now();
+    const elapsedMinutes = (now - lastAuthTime) / (60 * 1000);
 
     return elapsedMinutes >= timeout;
   }

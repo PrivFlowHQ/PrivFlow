@@ -250,7 +250,7 @@ describe('BiometricAuth Service', () => {
       expect(failedAttemptsCalls.length).toBeGreaterThan(0);
     });
 
-    it('should not increment failed attempts for unknown error codes (conservative approach)', async () => {
+    it('should increment failed attempts for unknown error codes (fail-secure)', async () => {
       const mockBiometrics = ReactNativeBiometrics as jest.Mocked<typeof ReactNativeBiometrics>;
       mockBiometrics.prototype.isSensorAvailable = jest.fn().mockResolvedValue({
         available: true,
@@ -271,10 +271,10 @@ describe('BiometricAuth Service', () => {
         code: 'UNKNOWN_ERROR_CODE',
       });
       
-      // Should NOT increment failed attempts (conservative approach)
+      // SHOULD increment failed attempts (fail-secure approach)
       const setItemCalls = (AsyncStorage.setItem as jest.Mock).mock.calls;
       const failedAttemptsCalls = setItemCalls.filter((call: any[]) => call[0].includes('failed_attempts'));
-      expect(failedAttemptsCalls.length).toBe(0);
+      expect(failedAttemptsCalls.length).toBeGreaterThan(0);
     });
 
     it('should handle errors with no error code using message fallback', async () => {
