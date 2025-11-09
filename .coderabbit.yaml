@@ -33,7 +33,6 @@ reviews:
     - "!**/*.md"
     - "!**/package-lock.json"
     - "!**/yarn.lock"
-    - "!**/*.json"
   
   # Custom instructions for reviews
   instructions:
