@@ -1,5 +1,13 @@
 import * as Keychain from 'react-native-keychain';
+import base64 from 'react-native-base64';
 import { log } from './logger';
+
+// Type declarations for global objects
+declare const global: {
+  crypto?: {
+    getRandomValues: (array: Uint8Array) => void;
+  };
+};
 
 /**
  * Encryption Utility
@@ -13,6 +21,29 @@ const ENCRYPTION_KEY_USERNAME = 'realm-encryption-key';
 const KEY_SIZE_BYTES = 64; // 64-byte encryption key for Realm (used for AES-256 and HMAC validation)
 
 /**
+ * Convert Uint8Array to base64 string
+ */
+const uint8ArrayToBase64 = (bytes: Uint8Array): string => {
+  let binary = '';
+  for (let i = 0; i < bytes.length; i++) {
+    binary += String.fromCharCode(bytes[i]);
+  }
+  return base64.encode(binary);
+};
+
+/**
+ * Convert base64 string to Uint8Array
+ */
+const base64ToUint8Array = (base64String: string): Uint8Array => {
+  const binary = base64.decode(base64String);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) {
+    bytes[i] = binary.charCodeAt(i);
+  }
+  return bytes;
+};
+
+/**
  * Generate a cryptographically secure 64-byte encryption key
  *
  * @returns ArrayBuffer containing the encryption key
@@ -23,12 +54,15 @@ export const generateEncryptionKey = async (): Promise<ArrayBuffer> => {
     const key = new Uint8Array(KEY_SIZE_BYTES);
 
     // Fill with cryptographically secure random values
-    if (typeof crypto === 'undefined' || !crypto.getRandomValues) {
+    // In React Native, crypto is available globally via polyfill
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const globalCrypto = (global as any).crypto;
+    if (!globalCrypto || !globalCrypto.getRandomValues) {
       // Fallback for environments without crypto.getRandomValues
-      // This should never happen in React Native but good to be safe
+      // This should never happen in modern React Native but good to be safe
       throw new Error('crypto.getRandomValues not available');
     }
-    crypto.getRandomValues(key);
+    globalCrypto.getRandomValues(key);
     log.info('Generated new encryption key');
     return key.buffer;
   } catch (error) {
@@ -40,24 +74,50 @@ export const generateEncryptionKey = async (): Promise<ArrayBuffer> => {
 /**
  * Store encryption key securely in OS Keychain/Keystore
  *
+ * Attempts to use hardware-backed security first (SECURE_HARDWARE), with automatic
+ * fallback to software-based security (SECURE_SOFTWARE) for devices without hardware
+ * keystore support (older Android devices, emulators).
+ *
  * @param key - The encryption key to store
+ * @throws Error if storage fails even with fallback
  */
 export const storeEncryptionKey = async (key: ArrayBuffer): Promise<void> => {
-  try {
-    // Convert ArrayBuffer to base64 string for storage
-    const keyArray = new Uint8Array(key);
-    const keyString = Buffer.from(keyArray).toString('base64');
+  // Convert ArrayBuffer to base64 string for storage
+  const keyArray = new Uint8Array(key);
+  const keyString = uint8ArrayToBase64(keyArray);
 
+  try {
+    // Try hardware-backed security first (best security)
     await Keychain.setGenericPassword(ENCRYPTION_KEY_USERNAME, keyString, {
       service: ENCRYPTION_KEY_SERVICE,
       accessible: Keychain.ACCESSIBLE.WHEN_UNLOCKED,
       securityLevel: Keychain.SECURITY_LEVEL.SECURE_HARDWARE,
     });
 
-    log.info('Encryption key stored securely');
+    log.info('Encryption key stored securely with hardware-backed keystore');
   } catch (error) {
-    log.error('Failed to store encryption key', { error });
-    throw error;
+    // Fallback to software-based security for unsupported devices
+    log.warn(
+      'Hardware keystore unavailable, falling back to software security',
+      { error },
+    );
+
+    try {
+      await Keychain.setGenericPassword(ENCRYPTION_KEY_USERNAME, keyString, {
+        service: ENCRYPTION_KEY_SERVICE,
+        accessible: Keychain.ACCESSIBLE.WHEN_UNLOCKED,
+        securityLevel: Keychain.SECURITY_LEVEL.SECURE_SOFTWARE,
+      });
+
+      log.info(
+        'Encryption key stored with software-based security (hardware keystore not available)',
+      );
+    } catch (fallbackError) {
+      log.error('Failed to store encryption key even with fallback', {
+        fallbackError,
+      });
+      throw fallbackError;
+    }
   }
 };
 
@@ -78,11 +138,10 @@ export const getEncryptionKey = async (): Promise<ArrayBuffer | null> => {
     }
 
     // Convert base64 string back to ArrayBuffer
-    const keyBuffer = Buffer.from(credentials.password, 'base64');
-    const keyArray = new Uint8Array(keyBuffer);
+    const keyArray = base64ToUint8Array(credentials.password);
 
     log.info('Retrieved encryption key from keychain');
-    return keyArray.buffer;
+    return keyArray.buffer as ArrayBuffer;
   } catch (error) {
     log.error('Failed to retrieve encryption key', { error });
     throw error;
@@ -142,4 +201,47 @@ export const deleteEncryptionKey = async (): Promise<void> => {
  */
 export const isValidEncryptionKey = (key: ArrayBuffer): boolean => {
   return key.byteLength === KEY_SIZE_BYTES;
+};
+
+/**
+ * Encode string data using base64 for obfuscation
+ * Used for sensitive preference storage in AsyncStorage (biometric state, failed attempts, etc.)
+ *
+ * SECURITY NOTE: This is NOT cryptographic encryption - it's obfuscation to prevent
+ * casual inspection. AsyncStorage is sandboxed per-app on mobile, and the real encryption
+ * layer is the Realm database using hardware-backed AES-256 keys.
+ *
+ * Base64 encoding provides defense-in-depth by:
+ * - Preventing casual viewing of security state in device file explorers
+ * - Making it harder for malware to programmatically detect security settings
+ * - Requiring active decoding rather than passive observation
+ *
+ * @param data - Plain text string to encode
+ * @returns Base64 encoded string
+ */
+export const encodeData = async (data: string): Promise<string> => {
+  try {
+    const encoded = base64.encode(data);
+    return encoded;
+  } catch (error) {
+    log.error('Failed to encode data', { error });
+    throw error;
+  }
+};
+
+/**
+ * Decode base64 encoded data
+ * Counterpart to encodeData - decodes obfuscated preference data
+ *
+ * @param encodedData - Base64 encoded string
+ * @returns Decoded plain text string
+ */
+export const decodeData = async (encodedData: string): Promise<string> => {
+  try {
+    const decoded = base64.decode(encodedData);
+    return decoded;
+  } catch (error) {
+    log.error('Failed to decode data', { error });
+    throw error;
+  }
 };

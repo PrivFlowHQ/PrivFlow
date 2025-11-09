@@ -13,6 +13,7 @@ import {
   useSafeAreaInsets,
 } from 'react-native-safe-area-context';
 import { PrivacyBlur } from './src/components/PrivacyBlur';
+import { BiometricPrompt } from './src/components/BiometricPrompt';
 import { logScreenProtectionInit } from './src/utils/screenProtection';
 
 function App() {
@@ -26,7 +27,9 @@ function App() {
   return (
     <SafeAreaProvider>
       <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} />
-      <AppContent />
+      <BiometricPrompt>
+        <AppContent />
+      </BiometricPrompt>
       <PrivacyBlur />
     </SafeAreaProvider>
   );

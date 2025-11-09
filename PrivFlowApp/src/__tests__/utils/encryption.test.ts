@@ -1,4 +1,5 @@
 import * as Keychain from 'react-native-keychain';
+import base64 from 'react-native-base64';
 import {
   generateEncryptionKey,
   storeEncryptionKey,
@@ -11,11 +12,27 @@ import {
 // Mock react-native-keychain
 jest.mock('react-native-keychain');
 
+// Type declarations for global
+declare const global: {
+  crypto?: {
+    getRandomValues: (array: Uint8Array) => void;
+  };
+};
+
+// Helper to convert Uint8Array to base64 (matching encryption.ts implementation)
+const uint8ArrayToBase64 = (bytes: Uint8Array): string => {
+  let binary = '';
+  for (let i = 0; i < bytes.length; i++) {
+    binary += String.fromCharCode(bytes[i]);
+  }
+  return base64.encode(binary);
+};
+
 // Mock crypto.getRandomValues
 const mockRandomValues = jest.fn();
 global.crypto = {
   getRandomValues: mockRandomValues,
-} as any;
+} satisfies typeof global.crypto;
 
 describe('Encryption Utilities', () => {
   beforeEach(() => {
@@ -47,14 +64,16 @@ describe('Encryption Utilities', () => {
     it('should throw error if crypto.getRandomValues is not available', async () => {
       // Temporarily remove crypto.getRandomValues
       const originalCrypto = global.crypto;
-      global.crypto = undefined as any;
+      try {
+        global.crypto = undefined;
 
-      await expect(generateEncryptionKey()).rejects.toThrow(
-        'crypto.getRandomValues not available',
-      );
-
-      // Restore
-      global.crypto = originalCrypto;
+        await expect(generateEncryptionKey()).rejects.toThrow(
+          'crypto.getRandomValues not available',
+        );
+      } finally {
+        // Restore even if test fails
+        global.crypto = originalCrypto;
+      }
     });
   });
 
@@ -89,7 +108,7 @@ describe('Encryption Utilities', () => {
   describe('getEncryptionKey', () => {
     it('should retrieve encryption key from keychain', async () => {
       const expectedKey = new Uint8Array(64).fill(42);
-      const base64Key = Buffer.from(expectedKey).toString('base64');
+      const base64Key = uint8ArrayToBase64(expectedKey);
 
       (Keychain.getGenericPassword as jest.Mock).mockResolvedValue({
         username: 'realm-encryption-key',
@@ -124,7 +143,7 @@ describe('Encryption Utilities', () => {
   describe('getOrCreateEncryptionKey', () => {
     it('should return existing key if it exists', async () => {
       const existingKey = new Uint8Array(64).fill(99);
-      const base64Key = Buffer.from(existingKey).toString('base64');
+      const base64Key = uint8ArrayToBase64(existingKey);
 
       (Keychain.getGenericPassword as jest.Mock).mockResolvedValue({
         username: 'realm-encryption-key',

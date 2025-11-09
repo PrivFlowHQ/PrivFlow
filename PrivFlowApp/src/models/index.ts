@@ -1,5 +1,5 @@
 /**
- * Privflow Models
+ * PrivFlow Models
  *
  * This file exports all Realm schemas for easy import throughout the app.
  */
