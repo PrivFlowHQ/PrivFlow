@@ -20,7 +20,7 @@
 import ReactNativeBiometrics from 'react-native-biometrics';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { log } from '../utils/logger';
-import { encryptData, decryptData } from '../utils/encryption';
+import { encodeData, decodeData } from '../utils/encryption';
 
 // Storage keys (stored in AsyncStorage which is sandboxed per-app)
 const STORAGE_KEYS = {
@@ -110,22 +110,23 @@ class BiometricAuthService {
   }
 
   /**
-   * Securely store encrypted value in AsyncStorage
+   * Securely store encoded value in AsyncStorage
+   * Uses base64 encoding for obfuscation (not cryptographic encryption)
    * @private
    */
   private async setSecureItem(key: string, value: string): Promise<void> {
-    const encrypted = await encryptData(value);
-    await AsyncStorage.setItem(key, encrypted);
+    const encoded = await encodeData(value);
+    await AsyncStorage.setItem(key, encoded);
   }
 
   /**
-   * Retrieve and decrypt value from AsyncStorage
+   * Retrieve and decode value from AsyncStorage
    * @private
    */
   private async getSecureItem(key: string): Promise<string | null> {
-    const encrypted = await AsyncStorage.getItem(key);
-    if (!encrypted) return null;
-    return await decryptData(encrypted);
+    const encoded = await AsyncStorage.getItem(key);
+    if (!encoded) return null;
+    return await decodeData(encoded);
   }
 
   /**

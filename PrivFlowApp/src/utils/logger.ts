@@ -16,10 +16,54 @@
 // Uses __DEV__ which is defined by React Native and injected in test environment
 const isDevelopment = typeof __DEV__ !== 'undefined' ? __DEV__ : false;
 
+// Sensitive field patterns to redact from logs
+const SENSITIVE_FIELDS = [
+  'password',
+  'token',
+  'secret',
+  'key',
+  'authorization',
+  'cookie',
+  'session',
+];
+
+// Helper to sanitize sensitive data from objects
+const sanitizeMeta = (meta: object): object => {
+  try {
+    const sanitized = JSON.parse(JSON.stringify(meta));
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const sanitizeValue = (obj: any): any => {
+      if (obj === null || typeof obj !== 'object') return obj;
+
+      for (const key in obj) {
+        const lowerKey = key.toLowerCase();
+        if (SENSITIVE_FIELDS.some(field => lowerKey.includes(field))) {
+          obj[key] = '[REDACTED]';
+        } else if (typeof obj[key] === 'object') {
+          sanitizeValue(obj[key]);
+        }
+      }
+      return obj;
+    };
+    return sanitizeValue(sanitized);
+  } catch {
+    return { error: '[Unable to serialize metadata]' };
+  }
+};
+
 // Helper to format log messages with timestamp
 const formatLog = (level: string, message: string, meta?: object): string => {
   const timestamp = new Date().toISOString();
-  const metaStr = meta ? ` ${JSON.stringify(meta)}` : '';
+  let metaStr = '';
+  if (meta) {
+    try {
+      const sanitized = sanitizeMeta(meta);
+      metaStr = ` ${JSON.stringify(sanitized)}`;
+    } catch {
+      // Ignore error if we can't serialize - already handled by sanitizeMeta
+      metaStr = ' [Unable to serialize metadata]';
+    }
+  }
   return `[${timestamp}] ${level.toUpperCase()}: ${message}${metaStr}`;
 };
 
@@ -31,6 +75,9 @@ export const log = {
     if (isDevelopment) {
       console.error(formatLog('error', message, meta));
     }
+    // TODO: In production, send sanitized errors to crash reporting service (Sentry)
+    // This is critical for security features like biometric authentication
+    // Example: Sentry.captureMessage(message, { level: 'error', extra: sanitizeMeta(meta) });
   },
   warn: (message: string, meta?: object) => {
     // Only log in development - warnings should not appear in production logs

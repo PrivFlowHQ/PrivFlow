@@ -64,14 +64,16 @@ describe('Encryption Utilities', () => {
     it('should throw error if crypto.getRandomValues is not available', async () => {
       // Temporarily remove crypto.getRandomValues
       const originalCrypto = global.crypto;
-      global.crypto = undefined;
+      try {
+        global.crypto = undefined;
 
-      await expect(generateEncryptionKey()).rejects.toThrow(
-        'crypto.getRandomValues not available',
-      );
-
-      // Restore
-      global.crypto = originalCrypto;
+        await expect(generateEncryptionKey()).rejects.toThrow(
+          'crypto.getRandomValues not available',
+        );
+      } finally {
+        // Restore even if test fails
+        global.crypto = originalCrypto;
+      }
     });
   });
 

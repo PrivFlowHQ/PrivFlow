@@ -204,37 +204,44 @@ export const isValidEncryptionKey = (key: ArrayBuffer): boolean => {
 };
 
 /**
- * Encrypt string data using base64 encoding
- * For sensitive preference storage (biometric state, failed attempts, etc.)
+ * Encode string data using base64 for obfuscation
+ * Used for sensitive preference storage in AsyncStorage (biometric state, failed attempts, etc.)
  *
- * @param data - Plain text string to encrypt
- * @returns Encrypted base64 string
+ * SECURITY NOTE: This is NOT cryptographic encryption - it's obfuscation to prevent
+ * casual inspection. AsyncStorage is sandboxed per-app on mobile, and the real encryption
+ * layer is the Realm database using hardware-backed AES-256 keys.
+ *
+ * Base64 encoding provides defense-in-depth by:
+ * - Preventing casual viewing of security state in device file explorers
+ * - Making it harder for malware to programmatically detect security settings
+ * - Requiring active decoding rather than passive observation
+ *
+ * @param data - Plain text string to encode
+ * @returns Base64 encoded string
  */
-export const encryptData = async (data: string): Promise<string> => {
+export const encodeData = async (data: string): Promise<string> => {
   try {
-    // Simple base64 encoding for now - provides obfuscation in AsyncStorage
-    // Note: This is not cryptographically secure encryption, but prevents
-    // casual inspection and manipulation of security-sensitive values
     const encoded = base64.encode(data);
     return encoded;
   } catch (error) {
-    log.error('Failed to encrypt data', { error });
+    log.error('Failed to encode data', { error });
     throw error;
   }
 };
 
 /**
- * Decrypt base64 encoded data
+ * Decode base64 encoded data
+ * Counterpart to encodeData - decodes obfuscated preference data
  *
- * @param encryptedData - Base64 encrypted string
- * @returns Decrypted plain text string
+ * @param encodedData - Base64 encoded string
+ * @returns Decoded plain text string
  */
-export const decryptData = async (encryptedData: string): Promise<string> => {
+export const decodeData = async (encodedData: string): Promise<string> => {
   try {
-    const decoded = base64.decode(encryptedData);
+    const decoded = base64.decode(encodedData);
     return decoded;
   } catch (error) {
-    log.error('Failed to decrypt data', { error });
+    log.error('Failed to decode data', { error });
     throw error;
   }
 };
