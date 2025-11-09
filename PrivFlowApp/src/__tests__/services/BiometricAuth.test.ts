@@ -1,6 +1,6 @@
 /**
  * BiometricAuth Service Tests
- * 
+ *
  * Tests all biometric authentication functionality including:
  * - Availability checks
  * - Authentication success/failure
@@ -26,7 +26,9 @@ describe('BiometricAuth Service', () => {
 
   describe('isBiometricAvailable', () => {
     it('should return true and biometry type when biometric is available', async () => {
-      const mockBiometrics = ReactNativeBiometrics as jest.Mocked<typeof ReactNativeBiometrics>;
+      const mockBiometrics = ReactNativeBiometrics as jest.Mocked<
+        typeof ReactNativeBiometrics
+      >;
       mockBiometrics.prototype.isSensorAvailable = jest.fn().mockResolvedValue({
         available: true,
         biometryType: 'FaceID',
@@ -41,7 +43,9 @@ describe('BiometricAuth Service', () => {
     });
 
     it('should return false when biometric is not available', async () => {
-      const mockBiometrics = ReactNativeBiometrics as jest.Mocked<typeof ReactNativeBiometrics>;
+      const mockBiometrics = ReactNativeBiometrics as jest.Mocked<
+        typeof ReactNativeBiometrics
+      >;
       mockBiometrics.prototype.isSensorAvailable = jest.fn().mockResolvedValue({
         available: false,
         biometryType: undefined,
@@ -56,8 +60,12 @@ describe('BiometricAuth Service', () => {
     });
 
     it('should handle errors gracefully', async () => {
-      const mockBiometrics = ReactNativeBiometrics as jest.Mocked<typeof ReactNativeBiometrics>;
-      mockBiometrics.prototype.isSensorAvailable = jest.fn().mockRejectedValue(new Error('Sensor error'));
+      const mockBiometrics = ReactNativeBiometrics as jest.Mocked<
+        typeof ReactNativeBiometrics
+      >;
+      mockBiometrics.prototype.isSensorAvailable = jest
+        .fn()
+        .mockRejectedValue(new Error('Sensor error'));
 
       const result = await biometricAuth.isBiometricAvailable();
 
@@ -70,7 +78,9 @@ describe('BiometricAuth Service', () => {
 
   describe('getStatus', () => {
     it('should return comprehensive biometric status', async () => {
-      const mockBiometrics = ReactNativeBiometrics as jest.Mocked<typeof ReactNativeBiometrics>;
+      const mockBiometrics = ReactNativeBiometrics as jest.Mocked<
+        typeof ReactNativeBiometrics
+      >;
       mockBiometrics.prototype.isSensorAvailable = jest.fn().mockResolvedValue({
         available: true,
         biometryType: 'TouchID',
@@ -97,7 +107,9 @@ describe('BiometricAuth Service', () => {
 
   describe('authenticate', () => {
     it('should return true on successful authentication', async () => {
-      const mockBiometrics = ReactNativeBiometrics as jest.Mocked<typeof ReactNativeBiometrics>;
+      const mockBiometrics = ReactNativeBiometrics as jest.Mocked<
+        typeof ReactNativeBiometrics
+      >;
       mockBiometrics.prototype.isSensorAvailable = jest.fn().mockResolvedValue({
         available: true,
         biometryType: 'FaceID',
@@ -123,7 +135,9 @@ describe('BiometricAuth Service', () => {
     });
 
     it('should return false on failed authentication', async () => {
-      const mockBiometrics = ReactNativeBiometrics as jest.Mocked<typeof ReactNativeBiometrics>;
+      const mockBiometrics = ReactNativeBiometrics as jest.Mocked<
+        typeof ReactNativeBiometrics
+      >;
       mockBiometrics.prototype.isSensorAvailable = jest.fn().mockResolvedValue({
         available: true,
         biometryType: 'FaceID',
@@ -155,7 +169,9 @@ describe('BiometricAuth Service', () => {
     });
 
     it('should throw error when biometric not available', async () => {
-      const mockBiometrics = ReactNativeBiometrics as jest.Mocked<typeof ReactNativeBiometrics>;
+      const mockBiometrics = ReactNativeBiometrics as jest.Mocked<
+        typeof ReactNativeBiometrics
+      >;
       mockBiometrics.prototype.isSensorAvailable = jest.fn().mockResolvedValue({
         available: false,
         biometryType: undefined,
@@ -166,11 +182,15 @@ describe('BiometricAuth Service', () => {
         return Promise.resolve(null);
       });
 
-      await expect(biometricAuth.authenticate()).rejects.toThrow('not available');
+      await expect(biometricAuth.authenticate()).rejects.toThrow(
+        'not available',
+      );
     });
 
     it('should not increment failed attempts on user cancellation with error code', async () => {
-      const mockBiometrics = ReactNativeBiometrics as jest.Mocked<typeof ReactNativeBiometrics>;
+      const mockBiometrics = ReactNativeBiometrics as jest.Mocked<
+        typeof ReactNativeBiometrics
+      >;
       mockBiometrics.prototype.isSensorAvailable = jest.fn().mockResolvedValue({
         available: true,
         biometryType: 'FaceID',
@@ -181,23 +201,29 @@ describe('BiometricAuth Service', () => {
       });
 
       (AsyncStorage.getItem as jest.Mock).mockImplementation((key: string) => {
-        if (key.includes('lockout')) return Promise.resolve(Buffer.from('false').toString('base64'));
-        if (key.includes('failed_attempts')) return Promise.resolve(Buffer.from('1').toString('base64'));
+        if (key.includes('lockout'))
+          return Promise.resolve(Buffer.from('false').toString('base64'));
+        if (key.includes('failed_attempts'))
+          return Promise.resolve(Buffer.from('1').toString('base64'));
         return Promise.resolve(null);
       });
 
       await expect(biometricAuth.authenticate()).rejects.toMatchObject({
         code: 'USER_CANCEL',
       });
-      
+
       // Should NOT increment failed attempts (check that only 1 setItem call was made for fetching, not updating)
       const setItemCalls = (AsyncStorage.setItem as jest.Mock).mock.calls;
-      const failedAttemptsCalls = setItemCalls.filter((call: any[]) => call[0].includes('failed_attempts'));
+      const failedAttemptsCalls = setItemCalls.filter((call: any[]) =>
+        call[0].includes('failed_attempts'),
+      );
       expect(failedAttemptsCalls.length).toBe(0); // No increment
     });
 
     it('should not increment failed attempts on biometric not available error', async () => {
-      const mockBiometrics = ReactNativeBiometrics as jest.Mocked<typeof ReactNativeBiometrics>;
+      const mockBiometrics = ReactNativeBiometrics as jest.Mocked<
+        typeof ReactNativeBiometrics
+      >;
       mockBiometrics.prototype.isSensorAvailable = jest.fn().mockResolvedValue({
         available: true,
         biometryType: 'FaceID',
@@ -208,23 +234,29 @@ describe('BiometricAuth Service', () => {
       });
 
       (AsyncStorage.getItem as jest.Mock).mockImplementation((key: string) => {
-        if (key.includes('lockout')) return Promise.resolve(Buffer.from('false').toString('base64'));
-        if (key.includes('failed_attempts')) return Promise.resolve(Buffer.from('1').toString('base64'));
+        if (key.includes('lockout'))
+          return Promise.resolve(Buffer.from('false').toString('base64'));
+        if (key.includes('failed_attempts'))
+          return Promise.resolve(Buffer.from('1').toString('base64'));
         return Promise.resolve(null);
       });
 
       await expect(biometricAuth.authenticate()).rejects.toMatchObject({
         code: 'NOT_AVAILABLE',
       });
-      
+
       // Should NOT increment failed attempts
       const setItemCalls = (AsyncStorage.setItem as jest.Mock).mock.calls;
-      const failedAttemptsCalls = setItemCalls.filter((call: any[]) => call[0].includes('failed_attempts'));
+      const failedAttemptsCalls = setItemCalls.filter((call: any[]) =>
+        call[0].includes('failed_attempts'),
+      );
       expect(failedAttemptsCalls.length).toBe(0);
     });
 
     it('should increment failed attempts on actual biometric authentication failure', async () => {
-      const mockBiometrics = ReactNativeBiometrics as jest.Mocked<typeof ReactNativeBiometrics>;
+      const mockBiometrics = ReactNativeBiometrics as jest.Mocked<
+        typeof ReactNativeBiometrics
+      >;
       mockBiometrics.prototype.isSensorAvailable = jest.fn().mockResolvedValue({
         available: true,
         biometryType: 'FaceID',
@@ -235,23 +267,29 @@ describe('BiometricAuth Service', () => {
       });
 
       (AsyncStorage.getItem as jest.Mock).mockImplementation((key: string) => {
-        if (key.includes('lockout')) return Promise.resolve(Buffer.from('false').toString('base64'));
-        if (key.includes('failed_attempts')) return Promise.resolve(Buffer.from('1').toString('base64'));
+        if (key.includes('lockout'))
+          return Promise.resolve(Buffer.from('false').toString('base64'));
+        if (key.includes('failed_attempts'))
+          return Promise.resolve(Buffer.from('1').toString('base64'));
         return Promise.resolve(null);
       });
 
       await expect(biometricAuth.authenticate()).rejects.toMatchObject({
         code: 'BIOMETRIC_ERROR',
       });
-      
+
       // Should increment failed attempts
       const setItemCalls = (AsyncStorage.setItem as jest.Mock).mock.calls;
-      const failedAttemptsCalls = setItemCalls.filter((call: any[]) => call[0].includes('failed_attempts'));
+      const failedAttemptsCalls = setItemCalls.filter((call: any[]) =>
+        call[0].includes('failed_attempts'),
+      );
       expect(failedAttemptsCalls.length).toBeGreaterThan(0);
     });
 
     it('should increment failed attempts for unknown error codes (fail-secure)', async () => {
-      const mockBiometrics = ReactNativeBiometrics as jest.Mocked<typeof ReactNativeBiometrics>;
+      const mockBiometrics = ReactNativeBiometrics as jest.Mocked<
+        typeof ReactNativeBiometrics
+      >;
       mockBiometrics.prototype.isSensorAvailable = jest.fn().mockResolvedValue({
         available: true,
         biometryType: 'FaceID',
@@ -262,23 +300,29 @@ describe('BiometricAuth Service', () => {
       });
 
       (AsyncStorage.getItem as jest.Mock).mockImplementation((key: string) => {
-        if (key.includes('lockout')) return Promise.resolve(Buffer.from('false').toString('base64'));
-        if (key.includes('failed_attempts')) return Promise.resolve(Buffer.from('1').toString('base64'));
+        if (key.includes('lockout'))
+          return Promise.resolve(Buffer.from('false').toString('base64'));
+        if (key.includes('failed_attempts'))
+          return Promise.resolve(Buffer.from('1').toString('base64'));
         return Promise.resolve(null);
       });
 
       await expect(biometricAuth.authenticate()).rejects.toMatchObject({
         code: 'UNKNOWN_ERROR_CODE',
       });
-      
+
       // SHOULD increment failed attempts (fail-secure approach)
       const setItemCalls = (AsyncStorage.setItem as jest.Mock).mock.calls;
-      const failedAttemptsCalls = setItemCalls.filter((call: any[]) => call[0].includes('failed_attempts'));
+      const failedAttemptsCalls = setItemCalls.filter((call: any[]) =>
+        call[0].includes('failed_attempts'),
+      );
       expect(failedAttemptsCalls.length).toBeGreaterThan(0);
     });
 
     it('should handle errors with no error code using message fallback', async () => {
-      const mockBiometrics = ReactNativeBiometrics as jest.Mocked<typeof ReactNativeBiometrics>;
+      const mockBiometrics = ReactNativeBiometrics as jest.Mocked<
+        typeof ReactNativeBiometrics
+      >;
       mockBiometrics.prototype.isSensorAvailable = jest.fn().mockResolvedValue({
         available: true,
         biometryType: 'FaceID',
@@ -288,18 +332,22 @@ describe('BiometricAuth Service', () => {
       });
 
       (AsyncStorage.getItem as jest.Mock).mockImplementation((key: string) => {
-        if (key.includes('lockout')) return Promise.resolve(Buffer.from('false').toString('base64'));
-        if (key.includes('failed_attempts')) return Promise.resolve(Buffer.from('1').toString('base64'));
+        if (key.includes('lockout'))
+          return Promise.resolve(Buffer.from('false').toString('base64'));
+        if (key.includes('failed_attempts'))
+          return Promise.resolve(Buffer.from('1').toString('base64'));
         return Promise.resolve(null);
       });
 
       await expect(biometricAuth.authenticate()).rejects.toMatchObject({
         message: 'User canceled authentication',
       });
-      
+
       // Should NOT increment failed attempts (cancellation detected via message)
       const setItemCalls = (AsyncStorage.setItem as jest.Mock).mock.calls;
-      const failedAttemptsCalls = setItemCalls.filter((call: any[]) => call[0].includes('failed_attempts'));
+      const failedAttemptsCalls = setItemCalls.filter((call: any[]) =>
+        call[0].includes('failed_attempts'),
+      );
       expect(failedAttemptsCalls.length).toBe(0);
     });
   });
@@ -319,7 +367,7 @@ describe('BiometricAuth Service', () => {
 
       expect(AsyncStorage.setItem).toHaveBeenCalledWith(
         expect.stringContaining('failed_attempts'),
-        expect.any(String)
+        expect.any(String),
       );
     });
 
@@ -331,7 +379,7 @@ describe('BiometricAuth Service', () => {
       // Should have set lockout status
       expect(AsyncStorage.setItem).toHaveBeenCalledWith(
         expect.stringContaining('lockout'),
-        expect.any(String)
+        expect.any(String),
       );
     });
 
@@ -340,7 +388,7 @@ describe('BiometricAuth Service', () => {
 
       expect(AsyncStorage.setItem).toHaveBeenCalledWith(
         expect.stringContaining('failed_attempts'),
-        expect.any(String)
+        expect.any(String),
       );
     });
 
@@ -353,13 +401,13 @@ describe('BiometricAuth Service', () => {
 
     it('should throw error when unlocking account without verification token', async () => {
       await expect(biometricAuth.unlockAccount()).rejects.toThrow(
-        'Verification token required to unlock account'
+        'Verification token required to unlock account',
       );
     });
 
     it('should throw error when unlocking account (not yet implemented)', async () => {
       await expect(biometricAuth.unlockAccount('test-token')).rejects.toThrow(
-        'Email verification not yet implemented (Issue #72)'
+        'Email verification not yet implemented (Issue #72)',
       );
     });
   });
@@ -377,15 +425,16 @@ describe('BiometricAuth Service', () => {
 
       expect(AsyncStorage.setItem).toHaveBeenCalledWith(
         expect.stringContaining('auto_lock_timeout'),
-        expect.any(String)
+        expect.any(String),
       );
     });
 
     it('should detect when auto-lock should trigger', async () => {
       // Set last auth time to 10 minutes ago
-      const tenMinutesAgo = Date.now() - (10 * 60 * 1000);
+      const tenMinutesAgo = Date.now() - 10 * 60 * 1000;
       (AsyncStorage.getItem as jest.Mock).mockImplementation((key: string) => {
-        if (key.includes('last_auth')) return Promise.resolve(tenMinutesAgo.toString());
+        if (key.includes('last_auth'))
+          return Promise.resolve(tenMinutesAgo.toString());
         if (key.includes('auto_lock_timeout')) return Promise.resolve('5'); // 5 min timeout
         return Promise.resolve(null);
       });
@@ -396,9 +445,10 @@ describe('BiometricAuth Service', () => {
 
     it('should not auto-lock within timeout window', async () => {
       // Set last auth time to 2 minutes ago
-      const twoMinutesAgo = Date.now() - (2 * 60 * 1000);
+      const twoMinutesAgo = Date.now() - 2 * 60 * 1000;
       (AsyncStorage.getItem as jest.Mock).mockImplementation((key: string) => {
-        if (key.includes('last_auth')) return Promise.resolve(twoMinutesAgo.toString());
+        if (key.includes('last_auth'))
+          return Promise.resolve(twoMinutesAgo.toString());
         if (key.includes('auto_lock_timeout')) return Promise.resolve('5'); // 5 min timeout
         return Promise.resolve(null);
       });
@@ -424,7 +474,7 @@ describe('BiometricAuth Service', () => {
 
       expect(AsyncStorage.setItem).toHaveBeenCalledWith(
         expect.stringContaining('biometric_enabled'),
-        expect.any(String)
+        expect.any(String),
       );
     });
 
@@ -433,7 +483,7 @@ describe('BiometricAuth Service', () => {
 
       expect(AsyncStorage.setItem).toHaveBeenCalledWith(
         expect.stringContaining('biometric_enabled'),
-        expect.any(String)
+        expect.any(String),
       );
     });
 
@@ -456,7 +506,7 @@ describe('BiometricAuth Service', () => {
           expect.stringContaining('lockout'),
           expect.stringContaining('auto_lock_timeout'),
           expect.stringContaining('last_auth'),
-        ])
+        ]),
       );
     });
   });

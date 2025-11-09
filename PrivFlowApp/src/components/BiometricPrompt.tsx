@@ -1,9 +1,9 @@
 /**
  * BiometricPrompt Component
- * 
+ *
  * Triggers biometric authentication on app launch and handles auto-lock.
  * Implements CCCE principles - gives user control while empowering security.
- * 
+ *
  * Features:
  * - Biometric prompt on app launch (if enabled)
  * - Auto-lock after inactivity timeout
@@ -39,7 +39,9 @@ export const BiometricPrompt: React.FC<BiometricPromptProps> = ({
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [status, setStatus] = useState<BiometricStatus | null>(null);
-  const [appState, setAppState] = useState<AppStateStatus>(AppState.currentState);
+  const [appState, setAppState] = useState<AppStateStatus>(
+    AppState.currentState,
+  );
   const [retryCount, setRetryCount] = useState(0);
 
   const MAX_RETRY_ATTEMPTS = 5;
@@ -49,14 +51,19 @@ export const BiometricPrompt: React.FC<BiometricPromptProps> = ({
    */
   useEffect(() => {
     loadBiometricStatus();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   /**
    * Handle app state changes (foreground/background) for auto-lock
    */
   useEffect(() => {
-    const subscription = AppState.addEventListener('change', handleAppStateChange);
+    const subscription = AppState.addEventListener(
+      'change',
+      handleAppStateChange,
+    );
     return () => subscription.remove();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isAuthenticated]);
 
   const loadBiometricStatus = async () => {
@@ -110,7 +117,7 @@ export const BiometricPrompt: React.FC<BiometricPromptProps> = ({
     // App came to foreground
     if (appState.match(/inactive|background/) && nextAppState === 'active') {
       const currentStatus = await biometricAuth.getStatus();
-      
+
       // Only check auto-lock if already authenticated and biometric enabled
       if (isAuthenticated && currentStatus.enabled) {
         const shouldLock = await biometricAuth.shouldAutoLock();
@@ -132,7 +139,7 @@ export const BiometricPrompt: React.FC<BiometricPromptProps> = ({
   const promptBiometric = async () => {
     try {
       const success = await biometricAuth.authenticate('Unlock PrivFlow');
-      
+
       if (success) {
         setIsAuthenticated(true);
         setRetryCount(0); // Reset retry counter on success
@@ -141,7 +148,7 @@ export const BiometricPrompt: React.FC<BiometricPromptProps> = ({
         // Check if locked out after failed attempt
         const currentStatus = await biometricAuth.getStatus();
         setStatus(currentStatus);
-        
+
         if (currentStatus.lockedOut) {
           onLockout?.();
           showLockoutAlert();
@@ -149,28 +156,45 @@ export const BiometricPrompt: React.FC<BiometricPromptProps> = ({
           // Show remaining attempts
           const remainingAttempts = 3 - currentStatus.failedAttempts;
           const canRetry = retryCount < MAX_RETRY_ATTEMPTS;
-          
+
           Alert.alert(
             'Authentication Failed',
             `Incorrect biometric. ${remainingAttempts} attempt${remainingAttempts === 1 ? '' : 's'} remaining.`,
             [
               canRetry
-                ? { text: 'Try Again', onPress: () => { setRetryCount(retryCount + 1); promptBiometric(); } }
-                : { text: 'Contact Support', onPress: () => {
-                    Alert.alert('Support', `Please contact ${APP_INFO.contact.supportEmail} for assistance.`);
-                  }},
+                ? {
+                    text: 'Try Again',
+                    onPress: () => {
+                      setRetryCount(retryCount + 1);
+                      promptBiometric();
+                    },
+                  }
+                : {
+                    text: 'Contact Support',
+                    onPress: () => {
+                      Alert.alert(
+                        'Support',
+                        `Please contact ${APP_INFO.contact.supportEmail} for assistance.`,
+                      );
+                    },
+                  },
               { text: 'Cancel', style: 'cancel' },
-            ]
+            ],
           );
         }
       }
     } catch (error: unknown) {
       console.error('Biometric authentication error:', error);
-      
+
       const canRetry = retryCount < MAX_RETRY_ATTEMPTS;
-      
+
       // Handle specific errors
-      if (error && typeof error === 'object' && 'message' in error && typeof error.message === 'string') {
+      if (
+        error &&
+        typeof error === 'object' &&
+        'message' in error &&
+        typeof error.message === 'string'
+      ) {
         if (error.message.includes('locked')) {
           showLockoutAlert();
           return;
@@ -178,24 +202,36 @@ export const BiometricPrompt: React.FC<BiometricPromptProps> = ({
           Alert.alert(
             'Biometric Unavailable',
             'Biometric authentication is not available. Please check your device settings.',
-            [{ text: 'OK' }]
+            [{ text: 'OK' }],
           );
           return;
         }
       }
-      
+
       // Generic error with retry limit
       Alert.alert(
         'Authentication Error',
         'An error occurred. Please try again.',
         [
           canRetry
-            ? { text: 'Try Again', onPress: () => { setRetryCount(retryCount + 1); promptBiometric(); } }
-            : { text: 'Contact Support', onPress: () => {
-                Alert.alert('Support', `Please contact ${APP_INFO.contact.supportEmail} for assistance.`);
-              }},
+            ? {
+                text: 'Try Again',
+                onPress: () => {
+                  setRetryCount(retryCount + 1);
+                  promptBiometric();
+                },
+              }
+            : {
+                text: 'Contact Support',
+                onPress: () => {
+                  Alert.alert(
+                    'Support',
+                    `Please contact ${APP_INFO.contact.supportEmail} for assistance.`,
+                  );
+                },
+              },
           { text: 'Cancel', style: 'cancel' },
-        ]
+        ],
       );
     }
   };
@@ -204,7 +240,7 @@ export const BiometricPrompt: React.FC<BiometricPromptProps> = ({
     Alert.alert(
       'Account Locked',
       'Too many failed attempts. Your account has been locked for security. Please contact support to unlock.',
-      [{ text: 'OK' }]
+      [{ text: 'OK' }],
     );
   };
 
@@ -224,13 +260,16 @@ export const BiometricPrompt: React.FC<BiometricPromptProps> = ({
         <View style={styles.lockoutContainer}>
           <Text style={styles.lockoutTitle}>🔒 Account Locked</Text>
           <Text style={styles.lockoutMessage}>
-            Your account has been locked due to too many failed authentication attempts.
+            Your account has been locked due to too many failed authentication
+            attempts.
           </Text>
           <Text style={styles.lockoutInstructions}>
             For security, please contact support to unlock your account.
           </Text>
-          <Text style={styles.lockoutEmail}>{APP_INFO.contact.supportEmail}</Text>
-          
+          <Text style={styles.lockoutEmail}>
+            {APP_INFO.contact.supportEmail}
+          </Text>
+
           {/* TODO: Issue #72 - Add email recovery flow */}
           <TouchableOpacity style={styles.recoveryButton} disabled>
             <Text style={styles.recoveryButtonText}>Send Recovery Email</Text>
@@ -250,7 +289,7 @@ export const BiometricPrompt: React.FC<BiometricPromptProps> = ({
           <Text style={styles.promptMessage}>
             Biometric authentication is required to access your data.
           </Text>
-          
+
           {status && status.failedAttempts > 0 && (
             <Text style={styles.attemptsWarning}>
               Failed attempts: {status.failedAttempts} / 3

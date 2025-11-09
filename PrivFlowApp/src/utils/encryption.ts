@@ -63,8 +63,11 @@ export const storeEncryptionKey = async (key: ArrayBuffer): Promise<void> => {
     log.info('Encryption key stored securely with hardware-backed keystore');
   } catch (error) {
     // Fallback to software-based security for unsupported devices
-    log.warn('Hardware keystore unavailable, falling back to software security', { error });
-    
+    log.warn(
+      'Hardware keystore unavailable, falling back to software security',
+      { error },
+    );
+
     try {
       await Keychain.setGenericPassword(ENCRYPTION_KEY_USERNAME, keyString, {
         service: ENCRYPTION_KEY_SERVICE,
@@ -72,9 +75,13 @@ export const storeEncryptionKey = async (key: ArrayBuffer): Promise<void> => {
         securityLevel: Keychain.SECURITY_LEVEL.SECURE_SOFTWARE,
       });
 
-      log.info('Encryption key stored with software-based security (hardware keystore not available)');
+      log.info(
+        'Encryption key stored with software-based security (hardware keystore not available)',
+      );
     } catch (fallbackError) {
-      log.error('Failed to store encryption key even with fallback', { fallbackError });
+      log.error('Failed to store encryption key even with fallback', {
+        fallbackError,
+      });
       throw fallbackError;
     }
   }

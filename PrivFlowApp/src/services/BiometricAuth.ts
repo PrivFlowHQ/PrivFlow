@@ -1,15 +1,15 @@
 /**
  * BiometricAuth Service
- * 
+ *
  * Handles biometric authentication (Face ID, Touch ID, Fingerprint) for app-level security.
  * Closes the password reuse security gap identified in PR #64 security review.
- * 
+ *
  * CCCE Principles:
  * - Control: User controls when biometric is required (can disable with warning)
  * - Context: Adapts to device capabilities (Face ID vs Touch ID vs Fingerprint)
  * - Privacy: Failed attempts stored locally, encrypted, never sent to cloud
  * - Empowerment: Protects against weak/known device PIN attacks
- * 
+ *
  * Security Model:
  * - Max 3 failed attempts before permanent lockout
  * - Auto-lock after configurable inactivity (1/5/15/30 minutes)
@@ -75,18 +75,28 @@ class BiometricAuthService {
   /**
    * Check if biometric authentication is available on this device
    */
-  async isBiometricAvailable(): Promise<{ available: boolean; biometryType: BiometricType }> {
+  async isBiometricAvailable(): Promise<{
+    available: boolean;
+    biometryType: BiometricType;
+  }> {
     try {
-      const { available, biometryType } = await this.rnBiometrics.isSensorAvailable();
-      
+      const { available, biometryType } =
+        await this.rnBiometrics.isSensorAvailable();
+
       let type: BiometricType = 'None';
       if (available && biometryType) {
         // Validate biometry type before casting
-        const validTypes: BiometricType[] = ['FaceID', 'TouchID', 'Fingerprint'];
+        const validTypes: BiometricType[] = [
+          'FaceID',
+          'TouchID',
+          'Fingerprint',
+        ];
         if (validTypes.includes(biometryType as BiometricType)) {
           type = biometryType as BiometricType;
         } else {
-          log.warn('Unexpected biometry type received from library:', { biometryType });
+          log.warn('Unexpected biometry type received from library:', {
+            biometryType,
+          });
           type = 'None';
         }
       }
@@ -166,36 +176,52 @@ class BiometricAuthService {
           return true;
         default:
           // FAIL SECURE: Unknown error codes increment counter to prevent bypass
-          log.warn('Unknown biometric error code - incrementing failed attempts for security', { errorCode });
+          log.warn(
+            'Unknown biometric error code - incrementing failed attempts for security',
+            { errorCode },
+          );
           return true;
       }
     }
 
     // Fallback to message checking for backwards compatibility
-    const errorMsg = (error && typeof error === 'object' && 'message' in error && typeof error.message === 'string' 
-      ? error.message 
-      : '').toLowerCase();
-    
+    const errorMsg = (
+      error &&
+      typeof error === 'object' &&
+      'message' in error &&
+      typeof error.message === 'string'
+        ? error.message
+        : ''
+    ).toLowerCase();
+
     // User cancellation patterns (don't count as failed attempt)
-    if (errorMsg.includes('cancel') || errorMsg.includes('user') && errorMsg.includes('cancel')) {
+    if (
+      errorMsg.includes('cancel') ||
+      (errorMsg.includes('user') && errorMsg.includes('cancel'))
+    ) {
       return false;
     }
-    
+
     // System/availability errors (don't count as failed attempt)
-    if (errorMsg.includes('not available') || 
-        errorMsg.includes('not enrolled') || 
-        errorMsg.includes('passcode not set') ||
-        errorMsg.includes('sensor') && errorMsg.includes('error')) {
+    if (
+      errorMsg.includes('not available') ||
+      errorMsg.includes('not enrolled') ||
+      errorMsg.includes('passcode not set') ||
+      (errorMsg.includes('sensor') && errorMsg.includes('error'))
+    ) {
       return false;
     }
-    
+
     // If it's a generic error about being locked or unavailable, don't increment
     if (errorMsg.includes('locked') || errorMsg.includes('disabled')) {
       return false;
     }
-    
+
     // FAIL SECURE: Unknown errors increment counter to prevent bypass attacks
-    log.warn('Unknown biometric error message - incrementing failed attempts for security', { errorMsg });
+    log.warn(
+      'Unknown biometric error message - incrementing failed attempts for security',
+      { errorMsg },
+    );
     return true;
   }
 
@@ -203,17 +229,23 @@ class BiometricAuthService {
    * Authenticate using biometrics
    * Returns true if authentication successful, false otherwise
    */
-  async authenticate(promptMessage: string = 'Authenticate to access PrivFlow'): Promise<boolean> {
+  async authenticate(
+    promptMessage: string = 'Authenticate to access PrivFlow',
+  ): Promise<boolean> {
     try {
       // Check if locked out
       if (await this.isLockedOut()) {
-        throw new Error('Account is locked due to too many failed attempts. Please contact support.');
+        throw new Error(
+          'Account is locked due to too many failed attempts. Please contact support.',
+        );
       }
 
       // Check if biometric is available
       const { available } = await this.isBiometricAvailable();
       if (!available) {
-        throw new Error('Biometric authentication is not available on this device.');
+        throw new Error(
+          'Biometric authentication is not available on this device.',
+        );
       }
 
       // Prompt for biometric authentication
@@ -235,12 +267,12 @@ class BiometricAuthService {
       }
     } catch (error: unknown) {
       log.error('Biometric authentication error:', { error });
-      
+
       // Only increment failed attempts for actual authentication failures
       if (this.shouldIncrementFailedAttempts(error)) {
         await this.incrementFailedAttempts();
       }
-      
+
       throw error;
     }
   }
@@ -271,7 +303,10 @@ class BiometricAuthService {
       const currentAttempts = await this.getFailedAttempts();
       const newAttempts = currentAttempts + 1;
 
-      await AsyncStorage.setItem(STORAGE_KEYS.FAILED_ATTEMPTS, newAttempts.toString());
+      await AsyncStorage.setItem(
+        STORAGE_KEYS.FAILED_ATTEMPTS,
+        newAttempts.toString(),
+      );
 
       // Check if should trigger lockout
       if (newAttempts >= MAX_FAILED_ATTEMPTS) {
@@ -307,14 +342,16 @@ class BiometricAuthService {
    */
   async triggerLockout(): Promise<void> {
     await AsyncStorage.setItem(STORAGE_KEYS.LOCKOUT_STATUS, 'true');
-    
+
     // TODO: Issue #72 - Send email notification about lockout
-    log.warn('SECURITY ALERT: Account locked due to 3 failed biometric attempts');
+    log.warn(
+      'SECURITY ALERT: Account locked due to 3 failed biometric attempts',
+    );
   }
 
   /**
    * Unlock account (requires email verification - to be implemented in Issue #72)
-   * 
+   *
    * @param verificationToken - Token from email verification flow (Issue #72)
    * @throws Error if verification token is not provided
    */
@@ -323,11 +360,11 @@ class BiometricAuthService {
     if (!verificationToken) {
       throw new Error('Verification token required to unlock account');
     }
-    
+
     // Placeholder: In Issue #72, validate the token here
     // For now, we'll throw to prevent accidental misuse
     throw new Error('Email verification not yet implemented (Issue #72)');
-    
+
     // When Issue #72 is implemented, this will be:
     // await validateEmailToken(verificationToken);
     // await AsyncStorage.setItem(STORAGE_KEYS.LOCKOUT_STATUS, 'false');
@@ -353,7 +390,10 @@ class BiometricAuthService {
    * Set auto-lock timeout (in minutes)
    */
   async setAutoLockTimeout(minutes: number): Promise<void> {
-    await AsyncStorage.setItem(STORAGE_KEYS.AUTO_LOCK_TIMEOUT, minutes.toString());
+    await AsyncStorage.setItem(
+      STORAGE_KEYS.AUTO_LOCK_TIMEOUT,
+      minutes.toString(),
+    );
   }
 
   /**
@@ -378,10 +418,13 @@ class BiometricAuthService {
         log.warn('Invalid last auth time - forcing authentication');
         return 0; // Invalid data - force auth
       }
-      
+
       return timestamp;
     } catch (error) {
-      log.error('Error getting last auth time - forcing authentication for security', { error });
+      log.error(
+        'Error getting last auth time - forcing authentication for security',
+        { error },
+      );
       return 0; // FAIL SECURE: Storage error forces authentication
     }
   }
@@ -391,19 +434,19 @@ class BiometricAuthService {
    */
   async shouldAutoLock(): Promise<boolean> {
     const timeout = await this.getAutoLockTimeout();
-    
+
     // Auto-lock disabled
     if (timeout === AUTO_LOCK_OPTIONS.DISABLED) {
       return false;
     }
 
     const lastAuthTime = await this.getLastAuthTime();
-    
+
     // FAIL SECURE: If lastAuthTime is 0 (error or never authenticated), force lock
     if (lastAuthTime === 0) {
       return true;
     }
-    
+
     const now = Date.now();
     const elapsedMinutes = (now - lastAuthTime) / (60 * 1000);
 
