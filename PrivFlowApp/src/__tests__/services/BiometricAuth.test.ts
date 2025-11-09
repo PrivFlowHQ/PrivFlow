@@ -186,7 +186,9 @@ describe('BiometricAuth Service', () => {
         return Promise.resolve(null);
       });
 
-      await expect(biometricAuth.authenticate()).rejects.toThrow();
+      await expect(biometricAuth.authenticate()).rejects.toMatchObject({
+        code: 'USER_CANCEL',
+      });
       
       // Should NOT increment failed attempts (check that only 1 setItem call was made for fetching, not updating)
       const setItemCalls = (AsyncStorage.setItem as jest.Mock).mock.calls;
@@ -211,7 +213,9 @@ describe('BiometricAuth Service', () => {
         return Promise.resolve(null);
       });
 
-      await expect(biometricAuth.authenticate()).rejects.toThrow();
+      await expect(biometricAuth.authenticate()).rejects.toMatchObject({
+        code: 'NOT_AVAILABLE',
+      });
       
       // Should NOT increment failed attempts
       const setItemCalls = (AsyncStorage.setItem as jest.Mock).mock.calls;
@@ -236,7 +240,9 @@ describe('BiometricAuth Service', () => {
         return Promise.resolve(null);
       });
 
-      await expect(biometricAuth.authenticate()).rejects.toThrow();
+      await expect(biometricAuth.authenticate()).rejects.toMatchObject({
+        code: 'BIOMETRIC_ERROR',
+      });
       
       // Should increment failed attempts
       const setItemCalls = (AsyncStorage.setItem as jest.Mock).mock.calls;
@@ -261,7 +267,9 @@ describe('BiometricAuth Service', () => {
         return Promise.resolve(null);
       });
 
-      await expect(biometricAuth.authenticate()).rejects.toThrow();
+      await expect(biometricAuth.authenticate()).rejects.toMatchObject({
+        code: 'UNKNOWN_ERROR_CODE',
+      });
       
       // Should NOT increment failed attempts (conservative approach)
       const setItemCalls = (AsyncStorage.setItem as jest.Mock).mock.calls;
@@ -285,7 +293,9 @@ describe('BiometricAuth Service', () => {
         return Promise.resolve(null);
       });
 
-      await expect(biometricAuth.authenticate()).rejects.toThrow();
+      await expect(biometricAuth.authenticate()).rejects.toMatchObject({
+        message: 'User canceled authentication',
+      });
       
       // Should NOT increment failed attempts (cancellation detected via message)
       const setItemCalls = (AsyncStorage.setItem as jest.Mock).mock.calls;
@@ -341,10 +351,16 @@ describe('BiometricAuth Service', () => {
       expect(isLocked).toBe(true);
     });
 
-    it('should unlock account', async () => {
-      await biometricAuth.unlockAccount();
+    it('should throw error when unlocking account without verification token', async () => {
+      await expect(biometricAuth.unlockAccount()).rejects.toThrow(
+        'Verification token required to unlock account'
+      );
+    });
 
-      expect(AsyncStorage.setItem).toHaveBeenCalledTimes(2); // lockout + failed attempts
+    it('should throw error when unlocking account (not yet implemented)', async () => {
+      await expect(biometricAuth.unlockAccount('test-token')).rejects.toThrow(
+        'Email verification not yet implemented (Issue #72)'
+      );
     });
   });
 

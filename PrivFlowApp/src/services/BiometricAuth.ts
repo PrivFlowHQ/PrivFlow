@@ -19,7 +19,6 @@
 
 import ReactNativeBiometrics from 'react-native-biometrics';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { encryptData, decryptData } from '../utils/encryption';
 import { log } from '../utils/logger';
 
 // Storage keys (stored in AsyncStorage which is sandboxed per-app)
@@ -308,10 +307,24 @@ class BiometricAuthService {
 
   /**
    * Unlock account (requires email verification - to be implemented in Issue #72)
+   * 
+   * @param verificationToken - Token from email verification flow (Issue #72)
+   * @throws Error if verification token is not provided
    */
-  async unlockAccount(): Promise<void> {
-    await AsyncStorage.setItem(STORAGE_KEYS.LOCKOUT_STATUS, 'false');
-    await this.resetFailedAttempts();
+  async unlockAccount(verificationToken?: string): Promise<void> {
+    // TODO: Issue #72 - Verify the token before unlocking
+    if (!verificationToken) {
+      throw new Error('Verification token required to unlock account');
+    }
+    
+    // Placeholder: In Issue #72, validate the token here
+    // For now, we'll throw to prevent accidental misuse
+    throw new Error('Email verification not yet implemented (Issue #72)');
+    
+    // When Issue #72 is implemented, this will be:
+    // await validateEmailToken(verificationToken);
+    // await AsyncStorage.setItem(STORAGE_KEYS.LOCKOUT_STATUS, 'false');
+    // await this.resetFailedAttempts();
   }
 
   /**
