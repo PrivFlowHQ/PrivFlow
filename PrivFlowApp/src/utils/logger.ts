@@ -29,6 +29,8 @@ const SENSITIVE_FIELDS = [
   'passcode',
   'biometric',
   'fingerprint',
+  'faceid',
+  'touchid',
 ];
 
 // Helper to sanitize sensitive data from objects
