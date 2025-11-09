@@ -74,25 +74,31 @@ const formatLog = (level: string, message: string, meta?: object): string => {
 };
 
 /**
- * Production error tracking integration point
- * When Sentry/crash reporting is added, implement here to capture sanitized errors
- * in production for security-critical features like biometric authentication.
+ * Production error tracking with Sentry
+ * Captures sanitized errors in production for security-critical features
+ * like biometric authentication while preventing sensitive data leakage.
  */
 const reportProductionError = (
   message: string,
   meta?: object,
-  _level: 'error' | 'warning' = 'error',
+  level: 'error' | 'warning' = 'error',
 ) => {
-  // TODO: Implement Sentry integration in Phase 1
-  // Example implementation:
-  // if (Sentry.isInitialized()) {
-  //   Sentry.captureMessage(message, {
-  //     level: _level === 'error' ? 'error' : 'warning',
-  //     extra: sanitizeMeta(meta || {}),
-  //   });
-  // }
-  //
-  // For now, silently fail in production (no logging to prevent info leakage)
+  try {
+    // Dynamically import Sentry to avoid requiring it in development
+    // Using require for React Native compatibility
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const Sentry = require('@sentry/react-native');
+
+    if (Sentry && typeof Sentry.captureMessage === 'function') {
+      Sentry.captureMessage(message, {
+        level: level === 'error' ? 'error' : 'warning',
+        extra: sanitizeMeta(meta || {}),
+      });
+    }
+  } catch {
+    // Silently fail if Sentry is not installed or configured
+    // This allows the app to function without Sentry during development
+  }
 };
 
 // Wrapper functions for clean API
