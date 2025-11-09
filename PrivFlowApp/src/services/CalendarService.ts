@@ -167,6 +167,13 @@ export class CalendarService {
       throw new Error('endTime must be after startTime');
     }
 
+    // Check temporal consistency when updating single field
+    const finalStartTime = updates.startTime ?? event.startTime;
+    const finalEndTime = updates.endTime ?? event.endTime;
+    if (finalEndTime < finalStartTime) {
+      throw new Error('endTime must be after startTime');
+    }
+
     db.write(() => {
       Object.assign(event, {
         ...updates,

@@ -80,12 +80,12 @@ export interface InputProps extends Omit<TextInputProps, 'style'> {
   /**
    * Custom container style
    */
-  style?: ViewStyle; // (Could be StyleProp but keeping for now - no review comment)
+  style?: ViewStyle;
 
   /**
    * Custom input style
    */
-  inputStyle?: ViewStyle;
+  inputStyle?: TextInputProps['style'];
 }
 
 /**

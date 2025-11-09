@@ -205,8 +205,7 @@ export const Card: React.FC<CardProps> & {
   return (
     <CardWrapper
       style={[styles.card, theme.shadows[elevation], dynamicStyles, style]}
-      onPress={onPress}
-      activeOpacity={onPress ? 0.7 : 1}
+      {...(onPress ? { onPress, activeOpacity: 0.7 } : {})}
       testID={testID}
       accessibilityRole={onPress ? 'button' : undefined}
     >
