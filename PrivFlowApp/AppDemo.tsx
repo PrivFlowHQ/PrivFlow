@@ -20,6 +20,16 @@ import {
   Badge,
 } from './src/components/ui';
 
+/**
+ * Renders a themed gallery demonstrating all design system UI components.
+ *
+ * The component displays examples of Buttons, Inputs, Cards, ListItems, Badges,
+ * Modal, Loading, EmptyState, and ErrorState using the current theme. It
+ * includes a theme toggle and local modal state; interactive actions trigger
+ * logging where appropriate.
+ *
+ * @returns The demo UI as a React element
+ */
 function DesignSystemDemo() {
   const { theme, toggleTheme, themeMode } = useTheme();
   const [modalVisible, setModalVisible] = useState(false);
@@ -332,6 +342,11 @@ function DesignSystemDemo() {
   );
 }
 
+/**
+ * Root application component that provides theme context and renders the design system demo.
+ *
+ * @returns The app's root React element: a ThemeProvider initialized to `"auto"` wrapping the DesignSystemDemo component.
+ */
 export default function App() {
   return (
     <ThemeProvider initialMode="auto">
