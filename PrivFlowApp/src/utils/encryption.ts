@@ -40,24 +40,43 @@ export const generateEncryptionKey = async (): Promise<ArrayBuffer> => {
 /**
  * Store encryption key securely in OS Keychain/Keystore
  *
+ * Attempts to use hardware-backed security first (SECURE_HARDWARE), with automatic
+ * fallback to software-based security (SECURE_SOFTWARE) for devices without hardware
+ * keystore support (older Android devices, emulators).
+ *
  * @param key - The encryption key to store
+ * @throws Error if storage fails even with fallback
  */
 export const storeEncryptionKey = async (key: ArrayBuffer): Promise<void> => {
-  try {
-    // Convert ArrayBuffer to base64 string for storage
-    const keyArray = new Uint8Array(key);
-    const keyString = Buffer.from(keyArray).toString('base64');
+  // Convert ArrayBuffer to base64 string for storage
+  const keyArray = new Uint8Array(key);
+  const keyString = Buffer.from(keyArray).toString('base64');
 
+  try {
+    // Try hardware-backed security first (best security)
     await Keychain.setGenericPassword(ENCRYPTION_KEY_USERNAME, keyString, {
       service: ENCRYPTION_KEY_SERVICE,
       accessible: Keychain.ACCESSIBLE.WHEN_UNLOCKED,
       securityLevel: Keychain.SECURITY_LEVEL.SECURE_HARDWARE,
     });
 
-    log.info('Encryption key stored securely');
+    log.info('Encryption key stored securely with hardware-backed keystore');
   } catch (error) {
-    log.error('Failed to store encryption key', { error });
-    throw error;
+    // Fallback to software-based security for unsupported devices
+    log.warn('Hardware keystore unavailable, falling back to software security', { error });
+    
+    try {
+      await Keychain.setGenericPassword(ENCRYPTION_KEY_USERNAME, keyString, {
+        service: ENCRYPTION_KEY_SERVICE,
+        accessible: Keychain.ACCESSIBLE.WHEN_UNLOCKED,
+        securityLevel: Keychain.SECURITY_LEVEL.SECURE_SOFTWARE,
+      });
+
+      log.info('Encryption key stored with software-based security (hardware keystore not available)');
+    } catch (fallbackError) {
+      log.error('Failed to store encryption key even with fallback', { fallbackError });
+      throw fallbackError;
+    }
   }
 };
 
