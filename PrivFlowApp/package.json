@@ -27,11 +27,11 @@
     "@react-native/new-app-screen": "0.82.1",
     "react": "19.1.1",
     "react-native": "0.82.1",
+    "react-native-base64": "^0.2.2",
     "react-native-biometrics": "^3.0.1",
     "react-native-keychain": "^10.0.0",
     "react-native-safe-area-context": "^5.5.2",
-    "realm": "^20.2.0",
-    "winston": "^3.18.3"
+    "realm": "^20.2.0"
   },
   "devDependencies": {
     "@babel/core": "^7.25.2",

@@ -1,4 +1,5 @@
 import * as Keychain from 'react-native-keychain';
+import base64 from 'react-native-base64';
 import { log } from './logger';
 
 /**
@@ -182,7 +183,7 @@ export const encryptData = async (data: string): Promise<string> => {
     // Simple base64 encoding for now - provides obfuscation in AsyncStorage
     // Note: This is not cryptographically secure encryption, but prevents
     // casual inspection and manipulation of security-sensitive values
-    const encoded = Buffer.from(data, 'utf-8').toString('base64');
+    const encoded = base64.encode(data);
     return encoded;
   } catch (error) {
     log.error('Failed to encrypt data', { error });
@@ -198,7 +199,7 @@ export const encryptData = async (data: string): Promise<string> => {
  */
 export const decryptData = async (encryptedData: string): Promise<string> => {
   try {
-    const decoded = Buffer.from(encryptedData, 'base64').toString('utf-8');
+    const decoded = base64.decode(encryptedData);
     return decoded;
   } catch (error) {
     log.error('Failed to decrypt data', { error });

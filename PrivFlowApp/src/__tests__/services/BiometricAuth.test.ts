@@ -12,6 +12,7 @@
 import biometricAuth, { AUTO_LOCK_OPTIONS } from '../../services/BiometricAuth';
 import ReactNativeBiometrics from 'react-native-biometrics';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import base64 from 'react-native-base64';
 
 // Mock dependencies
 jest.mock('react-native-biometrics');
@@ -19,7 +20,7 @@ jest.mock('@react-native-async-storage/async-storage');
 
 // Helper to encode values for encrypted storage (base64)
 const encodeValue = (value: string): string => {
-  return Buffer.from(value, 'utf-8').toString('base64');
+  return base64.encode(value);
 };
 
 describe('BiometricAuth Service', () => {
@@ -207,9 +208,9 @@ describe('BiometricAuth Service', () => {
 
       (AsyncStorage.getItem as jest.Mock).mockImplementation((key: string) => {
         if (key.includes('lockout'))
-          return Promise.resolve(Buffer.from('false').toString('base64'));
+          return Promise.resolve(encodeValue('false'));
         if (key.includes('failed_attempts'))
-          return Promise.resolve(Buffer.from('1').toString('base64'));
+          return Promise.resolve(encodeValue('1'));
         return Promise.resolve(null);
       });
 
@@ -240,9 +241,9 @@ describe('BiometricAuth Service', () => {
 
       (AsyncStorage.getItem as jest.Mock).mockImplementation((key: string) => {
         if (key.includes('lockout'))
-          return Promise.resolve(Buffer.from('false').toString('base64'));
+          return Promise.resolve(encodeValue('false'));
         if (key.includes('failed_attempts'))
-          return Promise.resolve(Buffer.from('1').toString('base64'));
+          return Promise.resolve(encodeValue('1'));
         return Promise.resolve(null);
       });
 
@@ -273,9 +274,9 @@ describe('BiometricAuth Service', () => {
 
       (AsyncStorage.getItem as jest.Mock).mockImplementation((key: string) => {
         if (key.includes('lockout'))
-          return Promise.resolve(Buffer.from('false').toString('base64'));
+          return Promise.resolve(encodeValue('false'));
         if (key.includes('failed_attempts'))
-          return Promise.resolve(Buffer.from('1').toString('base64'));
+          return Promise.resolve(encodeValue('1'));
         return Promise.resolve(null);
       });
 
@@ -306,9 +307,9 @@ describe('BiometricAuth Service', () => {
 
       (AsyncStorage.getItem as jest.Mock).mockImplementation((key: string) => {
         if (key.includes('lockout'))
-          return Promise.resolve(Buffer.from('false').toString('base64'));
+          return Promise.resolve(encodeValue('false'));
         if (key.includes('failed_attempts'))
-          return Promise.resolve(Buffer.from('1').toString('base64'));
+          return Promise.resolve(encodeValue('1'));
         return Promise.resolve(null);
       });
 
@@ -338,9 +339,9 @@ describe('BiometricAuth Service', () => {
 
       (AsyncStorage.getItem as jest.Mock).mockImplementation((key: string) => {
         if (key.includes('lockout'))
-          return Promise.resolve(Buffer.from('false').toString('base64'));
+          return Promise.resolve(encodeValue('false'));
         if (key.includes('failed_attempts'))
-          return Promise.resolve(Buffer.from('1').toString('base64'));
+          return Promise.resolve(encodeValue('1'));
         return Promise.resolve(null);
       });
 
