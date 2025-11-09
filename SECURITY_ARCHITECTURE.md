@@ -1,7 +1,7 @@
 # PrivFlow Security Architecture
 
-**Document Type:** Technical Reference (Local Only - NOT for commit)  
-**Last Updated:** November 7, 2025  
+**Document Type:** Technical Reference (Local Only - NOT for commit)
+**Last Updated:** November 7, 2025
 **Purpose:** Design documentation for security implementation, threat modeling, and recovery strategies
 
 ---
@@ -10,12 +10,13 @@
 
 1. [Security Architecture Overview](#security-architecture-overview)
 2. [Threat Model](#threat-model)
-3. [Multi-Layer Defense Strategy](#multi-layer-defense-strategy)
-4. [Implementation Flow Diagrams](#implementation-flow-diagrams)
+3. [iOS Screenshot Protection: Technical Deep Dive](#ios-screenshot-protection-technical-deep-dive)
+4. [Multi-Layer Defense Strategy](#multi-layer-defense-strategy)
 5. [Device Loss Scenarios](#device-loss-scenarios)
 6. [Device Upgrade Scenarios](#device-upgrade-scenarios)
 7. [Limitations & Known Gaps](#limitations--known-gaps)
-8. [Future Roadmap](#future-roadmap)
+8. [Emergency Response Capabilities](#emergency-response-capabilities)
+9. [Future Roadmap](#future-roadmap)
 
 ---
 
@@ -25,7 +26,7 @@
 
 PrivFlow implements **multiple independent security layers** to protect user data at every stage:
 
-```
+```text
 ┌─────────────────────────────────────────────────────────────────┐
 │                         USER'S DATA                              │
 │              (Calendar, Email, Tasks, Notes)                     │
@@ -51,8 +52,7 @@ PrivFlow implements **multiple independent security layers** to protect user dat
         │  ⏳ Device transfer (#66)    │
         │  ⏳ Zero-knowledge arch      │
         └──────────────────────────────┘
-```
-
+```text
 ### Why This Approach?
 
 **Problem:** Single-layer security fails catastrophically
@@ -69,7 +69,7 @@ PrivFlow implements **multiple independent security layers** to protect user dat
 ### Who Are We Protecting Against?
 
 #### 1. **Malicious Apps (Spyware/Malware)**
-**Threat Level:** ⚠️ HIGH  
+**Threat Level:** ⚠️ HIGH
 **Attack Vectors:**
 - Screenshot capture in background
 - Screen recording without permission
@@ -87,7 +87,7 @@ PrivFlow implements **multiple independent security layers** to protect user dat
 ---
 
 #### 2. **Abusive Partners / Stalkers**
-**Threat Level:** 🔴 CRITICAL  
+**Threat Level:** 🔴 CRITICAL
 **Attack Vectors:**
 - Physical access to unlocked device
 - Shoulder surfing while user works
@@ -110,7 +110,7 @@ PrivFlow implements **multiple independent security layers** to protect user dat
 - ⏳ Duress password (Issue #69) - Shows decoy data
 - ⏳ Panic mode (Issue #69) - One-tap to hide sensitive content
 
-**Overall Effectiveness:** 
+**Overall Effectiveness:**
 - **Android:** 90% (FLAG_SECURE + background blur + auto-lock)
 - **iOS 17+ or iOS 13-16 Aggressive:** 90% (CALayer.secure or UITextField hack)
 - **iOS 13-16 Standard:** 75% (Detection only + other protections)
@@ -120,7 +120,7 @@ PrivFlow implements **multiple independent security layers** to protect user dat
 ---
 
 #### 3. **Device Thieves**
-**Threat Level:** ⚠️ MEDIUM  
+**Threat Level:** ⚠️ MEDIUM
 **Attack Vectors:**
 - Stealing device and attempting to extract data
 - Using forensic tools to read storage
@@ -136,7 +136,7 @@ PrivFlow implements **multiple independent security layers** to protect user dat
 ---
 
 #### 4. **Cloud Provider Breach / Subpoena**
-**Threat Level:** ⚠️ MEDIUM (Future)  
+**Threat Level:** ⚠️ MEDIUM (Future)
 **Attack Vectors:**
 - Hacking cloud provider servers
 - Government subpoena to cloud provider
@@ -152,7 +152,7 @@ PrivFlow implements **multiple independent security layers** to protect user dat
 ---
 
 #### 5. **Physical Surveillance (Cameras)**
-**Threat Level:** 🟡 LOW  
+**Threat Level:** 🟡 LOW
 **Attack Vectors:**
 - Hidden cameras pointed at screen
 - CCTV in public places
@@ -168,7 +168,7 @@ PrivFlow implements **multiple independent security layers** to protect user dat
 ---
 
 #### 6. **Screen Mirroring Attacks**
-**Threat Level:** ⚠️ MEDIUM  
+**Threat Level:** ⚠️ MEDIUM
 **Attack Vectors:**
 - Malware that mirrors screen to remote server
 - Compromised screen sharing software
@@ -206,7 +206,7 @@ PrivFlow implements **multiple independent security layers** to protect user dat
 - **iOS 13-16 (Aggressive):** 85% - Unofficial hack, but effective
 - **iOS 13-16 (Standard):** 60% - Detection and response only
 
-**Why Not 100%:** 
+**Why Not 100%:**
 - Sophisticated forensic tools (rare, expensive)
 - Jailbroken/rooted devices (can bypass protections)
 
@@ -222,8 +222,7 @@ PrivFlow implements **multiple independent security layers** to protect user dat
 ```swift
 // Available in iOS 17.0+
 layer.contentsFormat = .secure
-```
-
+```text
 **Effectiveness:** 95%
 
 #### Method 2: UITextField Hack (iOS 13-16, WhatsApp Method)
@@ -234,8 +233,7 @@ layer.contentsFormat = .secure
 secureTextField.isSecureTextEntry = true  // 🔑 Blocks screenshots!
 secureTextField.alpha = 0.01  // Nearly invisible
 contentView.addSubview(to: secureTextField)  // Protection active!
-```
-
+```text
 **Effectiveness:** 90% (WhatsApp, Signal use this)
 
 #### Method 3: Detection + Response (All iOS Versions)
@@ -246,16 +244,15 @@ NotificationCenter.observe(.userDidTakeScreenshot) {
     hideContentImmediately()
     showWarning("Screenshot detected")
 }
-```
-
+```text
 **Effectiveness:** 70% (screenshot already captured, but we respond)
 
 ---
 
 ### Our Hybrid Approach
 
-**Android:** FLAG_SECURE (95% effective)  
-**iOS 17+:** CALayer.secure (95% effective)  
+**Android:** FLAG_SECURE (95% effective)
+**iOS 17+:** CALayer.secure (95% effective)
 **iOS 13-16:** User chooses:
 - **Aggressive mode** (UITextField hack): 90% effective
 - **Standard mode** (Detection only): 70% effective
@@ -268,7 +265,7 @@ iOS blocks screenshots of password fields for security. When `isSecureTextEntry 
 
 **WhatsApp's Implementation:**
 1. Create full-screen invisible UITextField
-2. Set `isSecureTextEntry = true` 
+2. Set `isSecureTextEntry = true`
 3. Put all content as subviews of the secure text field
 4. iOS now treats entire screen as "password entry" → screenshots blocked!
 
@@ -285,7 +282,7 @@ import UIKit
 @objc(ScreenProtection)
 class ScreenProtection: NSObject {
     private var secureTextField: UITextField?
-    
+
     @objc func enableProtection(_ mode: String) {
         DispatchQueue.main.async {
             if #available(iOS 17.0, *) {
@@ -297,26 +294,26 @@ class ScreenProtection: NSObject {
             }
         }
     }
-    
+
     @available(iOS 17.0, *)
     private func enableOfficialProtection() {
         guard let window = UIApplication.shared.windows.first else { return }
         window.layer.contentsFormat = .secure
     }
-    
+
     private func enableUITextFieldHack() {
         guard let window = UIApplication.shared.windows.first else { return }
-        
+
         secureTextField = UITextField(frame: window.bounds)
         secureTextField?.isSecureTextEntry = true
         secureTextField?.alpha = 0.01  // Nearly invisible
         secureTextField?.isUserInteractionEnabled = false
-        
+
         window.addSubview(secureTextField!)
         window.sendSubviewToBack(secureTextField!)
         secureTextField?.becomeFirstResponder()
     }
-    
+
     private func enableDetectionOnly() {
         NotificationCenter.default.addObserver(
             self,
@@ -325,7 +322,7 @@ class ScreenProtection: NSObject {
             object: nil
         )
     }
-    
+
     @objc private func screenshotDetected() {
         // Send event to React Native
         NotificationCenter.default.post(
@@ -334,13 +331,12 @@ class ScreenProtection: NSObject {
         )
     }
 }
-```
-
+```text
 ---
 
 ### User Settings (Proposed)
 
-```
+```text
 ┌─────────────────────────────────────────────────────────┐
 │ Privacy Settings                                         │
 ├─────────────────────────────────────────────────────────┤
@@ -361,8 +357,7 @@ class ScreenProtection: NSObject {
 │ ℹ️ iOS 17+ users get automatic protection (95%)         │
 │                                                          │
 └─────────────────────────────────────────────────────────┘
-```
-
+```text
 ---
 
 ### App Store Review Considerations
@@ -378,7 +373,7 @@ class ScreenProtection: NSObject {
 4. **Legitimate use case:** Domestic abuse victim safety
 
 **App Store Review Notes Template:**
-```
+```text
 Screenshot protection using UITextField.isSecureTextEntry is an
 opt-in feature for domestic abuse victims who need protection from
 abusive partners screenshotting their private communications.
@@ -386,8 +381,7 @@ abusive partners screenshotting their private communications.
 This method is used by WhatsApp, Signal, and Telegram for the same
 privacy-protection purpose. Our default mode uses standard detection
 APIs; aggressive mode is user-opt-in only.
-```
-
+```text
 ---
 
 ### Updated Effectiveness Summary
@@ -400,7 +394,7 @@ APIs; aggressive mode is user-opt-in only.
 
 **Overall Protection:**
 - **Android (all versions):** 95%
-- **iOS 17+:** 95%  
+- **iOS 17+:** 95%
 - **iOS 13-16 (Aggressive):** 90%
 - **iOS 13-16 (Standard):** 70%
 
@@ -410,7 +404,7 @@ APIs; aggressive mode is user-opt-in only.
 
 ### Layer 1: Data at Rest (IMPLEMENTED ✅)
 
-```
+```text
 ┌─────────────────────────────────────────────────────────┐
 │                   First App Launch                       │
 └────────────────────┬────────────────────────────────────┘
@@ -442,8 +436,7 @@ APIs; aggressive mode is user-opt-in only.
         │ All data writes are now    │
         │ automatically encrypted    │
         └────────────────────────────┘
-```
-
+```text
 **Why This Works:**
 - ✅ Encryption key never stored in app code or plain files
 - ✅ OS Keychain protected by device PIN/biometric
@@ -459,7 +452,7 @@ APIs; aggressive mode is user-opt-in only.
 
 ### Layer 2: Data on Display (IMPLEMENTED ✅)
 
-```
+```text
 ┌─────────────────────────────────────────────────────────┐
 │                    App Lifecycle                         │
 └────────────────────┬────────────────────────────────────┘
@@ -498,8 +491,7 @@ APIs; aggressive mode is user-opt-in only.
          │  2. Content visible again │
          │  3. User continues work   │
          └───────────────────────────┘
-```
-
+```text
 **Why This Works:**
 - ✅ Screenshots on Android show completely black screen
 - ✅ Screen recordings show black screen
@@ -518,7 +510,7 @@ APIs; aggressive mode is user-opt-in only.
 
 #### Option A: Cloud Backup with Master Password (Issue #65)
 
-```
+```text
 ┌─────────────────────────────────────────────────────────┐
 │              User Enables Cloud Backup                   │
 └────────────────────┬────────────────────────────────────┘
@@ -561,8 +553,7 @@ APIs; aggressive mode is user-opt-in only.
     Data gone              Download encrypted blob
     (acceptable)           + Enter master password
                           = Data recovered ✓
-```
-
+```text
 **Why This Works:**
 - ✅ Zero-knowledge: Server cannot decrypt
 - ✅ Subpoena-proof: We have nothing to give
@@ -577,7 +568,7 @@ APIs; aggressive mode is user-opt-in only.
 
 #### Option B: Device-to-Device Transfer (Issue #66)
 
-```
+```text
 ┌─────────────────────────────────────────────────────────┐
 │           User Upgrading to New Device                   │
 └────────────────────┬────────────────────────────────────┘
@@ -628,8 +619,7 @@ APIs; aggressive mode is user-opt-in only.
                                     │ device's Realm   │
                                     │ database         │
                                     └──────────────────┘
-```
-
+```text
 **Why This Works:**
 - ✅ Perfect forward secrecy (ephemeral keys)
 - ✅ No cloud involved (offline transfer)
@@ -645,7 +635,7 @@ APIs; aggressive mode is user-opt-in only.
 
 #### Option C: Offline-Only Mode (Issue #67)
 
-```
+```text
 ┌─────────────────────────────────────────────────────────┐
 │        User Chooses "Never Use Cloud"                    │
 └────────────────────┬────────────────────────────────────┘
@@ -672,8 +662,7 @@ APIs; aggressive mode is user-opt-in only.
         │ User accepts this trade-off│
         │ for maximum privacy        │
         └────────────────────────────┘
-```
-
+```text
 **Why This Works:**
 - ✅ Maximum privacy (literally no cloud)
 - ✅ No server to hack
@@ -697,7 +686,7 @@ APIs; aggressive mode is user-opt-in only.
 4. ✅ Thief cannot access data without device PIN
 5. ❌ User's data is gone (no backup)
 
-**Security Assessment:** ✅ Data is SECURE  
+**Security Assessment:** ✅ Data is SECURE
 **Data Recovery:** ❌ Data is LOST
 
 **User Action Required:**
@@ -715,7 +704,7 @@ APIs; aggressive mode is user-opt-in only.
 4. ✅ Backup is encrypted with master password (server can't decrypt)
 5. ✅ User can restore on new device
 
-**Security Assessment:** ✅ Data is SECURE (both on stolen device and cloud)  
+**Security Assessment:** ✅ Data is SECURE (both on stolen device and cloud)
 **Data Recovery:** ✅ Data is RECOVERABLE
 
 **User Action Required:**
@@ -735,7 +724,7 @@ APIs; aggressive mode is user-opt-in only.
 3. ❌ Cannot decrypt backup (zero-knowledge = we can't help)
 4. ❌ Data is permanently lost
 
-**Security Assessment:** ✅ Data is SECURE (even from us)  
+**Security Assessment:** ✅ Data is SECURE (even from us)
 **Data Recovery:** ❌ Data is PERMANENTLY LOST
 
 **User Action Required:**
@@ -753,7 +742,7 @@ APIs; aggressive mode is user-opt-in only.
 3. ❌ Cannot extract data from damaged hardware
 4. ❌ Data is permanently lost
 
-**Security Assessment:** ✅ Data is SECURE (encrypted on dead device)  
+**Security Assessment:** ✅ Data is SECURE (encrypted on dead device)
 **Data Recovery:** ❌ Data is LOST
 
 **User Action Required:**
@@ -774,8 +763,8 @@ APIs; aggressive mode is user-opt-in only.
 5. ❌ Database decrypts automatically (key retrieved from Keychain)
 6. ❌ **FULL DATA ACCESS despite encryption**
 
-**Security Assessment:** ❌ DATA IS COMPROMISED  
-**Data Recovery:** N/A (device is stolen)  
+**Security Assessment:** ❌ DATA IS COMPROMISED
+**Data Recovery:** N/A (device is stolen)
 **Likelihood:** MEDIUM (common PINs: 1234, 0000, birthdate very common)
 
 **Real-World Examples:**
@@ -797,7 +786,7 @@ APIs; aggressive mode is user-opt-in only.
 7. ✅ App stays locked, data remains encrypted
 8. ✅ **DATA SECURE** (dual authentication required)
 
-**Security Assessment:** ✅ DATA IS SECURE (with app-level biometric)  
+**Security Assessment:** ✅ DATA IS SECURE (with app-level biometric)
 **Effectiveness:** 95%
 
 **Defense Layers:**
@@ -816,7 +805,7 @@ Current PR #64 implements:
 - ✅ Screen protection (FLAG_SECURE, blur)
 
 **BUT OS Keychain protection relies on device PIN:**
-```
+```text
 Device PIN = Gate to Keychain
 Keychain = Gate to Encryption Key
 Encryption Key = Gate to Data
@@ -826,10 +815,9 @@ If device PIN is weak/known:
   → Encryption key retrieved
   → Data decrypted
   → Full breach
-```
-
+```text
 **Issue #23 adds critical second gate:**
-```
+```text
 Device PIN + App Biometric = Gates to Data
 
 If device PIN is weak/known:
@@ -837,8 +825,7 @@ If device PIN is weak/known:
   → BUT app biometric still required
   → Thief blocked at app level
   → Data secure
-```
-
+```text
 ---
 
 **User Action Required (TEMPORARY - until Issue #23 ships):**
@@ -860,7 +847,7 @@ If device PIN is weak/known:
 ### Scenario 1: Upgrade with Cloud Backup
 
 **Flow:**
-```
+```text
 Old Device                          Cloud                    New Device
     │                                 │                          │
     │  1. Backup encrypted data       │                          │
@@ -877,10 +864,9 @@ Old Device                          Cloud                    New Device
     │                                 │                          │
     │  5. Optionally wipe old device  │                          │
     │                                 │                          │
-```
-
-**Time:** ~5 minutes  
-**Complexity:** Low (just enter password)  
+```text
+**Time:** ~5 minutes
+**Complexity:** Low (just enter password)
 **Security:** High (zero-knowledge encryption)
 
 ---
@@ -888,7 +874,7 @@ Old Device                          Cloud                    New Device
 ### Scenario 2: Upgrade with Device-to-Device Transfer
 
 **Flow:**
-```
+```text
 Old Device                                              New Device
     │                                                       │
     │  1. Generate QR code with session info               │
@@ -908,10 +894,9 @@ Old Device                                              New Device
     │                                                       │
     │  6. Optionally wipe old device                       │
     │                                                       │
-```
-
-**Time:** ~2 minutes (direct transfer)  
-**Complexity:** Medium (need both devices together)  
+```text
+**Time:** ~2 minutes (direct transfer)
+**Complexity:** Medium (need both devices together)
 **Security:** Very High (perfect forward secrecy, no cloud)
 
 ---
@@ -919,7 +904,7 @@ Old Device                                              New Device
 ### Scenario 3: Upgrade with Offline-Only Mode
 
 **Flow:**
-```
+```text
 Old Device                    New Device
     │                             │
     │  ❌ No backup available     │
@@ -930,10 +915,9 @@ Old Device                    New Device
     │  A) Accept data loss        │
     │  B) Export to cloud first   │
     │                             │
-```
-
-**Time:** N/A  
-**Complexity:** N/A  
+```text
+**Time:** N/A
+**Complexity:** N/A
 **Security:** Maximum (but data lost unless user enables backup first)
 
 **User Education Required:**
@@ -999,7 +983,7 @@ Old Device                    New Device
 
 ### Emergency Control Architecture
 
-```
+```text
 ┌─────────────────────────────────────────────────────────────────┐
 │                    EMERGENCY SITUATION                           │
 │         "My device was stolen / I'm compromised!"                │
@@ -1034,15 +1018,14 @@ Old Device                    New Device
 │  • Instant local wipe                          │
 │  • Plausible deniability (shows fake empty app)│
 └────────────────────────────────────────────────┘
-```
-
+```text
 ### Three-Tier Emergency Response
 
 #### Tier 1: Remote Device Wipe (Issue #71)
-**When:** Device stolen, can't physically access it  
-**How:** Web portal → Device management → "Wipe Device"  
-**Requires:** Cloud backup infrastructure (Issue #65), device online  
-**Effectiveness:** 95% (fails if device offline/airplane mode)  
+**When:** Device stolen, can't physically access it
+**How:** Web portal → Device management → "Wipe Device"
+**Requires:** Cloud backup infrastructure (Issue #65), device online
+**Effectiveness:** 95% (fails if device offline/airplane mode)
 **Timeline:** 5-10 minutes (background service polling)
 
 **Features:**
@@ -1055,10 +1038,10 @@ Old Device                    New Device
 **See:** `.github/REMOTE_WIPE_ANALYSIS.md` for detailed architecture
 
 #### Tier 2: Account Lockout & Security Controls (Issue #72)
-**When:** Suspect account compromise, need to freeze everything  
-**How:** Web portal → "Lock My Account" / "Log Out All Devices"  
-**Requires:** Cloud account system (Issue #65)  
-**Effectiveness:** 100% (immediate session invalidation)  
+**When:** Suspect account compromise, need to freeze everything
+**How:** Web portal → "Lock My Account" / "Log Out All Devices"
+**Requires:** Cloud account system (Issue #65)
+**Effectiveness:** 100% (immediate session invalidation)
 **Timeline:** Instant (all devices logged out within 5 minutes)
 
 **Features:**
@@ -1072,10 +1055,10 @@ Old Device                    New Device
 **See:** Issue #72 for complete feature specifications
 
 #### Tier 3: Offline Emergency Response (Issue #71 - Duress Password)
-**When:** Immediate danger, no internet, need instant wipe  
-**How:** Enter duress password instead of real password  
-**Requires:** User set up duress password in Settings  
-**Effectiveness:** 100% (instant, offline, plausible deniability)  
+**When:** Immediate danger, no internet, need instant wipe
+**How:** Enter duress password instead of real password
+**Requires:** User set up duress password in Settings
+**Effectiveness:** 100% (instant, offline, plausible deniability)
 **Timeline:** Instant (3-5 seconds)
 
 **Flow:**
@@ -1092,7 +1075,7 @@ Old Device                    New Device
 
 **Emergency controls work TOGETHER:**
 
-```
+```text
 Scenario: Partner Stole Device, User Escaped to Safety
 ───────────────────────────────────────────────────────
 
@@ -1118,8 +1101,7 @@ Step 4: MONITORING - Audit Log (Issue #72)
   → Review what was accessed (if anything)
   → Identify when compromise occurred
   → Evidence for safety planning
-```
-
+```text
 ### Why This Matters for Our Threat Model
 
 **Domestic Abuse Victims Need Emergency Controls:**
@@ -1137,7 +1119,7 @@ Step 4: MONITORING - Audit Log (Issue #72)
 
 All emergency controls require **Issue #65: Cloud Backup Infrastructure**
 
-```
+```text
 Issue #65 (Cloud Infrastructure)
     │
     ├──► Issue #71 (Remote Wipe)
@@ -1154,8 +1136,7 @@ Issue #65 (Cloud Infrastructure)
 Note: Duress password (Issue #71, Tier 3) works OFFLINE
       → Can be implemented independently
       → Should be RUSH priority for offline-mode users
-```
-
+```text
 ### User Communication Strategy
 
 **During Onboarding:**
@@ -1166,7 +1147,7 @@ Note: Duress password (Issue #71, Tier 3) works OFFLINE
 > • Remote Wipe: Delete data from lost/stolen devices
 > • Account Lock: Freeze all access if compromised
 > • Duress Password: Instantly wipe if forced to unlock
-> 
+>
 > We hope you never need these, but they're here if you do."
 
 **See Also:**
@@ -1245,3 +1226,5 @@ We let users choose their own balance:
 ---
 
 **END OF DOCUMENT**
+
+
