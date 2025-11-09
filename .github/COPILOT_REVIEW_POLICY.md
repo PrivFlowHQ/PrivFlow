@@ -4,7 +4,7 @@
 
 We rely on **CodeRabbit AI** for automatic code reviews to avoid duplicate/conflicting feedback.
 
-## When to Use Copilot Reviews
+## When to Use Copilot Reviews      
 
 GitHub Copilot reviews should only be triggered **manually** when:
 
