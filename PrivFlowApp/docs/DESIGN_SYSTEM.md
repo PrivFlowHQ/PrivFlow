@@ -178,7 +178,7 @@ function MyComponent() {
 
 Versatile button component with multiple variants and sizes.
 
-#### Props
+#### Button Props
 
 - `variant`: 'primary' | 'secondary' | 'text' | 'outlined'
 - `size`: 'sm' | 'md' | 'lg'
@@ -188,7 +188,7 @@ Versatile button component with multiple variants and sizes.
 - `iconLeft`: ReactNode
 - `iconRight`: ReactNode
 
-#### Examples
+#### Button Examples
 
 ```tsx
 // Primary button
@@ -216,7 +216,7 @@ Versatile button component with multiple variants and sizes.
 
 Versatile input field component with multiple types.
 
-#### Props
+#### Input Props
 
 - `label`: string
 - `type`: 'text' | 'password' | 'search' | 'email' | 'number'
@@ -228,7 +228,7 @@ Versatile input field component with multiple types.
 - `iconLeft`: ReactNode
 - `iconRight`: ReactNode
 
-#### Examples
+#### Input Examples
 
 ```tsx
 // Text input with label
@@ -258,7 +258,7 @@ Versatile input field component with multiple types.
 
 Versatile card component for displaying content.
 
-#### Props
+#### Card Props
 
 - `variant`: 'base' | 'task' | 'event' | 'email'
 - `elevation`: 'none' | 'sm' | 'base' | 'md' | 'lg' | 'xl'
@@ -267,13 +267,13 @@ Versatile card component for displaying content.
 - `privacyIndicator`: 'local' | 'cloud' | 'encrypted'
 - `onPress`: function
 
-#### Subcomponents
+#### Card Subcomponents
 
 - `Card.Header`: Title, subtitle, and action
 - `Card.Body`: Main content
 - `Card.Footer`: Footer with actions
 
-#### Examples
+#### Card Examples
 
 ```tsx
 // Task card with privacy indicator
@@ -303,14 +303,14 @@ Versatile card component for displaying content.
 
 Displays loading state with spinner and optional message.
 
-#### Props
+#### Loading Props
 
 - `size`: 'sm' | 'md' | 'lg'
 - `message`: string
 - `fullScreen`: boolean
 - `color`: string
 
-#### Examples
+#### Loading Examples
 
 ```tsx
 // Simple loading
@@ -327,7 +327,7 @@ Displays loading state with spinner and optional message.
 
 Displays empty state with icon, title, and optional action.
 
-#### Props
+#### EmptyState Props
 
 - `icon`: ReactNode
 - `title`: string
@@ -335,7 +335,7 @@ Displays empty state with icon, title, and optional action.
 - `actionText`: string
 - `onAction`: function
 
-#### Examples
+#### EmptyState Examples
 
 ```tsx
 <EmptyState
@@ -351,7 +351,7 @@ Displays empty state with icon, title, and optional action.
 
 Displays error state with retry action.
 
-#### Props
+#### ErrorState Props
 
 - `icon`: ReactNode
 - `title`: string (default: 'Something went wrong')
@@ -359,7 +359,7 @@ Displays error state with retry action.
 - `retryText`: string (default: 'Try Again')
 - `onRetry`: function
 
-#### Examples
+#### ErrorState Examples
 
 ```tsx
 <ErrorState
@@ -373,7 +373,7 @@ Displays error state with retry action.
 
 Modal/dialog component with overlay.
 
-#### Props
+#### Modal Props
 
 - `visible`: boolean
 - `onClose`: function
@@ -381,13 +381,13 @@ Modal/dialog component with overlay.
 - `dismissOnBackdrop`: boolean (default: true)
 - `showCloseButton`: boolean (default: true)
 
-#### Subcomponents
+#### Modal Subcomponents
 
 - `Modal.Header`: Title with close button
 - `Modal.Body`: Main content
 - `Modal.Footer`: Footer with actions
 
-#### Examples
+#### Modal Examples
 
 ```tsx
 <Modal visible={isOpen} onClose={() => setIsOpen(false)} title="Delete Task">
@@ -409,7 +409,7 @@ Modal/dialog component with overlay.
 
 List item component for displaying content in lists.
 
-#### Props
+#### ListItem Props
 
 - `title`: string
 - `subtitle`: string
@@ -419,7 +419,7 @@ List item component for displaying content in lists.
 - `badge`: ReactNode
 - `onPress`: function
 
-#### Examples
+#### ListItem Examples
 
 ```tsx
 <ListItem
@@ -443,13 +443,13 @@ List item component for displaying content in lists.
 
 Small count and label indicator.
 
-#### Props
+#### Badge Props
 
 - `variant`: 'primary' | 'secondary' | 'success' | 'warning' | 'error' | 'info'
 - `size`: 'sm' | 'md' | 'lg'
 - `dot`: boolean (indicator only, no text)
 
-#### Examples
+#### Badge Examples
 
 ```tsx
 // Number badge
@@ -525,38 +525,6 @@ const { theme } = useTheme();
 <Text style={{ color: '#000' }}>
 ```
 
-## Badge
-
-Small count and label indicator.
-
-### Props
-
-- `variant`: 'primary' | 'secondary' | 'success' | 'warning' | 'error' | 'info'
-- `size`: 'sm' | 'md' | 'lg'
-- `dot`: boolean (indicator only, no text)
-
-### Examples
-
-```tsx
-// Number badge
-<Badge>5</Badge>
-
-// Status badge
-<Badge variant="success">Active</Badge>
-
-// Warning badge
-<Badge variant="warning">Beta</Badge>
-
-// Dot indicator
-<Badge dot variant="success" />
-
-// With list item
-<ListItem
-  title="Notifications"
-  badge={<Badge variant="error">3</Badge>}
-/>
-```
-
 ## Future Enhancements
 
 - Icon library integration
@@ -568,3 +536,4 @@ Small count and label indicator.
 - Progress indicators
 - Tabs component
 - Accordion component
+
