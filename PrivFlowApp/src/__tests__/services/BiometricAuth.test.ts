@@ -17,6 +17,11 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 jest.mock('react-native-biometrics');
 jest.mock('@react-native-async-storage/async-storage');
 
+// Helper to encode values for encrypted storage (base64)
+const encodeValue = (value: string): string => {
+  return Buffer.from(value, 'utf-8').toString('base64');
+};
+
 describe('BiometricAuth Service', () => {
   beforeEach(() => {
     jest.clearAllMocks();
@@ -87,9 +92,9 @@ describe('BiometricAuth Service', () => {
       });
 
       (AsyncStorage.getItem as jest.Mock).mockImplementation((key: string) => {
-        if (key.includes('enabled')) return Promise.resolve('true');
-        if (key.includes('failed_attempts')) return Promise.resolve('1');
-        if (key.includes('lockout')) return Promise.resolve('false');
+        if (key.includes('enabled')) return Promise.resolve(encodeValue('true'));
+        if (key.includes('failed_attempts')) return Promise.resolve(encodeValue('1'));
+        if (key.includes('lockout')) return Promise.resolve(encodeValue('false'));
         return Promise.resolve(null);
       });
 
@@ -119,7 +124,7 @@ describe('BiometricAuth Service', () => {
       });
 
       (AsyncStorage.getItem as jest.Mock).mockImplementation((key: string) => {
-        if (key.includes('lockout')) return Promise.resolve('false');
+        if (key.includes('lockout')) return Promise.resolve(encodeValue('false'));
         return Promise.resolve(null);
       });
 
@@ -147,8 +152,8 @@ describe('BiometricAuth Service', () => {
       });
 
       (AsyncStorage.getItem as jest.Mock).mockImplementation((key: string) => {
-        if (key.includes('lockout')) return Promise.resolve('false');
-        if (key.includes('failed_attempts')) return Promise.resolve('0');
+        if (key.includes('lockout')) return Promise.resolve(encodeValue('false'));
+        if (key.includes('failed_attempts')) return Promise.resolve(encodeValue('0'));
         return Promise.resolve(null);
       });
 
@@ -161,7 +166,7 @@ describe('BiometricAuth Service', () => {
 
     it('should throw error when locked out', async () => {
       (AsyncStorage.getItem as jest.Mock).mockImplementation((key: string) => {
-        if (key.includes('lockout')) return Promise.resolve('true');
+        if (key.includes('lockout')) return Promise.resolve(encodeValue('true'));
         return Promise.resolve(null);
       });
 
@@ -178,7 +183,7 @@ describe('BiometricAuth Service', () => {
       });
 
       (AsyncStorage.getItem as jest.Mock).mockImplementation((key: string) => {
-        if (key.includes('lockout')) return Promise.resolve('false');
+        if (key.includes('lockout')) return Promise.resolve(encodeValue('false'));
         return Promise.resolve(null);
       });
 
@@ -354,14 +359,14 @@ describe('BiometricAuth Service', () => {
 
   describe('Failed Attempts & Lockout', () => {
     it('should track failed attempts correctly', async () => {
-      (AsyncStorage.getItem as jest.Mock).mockResolvedValue('2');
+      (AsyncStorage.getItem as jest.Mock).mockResolvedValue(encodeValue('2'));
 
       const attempts = await biometricAuth.getFailedAttempts();
       expect(attempts).toBe(2);
     });
 
     it('should increment failed attempts', async () => {
-      (AsyncStorage.getItem as jest.Mock).mockResolvedValue('1');
+      (AsyncStorage.getItem as jest.Mock).mockResolvedValue(encodeValue('1'));
 
       await biometricAuth.incrementFailedAttempts();
 
@@ -372,7 +377,7 @@ describe('BiometricAuth Service', () => {
     });
 
     it('should trigger lockout after 3 failed attempts', async () => {
-      (AsyncStorage.getItem as jest.Mock).mockResolvedValue('2');
+      (AsyncStorage.getItem as jest.Mock).mockResolvedValue(encodeValue('2'));
 
       await biometricAuth.incrementFailedAttempts();
 
@@ -393,7 +398,7 @@ describe('BiometricAuth Service', () => {
     });
 
     it('should check lockout status correctly', async () => {
-      (AsyncStorage.getItem as jest.Mock).mockResolvedValue('true');
+      (AsyncStorage.getItem as jest.Mock).mockResolvedValue(encodeValue('true'));
 
       const isLocked = await biometricAuth.isLockedOut();
       expect(isLocked).toBe(true);
@@ -434,8 +439,8 @@ describe('BiometricAuth Service', () => {
       const tenMinutesAgo = Date.now() - 10 * 60 * 1000;
       (AsyncStorage.getItem as jest.Mock).mockImplementation((key: string) => {
         if (key.includes('last_auth'))
-          return Promise.resolve(tenMinutesAgo.toString());
-        if (key.includes('auto_lock_timeout')) return Promise.resolve('5'); // 5 min timeout
+          return Promise.resolve(encodeValue(tenMinutesAgo.toString()));
+        if (key.includes('auto_lock_timeout')) return Promise.resolve(encodeValue('5')); // 5 min timeout
         return Promise.resolve(null);
       });
 
@@ -448,8 +453,8 @@ describe('BiometricAuth Service', () => {
       const twoMinutesAgo = Date.now() - 2 * 60 * 1000;
       (AsyncStorage.getItem as jest.Mock).mockImplementation((key: string) => {
         if (key.includes('last_auth'))
-          return Promise.resolve(twoMinutesAgo.toString());
-        if (key.includes('auto_lock_timeout')) return Promise.resolve('5'); // 5 min timeout
+          return Promise.resolve(encodeValue(twoMinutesAgo.toString()));
+        if (key.includes('auto_lock_timeout')) return Promise.resolve(encodeValue('5')); // 5 min timeout
         return Promise.resolve(null);
       });
 
@@ -459,7 +464,7 @@ describe('BiometricAuth Service', () => {
 
     it('should not auto-lock when disabled', async () => {
       (AsyncStorage.getItem as jest.Mock).mockImplementation((key: string) => {
-        if (key.includes('auto_lock_timeout')) return Promise.resolve('-1'); // Disabled
+        if (key.includes('auto_lock_timeout')) return Promise.resolve(encodeValue('-1')); // Disabled
         return Promise.resolve(null);
       });
 
@@ -488,7 +493,7 @@ describe('BiometricAuth Service', () => {
     });
 
     it('should check if biometric is enabled', async () => {
-      (AsyncStorage.getItem as jest.Mock).mockResolvedValue('true');
+      (AsyncStorage.getItem as jest.Mock).mockResolvedValue(encodeValue('true'));
 
       const isEnabled = await biometricAuth.isBiometricEnabled();
       expect(isEnabled).toBe(true);

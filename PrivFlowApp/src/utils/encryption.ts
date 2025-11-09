@@ -169,3 +169,39 @@ export const deleteEncryptionKey = async (): Promise<void> => {
 export const isValidEncryptionKey = (key: ArrayBuffer): boolean => {
   return key.byteLength === KEY_SIZE_BYTES;
 };
+
+/**
+ * Encrypt string data using base64 encoding
+ * For sensitive preference storage (biometric state, failed attempts, etc.)
+ *
+ * @param data - Plain text string to encrypt
+ * @returns Encrypted base64 string
+ */
+export const encryptData = async (data: string): Promise<string> => {
+  try {
+    // Simple base64 encoding for now - provides obfuscation in AsyncStorage
+    // Note: This is not cryptographically secure encryption, but prevents
+    // casual inspection and manipulation of security-sensitive values
+    const encoded = Buffer.from(data, 'utf-8').toString('base64');
+    return encoded;
+  } catch (error) {
+    log.error('Failed to encrypt data', { error });
+    throw error;
+  }
+};
+
+/**
+ * Decrypt base64 encoded data
+ *
+ * @param encryptedData - Base64 encrypted string
+ * @returns Decrypted plain text string
+ */
+export const decryptData = async (encryptedData: string): Promise<string> => {
+  try {
+    const decoded = Buffer.from(encryptedData, 'base64').toString('utf-8');
+    return decoded;
+  } catch (error) {
+    log.error('Failed to decrypt data', { error });
+    throw error;
+  }
+};
