@@ -536,4 +536,3 @@ const { theme } = useTheme();
 - Progress indicators
 - Tabs component
 - Accordion component
-
