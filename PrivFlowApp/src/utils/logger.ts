@@ -67,22 +67,44 @@ const formatLog = (level: string, message: string, meta?: object): string => {
   return `[${timestamp}] ${level.toUpperCase()}: ${message}${metaStr}`;
 };
 
+/**
+ * Production error tracking integration point
+ * When Sentry/crash reporting is added, implement here to capture sanitized errors
+ * in production for security-critical features like biometric authentication.
+ */
+const reportProductionError = (
+  message: string,
+  meta?: object,
+  _level: 'error' | 'warning' = 'error',
+) => {
+  // TODO: Implement Sentry integration in Phase 1
+  // Example implementation:
+  // if (Sentry.isInitialized()) {
+  //   Sentry.captureMessage(message, {
+  //     level: _level === 'error' ? 'error' : 'warning',
+  //     extra: sanitizeMeta(meta || {}),
+  //   });
+  // }
+  //
+  // For now, silently fail in production (no logging to prevent info leakage)
+};
+
 // Wrapper functions for clean API
 export const log = {
   error: (message: string, meta?: object) => {
-    // Only log in development - in production, errors should be handled silently
-    // or sent to a crash reporting service (e.g., Sentry)
     if (isDevelopment) {
       console.error(formatLog('error', message, meta));
+    } else {
+      // Production: Send sanitized errors to crash reporting
+      reportProductionError(message, meta, 'error');
     }
-    // TODO: In production, send sanitized errors to crash reporting service (Sentry)
-    // This is critical for security features like biometric authentication
-    // Example: Sentry.captureMessage(message, { level: 'error', extra: sanitizeMeta(meta) });
   },
   warn: (message: string, meta?: object) => {
-    // Only log in development - warnings should not appear in production logs
     if (isDevelopment) {
       console.warn(formatLog('warn', message, meta));
+    } else {
+      // Production: Send sanitized warnings to crash reporting
+      reportProductionError(message, meta, 'warning');
     }
   },
   info: (message: string, meta?: object) => {
