@@ -25,6 +25,10 @@ const SENSITIVE_FIELDS = [
   'authorization',
   'cookie',
   'session',
+  'pin',
+  'passcode',
+  'biometric',
+  'fingerprint',
 ];
 
 // Helper to sanitize sensitive data from objects
