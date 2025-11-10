@@ -21,6 +21,7 @@ import {
   Text,
   StyleSheet,
   type ViewStyle,
+  type StyleProp,
   type TextInputProps,
   TouchableOpacity,
 } from 'react-native';
@@ -80,12 +81,12 @@ export interface InputProps extends Omit<TextInputProps, 'style'> {
   /**
    * Custom container style
    */
-  style?: ViewStyle;
+  style?: StyleProp<ViewStyle>;
 
   /**
    * Custom input style
    */
-  inputStyle?: TextInputProps['style'];
+  inputStyle?: StyleProp<ViewStyle>;
 }
 
 /**
