@@ -181,7 +181,11 @@ export const Modal: React.FC<ModalProps> & {
         onPress={handleBackdropPress}
         accessible={false}
       >
-        <View style={[styles.backdrop, backdropStyle]}>
+        <View
+          accessibilityViewIsModal
+          importantForAccessibility="yes"
+          style={[styles.backdrop, backdropStyle]}
+        >
           <TouchableWithoutFeedback onPress={() => {}} accessible={false}>
             <View style={[styles.modalContainer, modalContainerStyle, style]}>
               {title && (
