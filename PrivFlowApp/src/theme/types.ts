@@ -4,7 +4,7 @@
  * TypeScript definitions for the theme system
  */
 
-import { ViewStyle } from 'react-native';
+import { ViewStyle, StyleProp } from 'react-native';
 import * as tokens from './tokens';
 
 /**
@@ -116,5 +116,5 @@ export interface SizeProps {
  * Common style props
  */
 export interface CommonStyleProps {
-  style?: ViewStyle;
+  style?: StyleProp<ViewStyle>;
 }
