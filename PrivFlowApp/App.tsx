@@ -1,33 +1,32 @@
 /**
- * Sample React Native App
- * https://github.com/facebook/react-native
+ * PrivFlow - Privacy-first AI Chief of Staff
+ * Main Application Entry Point
  *
  * @format
  */
 
-import { useEffect } from 'react';
-import { NewAppScreen } from '@react-native/new-app-screen';
+import React, { useEffect, useState } from 'react';
 import { StatusBar, StyleSheet, useColorScheme, View } from 'react-native';
-import {
-  SafeAreaProvider,
-  useSafeAreaInsets,
-} from 'react-native-safe-area-context';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import 'react-native-gesture-handler';
 import { PrivacyBlur } from './src/components/PrivacyBlur';
 import { BiometricPrompt } from './src/components/BiometricPrompt';
 import { logScreenProtectionInit } from './src/utils/screenProtection';
 import ErrorBoundary from './src/utils/ErrorBoundary';
+import { ThemeProvider } from './src/theme';
+import { RootNavigator } from './src/navigation';
 
 /**
  * Application root component that renders the app shell and primary protection layers.
  *
- * Initializes screen protection on mount, chooses status bar style from the current color scheme,
- * and composes the UI with safe area handling, an error boundary, biometric authentication, the main
- * app content, and a privacy blur layer.
+ * Initializes screen protection on mount, provides theme context, handles authentication state,
+ * and renders the navigation structure with biometric protection and privacy blur.
  *
- * @returns The root React element for the application containing SafeAreaProvider, StatusBar, ErrorBoundary (wrapping BiometricPrompt and AppContent), and PrivacyBlur.
+ * @returns The root React element for the application with navigation, theme, and security layers
  */
 function App() {
   const isDarkMode = useColorScheme() === 'dark';
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
 
   useEffect(() => {
     // Initialize screen protection on app launch
@@ -36,28 +35,16 @@ function App() {
 
   return (
     <SafeAreaProvider>
-      <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} />
-      <ErrorBoundary fallback={<View style={styles.container} />}>
-        {/* Fallback can be improved later */}
-        <BiometricPrompt>
-          <AppContent />
-        </BiometricPrompt>
-      </ErrorBoundary>
-      <PrivacyBlur />
+      <ThemeProvider initialMode={isDarkMode ? 'dark' : 'light'}>
+        <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} />
+        <ErrorBoundary fallback={<View style={styles.container} />}>
+          <BiometricPrompt onAuthenticated={() => setIsAuthenticated(true)}>
+            <RootNavigator isAuthenticated={isAuthenticated} />
+          </BiometricPrompt>
+        </ErrorBoundary>
+        <PrivacyBlur />
+      </ThemeProvider>
     </SafeAreaProvider>
-  );
-}
-
-function AppContent() {
-  const safeAreaInsets = useSafeAreaInsets();
-
-  return (
-    <View style={styles.container}>
-      <NewAppScreen
-        templateFileName="App.tsx"
-        safeAreaInsets={safeAreaInsets}
-      />
-    </View>
   );
 }
 
