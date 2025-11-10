@@ -38,7 +38,6 @@ function App() {
     <SafeAreaProvider>
       <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} />
       <ErrorBoundary fallback={<View style={styles.container} />}>
-        {' '}
         {/* Fallback can be improved later */}
         <BiometricPrompt>
           <AppContent />

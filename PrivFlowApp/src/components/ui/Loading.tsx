@@ -78,8 +78,10 @@ export const Loading: React.FC<LoadingProps> = ({
 }) => {
   const { theme } = useTheme();
 
-  const spinnerSize =
-    size === 'sm' ? 'small' : size === 'lg' ? 'large' : 'large';
+  // Map size to ActivityIndicator size (supports 'small', 'large', or number)
+  // 'sm' → 'small', 'md' → custom 32, 'lg' → 'large'
+  const spinnerSize: 'small' | 'large' | number =
+    size === 'sm' ? 'small' : size === 'lg' ? 'large' : 32;
 
   const containerStyle = fullScreen
     ? [
