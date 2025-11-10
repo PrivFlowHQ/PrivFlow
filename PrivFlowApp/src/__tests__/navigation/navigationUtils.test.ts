@@ -70,6 +70,7 @@ describe('Navigation Utilities', () => {
         index: 0,
       };
 
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       await saveNavigationState(mockState as any);
 
       expect(AsyncStorage.setItem).toHaveBeenCalledWith(
@@ -124,6 +125,7 @@ describe('Navigation Utilities', () => {
       );
 
       // Should not throw
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       await expect(
         saveNavigationState({ routes: [], index: 0 } as any),
       ).resolves.not.toThrow();

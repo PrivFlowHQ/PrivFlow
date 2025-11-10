@@ -13,6 +13,7 @@ jest.mock('react-native-keychain', () => ({
 
 // Mock react-native-gesture-handler globally for all tests
 jest.mock('react-native-gesture-handler', () => {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
   const View = require('react-native').View;
   return {
     Swipeable: View,
