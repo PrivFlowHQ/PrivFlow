@@ -27,6 +27,23 @@ export class CalendarService {
    * Create a new calendar event
    */
   static createEvent(eventData: CalendarEventInput): CalendarEvent {
+    // Basic validation for critical fields
+    if (!eventData || typeof eventData !== 'object') {
+      throw new Error('Invalid event data');
+    }
+    const { externalId, title, startTime, endTime } = eventData;
+    if (!externalId || !title || !startTime || !endTime) {
+      throw new Error('Missing required fields for calendar event');
+    }
+    if (!(startTime instanceof Date) || isNaN(startTime.getTime())) {
+      throw new Error('startTime must be a valid Date');
+    }
+    if (!(endTime instanceof Date) || isNaN(endTime.getTime())) {
+      throw new Error('endTime must be a valid Date');
+    }
+    if (endTime < startTime) {
+      throw new Error('endTime must be after startTime');
+    }
     const db = getDatabase();
     let createdEvent: CalendarEvent | null = null;
 
@@ -59,6 +76,15 @@ export class CalendarService {
    * Get calendar events by date range
    */
   static getEventsByDateRange(startDate: Date, endDate: Date): CalendarEvent[] {
+    if (!(startDate instanceof Date) || isNaN(startDate.getTime())) {
+      throw new Error('startDate must be a valid Date');
+    }
+    if (!(endDate instanceof Date) || isNaN(endDate.getTime())) {
+      throw new Error('endDate must be a valid Date');
+    }
+    if (endDate < startDate) {
+      throw new Error('endDate must be after startDate');
+    }
     const db = getDatabase();
     const allEvents = db.objects<CalendarEvent>('CalendarEvent');
 
@@ -117,6 +143,35 @@ export class CalendarService {
 
     if (!event) {
       throw new Error(`Calendar event with ID ${id} not found`);
+    }
+
+    // Validate temporal fields if provided
+    if (
+      updates.startTime &&
+      (!(updates.startTime instanceof Date) ||
+        isNaN(updates.startTime.getTime()))
+    ) {
+      throw new Error('startTime must be a valid Date');
+    }
+    if (
+      updates.endTime &&
+      (!(updates.endTime instanceof Date) || isNaN(updates.endTime.getTime()))
+    ) {
+      throw new Error('endTime must be a valid Date');
+    }
+    if (
+      updates.startTime &&
+      updates.endTime &&
+      updates.endTime < updates.startTime
+    ) {
+      throw new Error('endTime must be after startTime');
+    }
+
+    // Check temporal consistency when updating single field
+    const finalStartTime = updates.startTime ?? event.startTime;
+    const finalEndTime = updates.endTime ?? event.endTime;
+    if (finalEndTime < finalStartTime) {
+      throw new Error('endTime must be after startTime');
     }
 
     db.write(() => {

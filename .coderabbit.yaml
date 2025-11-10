@@ -14,12 +14,6 @@ reviews:
   review_status: true
   collapse_walkthrough: false
   
-  # Allow reviews from specific bot users (Copilot)
-  bot_users:
-    - copilot
-    - copilot-swe-agent
-    - copilot-pull-request-reviewer
-  
   # What to review
   auto_review:
     enabled: true
@@ -33,7 +27,6 @@ reviews:
     - "!**/*.md"
     - "!**/package-lock.json"
     - "!**/yarn.lock"
-    - "!**/*.json"
   
   # Custom instructions for reviews
   instructions:

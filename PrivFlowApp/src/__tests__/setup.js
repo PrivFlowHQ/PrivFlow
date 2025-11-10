@@ -10,3 +10,6 @@ jest.mock('react-native-keychain', () => ({
   getGenericPassword: jest.fn().mockResolvedValue(false),
   resetGenericPassword: jest.fn().mockResolvedValue(true),
 }));
+// Silence app logs during tests to keep output clean
+import { setLogSilenced } from '../utils/logger';
+setLogSilenced(true);

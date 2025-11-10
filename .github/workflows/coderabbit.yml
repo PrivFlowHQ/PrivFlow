@@ -16,4 +16,9 @@ jobs:
       - uses: coderabbitai/ai-pr-reviewer@latest
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          path_filters: |
+            !**/*.md
+            !**/package-lock.json
+            !**/yarn.lock
 
