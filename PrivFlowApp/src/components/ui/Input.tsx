@@ -213,7 +213,11 @@ export const Input: React.FC<InputProps> = ({
     <View style={[styles.container, fullWidth && styles.fullWidth, style]}>
       {label && <Text style={[styles.label, labelStyles]}>{label}</Text>}
 
-      <View style={[styles.inputContainer, inputContainerStyles]}>
+      <View
+        style={[styles.inputContainer, inputContainerStyles]}
+        testID={testID ? `${testID}-container` : undefined}
+        accessibilityLabel={label ? `${label} container` : undefined}
+      >
         {iconLeft && <View style={styles.iconLeft}>{iconLeft}</View>}
 
         <TextInput

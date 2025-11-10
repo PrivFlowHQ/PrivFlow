@@ -16,20 +16,20 @@ import { ListItem } from '../../../components/ui/ListItem';
 import { Badge } from '../../../components/ui/Badge';
 import type { ReactTestInstance } from 'react-test-renderer';
 
+/**
+ * Helper to extract the resolved minHeight / height from a rendered component.
+ * React Native Testing Library returns the element with a style prop that
+ * can be an array; we flatten it to inspect sizing values.
+ */
+function getResolvedSize(element: ReactTestInstance) {
+  const flattened = StyleSheet.flatten(element.props.style) || {};
+  // Some RN versions may set height instead of minHeight; fall back.
+  return flattened.minHeight ?? flattened.height ?? 0;
+}
+
 describe('Accessibility Tests', () => {
   describe('Button Accessibility', () => {
     const MIN_TOUCH_ALL = 44; // Enforce 44px for all sizes per updated accessibility requirement
-
-    /**
-     * Helper to extract the resolved minHeight / height from a rendered button.
-     * React Native Testing Library returns the element with a style prop that
-     * can be an array; we flatten it to inspect sizing values.
-     */
-    function getResolvedSize(button: ReactTestInstance) {
-      const flattened = StyleSheet.flatten(button.props.style) || {};
-      // Some RN versions may set height instead of minHeight; fall back.
-      return flattened.minHeight ?? flattened.height ?? 0;
-    }
 
     it('enforces documented touch target minHeight across sizes', () => {
       // Small
@@ -118,13 +118,13 @@ describe('Accessibility Tests', () => {
         </ThemeProvider>,
       );
 
-      const input = getByLabelText('Test Input');
-      expect(input).toBeTruthy();
+      // Get the input container which has the minHeight styling
+      const inputContainer = getByLabelText('Test Input container');
+      expect(inputContainer).toBeTruthy();
 
-      // Note: Input component enforces minHeight of 44px via sizeConfig.md (default size).
-      // The minHeight is applied to the input container View, ensuring WCAG AA compliance.
-      // Direct style inspection in tests is limited by React Native Testing Library's
-      // shallow rendering, but the implementation guarantees the requirement is met.
+      // Verify actual touch target size
+      const inputSize = getResolvedSize(inputContainer);
+      expect(inputSize).toBeGreaterThanOrEqual(44);
     });
   });
 
