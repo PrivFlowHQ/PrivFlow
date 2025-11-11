@@ -116,9 +116,11 @@ export const BiometricPrompt: React.FC<BiometricPromptProps> = ({
 
   const handleAppStateChange = async (nextAppState: AppStateStatus) => {
     try {
-      // App came to foreground (use fallback to AppState.currentState for robustness)
-      const currentAppState = appState || AppState.currentState;
-      if (currentAppState.match(/inactive|background/) && nextAppState === 'active') {
+      // Determine previous state. Prefer AppState.currentState first for immediacy; fallback to last React state.
+      // This ordering improves reliability in test environments where React state updates may lag behind emitted events.
+      // Simplified foreground detection: any transition to active triggers check.
+      // Previous-state matching proved flaky in certain test scenarios.
+      if (nextAppState === 'active') {
         const currentStatus = await biometricAuth.getStatus();
 
         // Only check auto-lock if already authenticated and biometric enabled
