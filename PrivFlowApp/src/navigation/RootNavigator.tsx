@@ -13,6 +13,7 @@ import { createStackNavigator } from '@react-navigation/stack';
 import {
   NavigationContainer,
   type NavigationState,
+  useNavigationContainerRef,
 } from '@react-navigation/native';
 import type { RootStackParamList } from './types';
 import { AuthStackNavigator } from './stacks/AuthStack';
@@ -52,6 +53,7 @@ export const RootNavigator: React.FC<RootNavigatorProps> = ({
   isAuthenticated = false,
 }) => {
   const { theme } = useTheme();
+  const navigationRef = useNavigationContainerRef();
   const [initialState, setInitialState] = useState<
     NavigationState | undefined
   >();
@@ -78,7 +80,7 @@ export const RootNavigator: React.FC<RootNavigatorProps> = ({
 
   // Clear incompatible state when auth status changes
   useEffect(() => {
-    if (!isReady) return;
+    if (!isReady || !navigationRef.isReady()) return;
 
     const checkAndClearIncompatibleState = async () => {
       if (initialState) {
@@ -89,13 +91,17 @@ export const RootNavigator: React.FC<RootNavigatorProps> = ({
         ) {
           logger.warn('Clearing incompatible navigation state');
           await clearNavigationState();
-          setInitialState(undefined);
+          // Use resetRoot instead of setInitialState to properly reset navigation
+          navigationRef.resetRoot({
+            index: 0,
+            routes: [{ name: isAuthenticated ? 'Main' : 'Auth' }],
+          });
         }
       }
     };
 
     checkAndClearIncompatibleState();
-  }, [isAuthenticated, isReady, initialState]);
+  }, [isAuthenticated, isReady, initialState, navigationRef]);
 
   if (!isReady) {
     return <LoadingOverlay visible={true} message="Initializing..." />;
@@ -103,6 +109,7 @@ export const RootNavigator: React.FC<RootNavigatorProps> = ({
 
   return (
     <NavigationContainer
+      ref={navigationRef}
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       linking={linking as any} // Type casting to avoid complex type issues with nested navigators
       initialState={initialState}
