@@ -266,9 +266,13 @@ describe('BiometricPrompt', () => {
       });
     });
 
-    // NOTE: Test environment issue - AppState.currentState is not properly mocked
-    // The P0 fix (error handling with try/catch) is fully tested by the other tests
-    it.skip('should successfully handle normal app background/foreground cycle', async () => {
+    // NOTE: We explicitly mock AppState.currentState to ensure consistent behavior in tests
+    it('should successfully handle normal app background/foreground cycle', async () => {
+      // Ensure component sees the app as active on mount
+      Object.defineProperty(AppState, 'currentState', {
+        value: 'active',
+        configurable: true,
+      });
       // This test verifies that normal AppState transitions work correctly
       // and updateLastAuthTime is called when going to background
       mockBiometricAuth.getStatus.mockResolvedValue({
