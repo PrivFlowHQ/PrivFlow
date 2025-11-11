@@ -22,6 +22,7 @@ import {
   linking,
   restoreNavigationState,
   saveNavigationState,
+  clearNavigationState,
 } from './navigationUtils';
 import { useTheme } from '../theme';
 
@@ -59,7 +60,24 @@ export const RootNavigator: React.FC<RootNavigatorProps> = ({
       try {
         const savedState = await restoreNavigationState();
         if (savedState) {
-          setInitialState(savedState);
+          // Validate that the restored state is compatible with current auth status
+          // If user is logged out but state contains Main stack, clear it
+          const stateRootName = savedState.routes?.[0]?.name;
+          if (!isAuthenticated && stateRootName === 'Main') {
+            console.warn(
+              '[Navigation] Clearing incompatible navigation state (logged out with Main stack)',
+            );
+            await clearNavigationState();
+            setInitialState(undefined);
+          } else if (isAuthenticated && stateRootName === 'Auth') {
+            console.warn(
+              '[Navigation] Clearing incompatible navigation state (logged in with Auth stack)',
+            );
+            await clearNavigationState();
+            setInitialState(undefined);
+          } else {
+            setInitialState(savedState);
+          }
         }
       } catch (error) {
         console.warn('[Navigation] Failed to restore state:', error);
@@ -69,7 +87,7 @@ export const RootNavigator: React.FC<RootNavigatorProps> = ({
     };
 
     restoreState();
-  }, []);
+  }, [isAuthenticated]);
 
   if (!isReady) {
     return null; // Or a loading screen
@@ -90,24 +108,6 @@ export const RootNavigator: React.FC<RootNavigatorProps> = ({
           text: theme.colors.text,
           border: theme.colors.border,
           notification: theme.colors.error,
-        },
-        fonts: {
-          regular: {
-            fontFamily: 'System',
-            fontWeight: '400',
-          },
-          medium: {
-            fontFamily: 'System',
-            fontWeight: '500',
-          },
-          bold: {
-            fontFamily: 'System',
-            fontWeight: '700',
-          },
-          heavy: {
-            fontFamily: 'System',
-            fontWeight: '800',
-          },
         },
       }}
     >

@@ -2,7 +2,7 @@
 
 ## Overview
 
-PrivFlow uses React Navigation v6+ for app navigation. The architecture is designed to be type-safe, maintainable, and follows React Navigation best practices.
+PrivFlow uses React Navigation v7+ for app navigation. The architecture is designed to be type-safe, maintainable, and follows React Navigation best practices.
 
 ## Navigation Structure
 

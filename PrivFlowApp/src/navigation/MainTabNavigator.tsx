@@ -4,7 +4,7 @@
  * Bottom tab navigation with Home, Calendar, Tasks, Email, and Settings
  */
 
-import React, { useCallback } from 'react';
+import React from 'react';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import type { MainTabParamList } from './types';
 import { HomeStackNavigator } from './stacks/HomeStack';
@@ -32,43 +32,29 @@ const TabIcon: React.FC<{
   return <View style={[styles.iconPlaceholder, iconStyle]} />;
 };
 
+// Tab icon render functions defined as module-level constants
+const renderHomeIcon = ({ color, focused }: { color: string; focused: boolean }) => (
+  <TabIcon color={color} focused={focused} />
+);
+
+const renderCalendarIcon = ({ color, focused }: { color: string; focused: boolean }) => (
+  <TabIcon color={color} focused={focused} />
+);
+
+const renderTasksIcon = ({ color, focused }: { color: string; focused: boolean }) => (
+  <TabIcon color={color} focused={focused} />
+);
+
+const renderEmailIcon = ({ color, focused }: { color: string; focused: boolean }) => (
+  <TabIcon color={color} focused={focused} />
+);
+
+const renderSettingsIcon = ({ color, focused }: { color: string; focused: boolean }) => (
+  <TabIcon color={color} focused={focused} />
+);
+
 export const MainTabNavigator: React.FC = () => {
   const { theme } = useTheme();
-
-  const renderHomeIcon = useCallback(
-    ({ color, focused }: { color: string; focused: boolean }) => (
-      <TabIcon color={color} focused={focused} />
-    ),
-    [],
-  );
-
-  const renderCalendarIcon = useCallback(
-    ({ color, focused }: { color: string; focused: boolean }) => (
-      <TabIcon color={color} focused={focused} />
-    ),
-    [],
-  );
-
-  const renderTasksIcon = useCallback(
-    ({ color, focused }: { color: string; focused: boolean }) => (
-      <TabIcon color={color} focused={focused} />
-    ),
-    [],
-  );
-
-  const renderEmailIcon = useCallback(
-    ({ color, focused }: { color: string; focused: boolean }) => (
-      <TabIcon color={color} focused={focused} />
-    ),
-    [],
-  );
-
-  const renderSettingsIcon = useCallback(
-    ({ color, focused }: { color: string; focused: boolean }) => (
-      <TabIcon color={color} focused={focused} />
-    ),
-    [],
-  );
 
   return (
     <Tab.Navigator

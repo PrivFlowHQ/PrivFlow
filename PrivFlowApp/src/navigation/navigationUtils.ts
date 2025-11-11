@@ -26,13 +26,33 @@ export const saveNavigationState = async (
 
 /**
  * Restores navigation state from AsyncStorage
+ * Validates the state structure before returning to prevent navigation errors
  */
 export const restoreNavigationState = async (): Promise<
   NavigationState | undefined
 > => {
   try {
     const savedState = await AsyncStorage.getItem(NAVIGATION_STATE_KEY);
-    return savedState ? JSON.parse(savedState) : undefined;
+    if (!savedState) {
+      return undefined;
+    }
+
+    const parsedState = JSON.parse(savedState);
+
+    // Validate that the state has the expected structure
+    if (
+      !parsedState ||
+      typeof parsedState !== 'object' ||
+      !parsedState.routes ||
+      !Array.isArray(parsedState.routes)
+    ) {
+      console.warn(
+        '[Navigation] Invalid navigation state structure, ignoring',
+      );
+      return undefined;
+    }
+
+    return parsedState;
   } catch (error) {
     console.warn('[Navigation] Failed to restore navigation state:', error);
     return undefined;

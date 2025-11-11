@@ -37,6 +37,7 @@ export const Toast: React.FC<ToastProps> = ({
   const { theme } = useTheme();
   const insets = useSafeAreaInsets();
   const translateY = useRef(new Animated.Value(100)).current;
+  const animationTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const hideToast = useCallback(() => {
     Animated.timing(translateY, {
@@ -49,6 +50,12 @@ export const Toast: React.FC<ToastProps> = ({
   }, [translateY, onDismiss]);
 
   useEffect(() => {
+    // Clear any pending animation timer
+    if (animationTimerRef.current) {
+      clearTimeout(animationTimerRef.current);
+      animationTimerRef.current = null;
+    }
+
     if (visible) {
       // Show toast
       Animated.spring(translateY, {
@@ -59,14 +66,18 @@ export const Toast: React.FC<ToastProps> = ({
       }).start();
 
       // Auto-dismiss after duration
-      const timer = setTimeout(() => {
+      animationTimerRef.current = setTimeout(() => {
         hideToast();
       }, duration);
-
-      return () => clearTimeout(timer);
     } else {
       hideToast();
     }
+
+    return () => {
+      if (animationTimerRef.current) {
+        clearTimeout(animationTimerRef.current);
+      }
+    };
   }, [visible, duration, hideToast, translateY]);
 
   const getBackgroundColor = () => {
