@@ -9,9 +9,18 @@ import {
   getScreenProtectionStatus,
   logScreenProtectionInit,
 } from '../../utils/screenProtection';
+import logger from '../../utils/logger';
 
-// Mock console.log to verify logging
-const mockConsoleLog = jest.spyOn(console, 'log').mockImplementation();
+// Mock logger to verify logging
+jest.mock('../../utils/logger', () => ({
+  __esModule: true,
+  default: {
+    info: jest.fn(),
+    warn: jest.fn(),
+    error: jest.fn(),
+    debug: jest.fn(),
+  },
+}));
 
 describe('Screen Protection Utilities', () => {
   let originalPlatform: typeof Platform;
@@ -22,7 +31,7 @@ describe('Screen Protection Utilities', () => {
   });
 
   beforeEach(() => {
-    mockConsoleLog.mockClear();
+    jest.clearAllMocks();
   });
 
   afterEach(() => {
@@ -37,10 +46,6 @@ describe('Screen Protection Utilities', () => {
       writable: true,
       configurable: true,
     });
-  });
-
-  afterAll(() => {
-    mockConsoleLog.mockRestore();
   });
 
   describe('isScreenshotPreventionSupported', () => {
@@ -194,8 +199,8 @@ describe('Screen Protection Utilities', () => {
 
       logScreenProtectionInit();
 
-      expect(mockConsoleLog).toHaveBeenCalledWith(
-        '[ScreenProtection] Initialized with capabilities:',
+      expect(logger.info).toHaveBeenCalledWith(
+        '[ScreenProtection] Initialized with capabilities',
         {
           platform: 'android',
           screenshotPrevention: 'ACTIVE (FLAG_SECURE)',
@@ -219,8 +224,8 @@ describe('Screen Protection Utilities', () => {
 
       logScreenProtectionInit();
 
-      expect(mockConsoleLog).toHaveBeenCalledWith(
-        '[ScreenProtection] Initialized with capabilities:',
+      expect(logger.info).toHaveBeenCalledWith(
+        '[ScreenProtection] Initialized with capabilities',
         {
           platform: 'ios',
           screenshotPrevention: 'NOT SUPPORTED',
@@ -244,8 +249,8 @@ describe('Screen Protection Utilities', () => {
 
       logScreenProtectionInit();
 
-      expect(mockConsoleLog).toHaveBeenCalledWith(
-        '[ScreenProtection] Initialized with capabilities:',
+      expect(logger.info).toHaveBeenCalledWith(
+        '[ScreenProtection] Initialized with capabilities',
         {
           platform: 'ios',
           screenshotPrevention: 'NOT SUPPORTED',

@@ -13,6 +13,7 @@
  */
 
 import { Platform } from 'react-native';
+import logger from './logger';
 
 /**
  * Check if screenshot prevention is supported on current platform
@@ -66,8 +67,7 @@ export const getScreenProtectionStatus = () => {
  */
 export const logScreenProtectionInit = (): void => {
   const status = getScreenProtectionStatus();
-  // eslint-disable-next-line no-console
-  console.log('[ScreenProtection] Initialized with capabilities:', {
+  logger.info('[ScreenProtection] Initialized with capabilities', {
     platform: status.platform,
     screenshotPrevention: status.screenshotPrevention
       ? 'ACTIVE (FLAG_SECURE)'
