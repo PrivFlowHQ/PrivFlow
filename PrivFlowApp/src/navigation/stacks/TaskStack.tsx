@@ -37,7 +37,7 @@ export const TaskStackNavigator: React.FC = () => {
       <Stack.Screen
         name="TaskDetail"
         component={TaskDetailScreen}
-        options={{ title: 'Task Details' }}
+        options={{ title: 'Task Detail' }}
       />
     </Stack.Navigator>
   );

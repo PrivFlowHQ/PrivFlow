@@ -4,7 +4,7 @@
  * Shows temporary messages/notifications at the bottom of the screen
  */
 
-import React, { useEffect, useRef, useCallback } from 'react';
+import React, { useEffect, useRef, useCallback, useState } from 'react';
 import {
   Text,
   StyleSheet,
@@ -37,17 +37,33 @@ export const Toast: React.FC<ToastProps> = ({
   const { theme } = useTheme();
   const insets = useSafeAreaInsets();
   const translateY = useRef(new Animated.Value(100)).current;
+  const [isRendered, setIsRendered] = useState(visible);
   const animationTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const activeAnimationRef = useRef<Animated.CompositeAnimation | null>(null);
+
+  const stopActiveAnimation = useCallback(() => {
+    if (activeAnimationRef.current) {
+      activeAnimationRef.current.stop();
+      activeAnimationRef.current = null;
+    }
+  }, []);
 
   const hideToast = useCallback(() => {
-    Animated.timing(translateY, {
+    stopActiveAnimation();
+    activeAnimationRef.current = Animated.timing(translateY, {
       toValue: 100,
       duration: 250,
       useNativeDriver: true,
-    }).start(() => {
-      onDismiss?.();
     });
-  }, [translateY, onDismiss]);
+
+    activeAnimationRef.current.start(({ finished }) => {
+      activeAnimationRef.current = null;
+      if (finished) {
+        setIsRendered(false);
+        onDismiss?.();
+      }
+    });
+  }, [onDismiss, stopActiveAnimation, translateY]);
 
   useEffect(() => {
     // Clear any pending animation timer
@@ -57,19 +73,27 @@ export const Toast: React.FC<ToastProps> = ({
     }
 
     if (visible) {
+      setIsRendered(true);
+      stopActiveAnimation();
       // Show toast
-      Animated.spring(translateY, {
+      activeAnimationRef.current = Animated.spring(translateY, {
         toValue: 0,
         useNativeDriver: true,
         tension: 50,
         friction: 8,
-      }).start();
+      });
+
+      activeAnimationRef.current.start(({ finished }) => {
+        if (finished) {
+          activeAnimationRef.current = null;
+        }
+      });
 
       // Auto-dismiss after duration
       animationTimerRef.current = setTimeout(() => {
         hideToast();
       }, duration);
-    } else {
+    } else if (isRendered) {
       hideToast();
     }
 
@@ -77,8 +101,9 @@ export const Toast: React.FC<ToastProps> = ({
       if (animationTimerRef.current) {
         clearTimeout(animationTimerRef.current);
       }
+      stopActiveAnimation();
     };
-  }, [visible, duration, hideToast, translateY]);
+  }, [visible, duration, hideToast, isRendered, stopActiveAnimation, translateY]);
 
   const getBackgroundColor = () => {
     switch (type) {
@@ -94,7 +119,7 @@ export const Toast: React.FC<ToastProps> = ({
     }
   };
 
-  if (!visible) {
+  if (!isRendered) {
     return null;
   }
 

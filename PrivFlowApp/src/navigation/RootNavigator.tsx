@@ -18,6 +18,7 @@ import type { RootStackParamList } from './types';
 import { AuthStackNavigator } from './stacks/AuthStack';
 import { MainTabNavigator } from './MainTabNavigator';
 import { PlaceholderScreen } from '../screens/PlaceholderScreen';
+import { LoadingOverlay } from '../components/shell';
 import {
   linking,
   restoreNavigationState,
@@ -55,29 +56,13 @@ export const RootNavigator: React.FC<RootNavigatorProps> = ({
   >();
   const [isReady, setIsReady] = useState(false);
 
+  // Restore navigation state on mount only
   useEffect(() => {
     const restoreState = async () => {
       try {
         const savedState = await restoreNavigationState();
         if (savedState) {
-          // Validate that the restored state is compatible with current auth status
-          // If user is logged out but state contains Main stack, clear it
-          const stateRootName = savedState.routes?.[0]?.name;
-          if (!isAuthenticated && stateRootName === 'Main') {
-            console.warn(
-              '[Navigation] Clearing incompatible navigation state (logged out with Main stack)',
-            );
-            await clearNavigationState();
-            setInitialState(undefined);
-          } else if (isAuthenticated && stateRootName === 'Auth') {
-            console.warn(
-              '[Navigation] Clearing incompatible navigation state (logged in with Auth stack)',
-            );
-            await clearNavigationState();
-            setInitialState(undefined);
-          } else {
-            setInitialState(savedState);
-          }
+          setInitialState(savedState);
         }
       } catch (error) {
         console.warn('[Navigation] Failed to restore state:', error);
@@ -87,10 +72,34 @@ export const RootNavigator: React.FC<RootNavigatorProps> = ({
     };
 
     restoreState();
-  }, [isAuthenticated]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Clear incompatible state when auth status changes
+  useEffect(() => {
+    if (!isReady) return;
+
+    const checkAndClearIncompatibleState = async () => {
+      if (initialState) {
+        const stateRootName = initialState.routes?.[0]?.name;
+        if (
+          (!isAuthenticated && stateRootName === 'Main') ||
+          (isAuthenticated && stateRootName === 'Auth')
+        ) {
+          console.warn(
+            '[Navigation] Clearing incompatible navigation state',
+          );
+          await clearNavigationState();
+          setInitialState(undefined);
+        }
+      }
+    };
+
+    checkAndClearIncompatibleState();
+  }, [isAuthenticated, isReady, initialState]);
 
   if (!isReady) {
-    return null; // Or a loading screen
+    return <LoadingOverlay visible={true} message="Initializing..." />;
   }
 
   return (

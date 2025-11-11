@@ -37,7 +37,7 @@ export const EmailStackNavigator: React.FC = () => {
       <Stack.Screen
         name="EmailDetail"
         component={EmailDetailScreen}
-        options={{ title: 'Email Details' }}
+        options={{ title: 'Email Detail' }}
       />
     </Stack.Navigator>
   );

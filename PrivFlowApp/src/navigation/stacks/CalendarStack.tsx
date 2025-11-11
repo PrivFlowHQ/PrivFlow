@@ -37,7 +37,7 @@ export const CalendarStackNavigator: React.FC = () => {
       <Stack.Screen
         name="CalendarEventDetail"
         component={CalendarEventDetailScreen}
-        options={{ title: 'Event Details' }}
+        options={{ title: 'Event Detail' }}
       />
     </Stack.Navigator>
   );

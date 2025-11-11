@@ -36,7 +36,11 @@ export const LoadingOverlay: React.FC<LoadingOverlayProps> = ({
             },
           ]}
         >
-          <ActivityIndicator size="large" color={theme.colors.primary} />
+          <ActivityIndicator
+            size="large"
+            color={theme.colors.primary}
+            accessibilityLabel={message || 'Loading'}
+          />
           {message && (
             <Text
               style={[
