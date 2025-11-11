@@ -6,6 +6,7 @@
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { NavigationState } from '@react-navigation/native';
+import logger from '../utils/logger';
 
 const NAVIGATION_STATE_KEY = '@PrivFlow:navigationState';
 
@@ -20,7 +21,7 @@ export const saveNavigationState = async (
       await AsyncStorage.setItem(NAVIGATION_STATE_KEY, JSON.stringify(state));
     }
   } catch (error) {
-    console.warn('[Navigation] Failed to save navigation state:', error);
+    logger.warn('Failed to save navigation state', { error });
   }
 };
 
@@ -46,13 +47,13 @@ export const restoreNavigationState = async (): Promise<
       !parsedState.routes ||
       !Array.isArray(parsedState.routes)
     ) {
-      console.warn('[Navigation] Invalid navigation state structure, ignoring');
+      logger.warn('Invalid navigation state structure, ignoring');
       return undefined;
     }
 
     return parsedState;
   } catch (error) {
-    console.warn('[Navigation] Failed to restore navigation state:', error);
+    logger.warn('Failed to restore navigation state', { error });
     return undefined;
   }
 };
@@ -64,7 +65,7 @@ export const clearNavigationState = async (): Promise<void> => {
   try {
     await AsyncStorage.removeItem(NAVIGATION_STATE_KEY);
   } catch (error) {
-    console.warn('[Navigation] Failed to clear navigation state:', error);
+    logger.warn('Failed to clear navigation state', { error });
   }
 };
 

@@ -18,6 +18,7 @@ import type { RootStackParamList } from './types';
 import { AuthStackNavigator } from './stacks/AuthStack';
 import { MainTabNavigator } from './MainTabNavigator';
 import { PlaceholderScreen } from '../screens/PlaceholderScreen';
+import logger from '../utils/logger';
 import { LoadingOverlay } from '../components/shell';
 import {
   linking,
@@ -65,7 +66,7 @@ export const RootNavigator: React.FC<RootNavigatorProps> = ({
           setInitialState(savedState);
         }
       } catch (error) {
-        console.warn('[Navigation] Failed to restore state:', error);
+        logger.warn('Failed to restore state', { error });
       } finally {
         setIsReady(true);
       }
@@ -86,7 +87,7 @@ export const RootNavigator: React.FC<RootNavigatorProps> = ({
           (!isAuthenticated && stateRootName === 'Main') ||
           (isAuthenticated && stateRootName === 'Auth')
         ) {
-          console.warn('[Navigation] Clearing incompatible navigation state');
+          logger.warn('Clearing incompatible navigation state');
           await clearNavigationState();
           setInitialState(undefined);
         }
@@ -115,6 +116,24 @@ export const RootNavigator: React.FC<RootNavigatorProps> = ({
           text: theme.colors.text,
           border: theme.colors.border,
           notification: theme.colors.error,
+        },
+        fonts: {
+          regular: {
+            fontFamily: 'System',
+            fontWeight: '400',
+          },
+          medium: {
+            fontFamily: 'System',
+            fontWeight: '500',
+          },
+          bold: {
+            fontFamily: 'System',
+            fontWeight: '700',
+          },
+          heavy: {
+            fontFamily: 'System',
+            fontWeight: '800',
+          },
         },
       }}
     >

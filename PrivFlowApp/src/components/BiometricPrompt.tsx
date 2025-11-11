@@ -24,6 +24,7 @@ import {
 import biometricAuth from '../services/BiometricAuth';
 import type { BiometricStatus } from '../services/BiometricAuth';
 import { APP_INFO } from '../constants/AppInfo';
+import logger from '../utils/logger';
 
 interface BiometricPromptProps {
   children: React.ReactNode;
@@ -102,7 +103,7 @@ export const BiometricPrompt: React.FC<BiometricPromptProps> = ({
         onAuthenticated?.();
       }
     } catch (error) {
-      console.error('Error loading biometric status:', error);
+      logger.error('Error loading biometric status', { error });
       setIsLoading(false);
       // On error, keep user locked out and show error message
       setIsAuthenticated(false);
@@ -184,7 +185,7 @@ export const BiometricPrompt: React.FC<BiometricPromptProps> = ({
         }
       }
     } catch (error: unknown) {
-      console.error('Biometric authentication error:', error);
+      logger.error('Biometric authentication error', { error });
 
       const canRetry = retryCount < MAX_RETRY_ATTEMPTS;
 

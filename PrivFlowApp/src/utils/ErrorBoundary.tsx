@@ -1,4 +1,5 @@
 import React from 'react';
+import logger from './logger';
 
 type ErrorBoundaryState = { hasError: boolean; error?: Error };
 
@@ -23,7 +24,7 @@ export class ErrorBoundary extends React.Component<
   componentDidCatch(error: Error, info: React.ErrorInfo) {
     // Hook for logging providers like Sentry
 
-    console.error('ErrorBoundary caught error', { error, info });
+    logger.error('ErrorBoundary caught error', { error, info });
   }
 
   render() {

@@ -25,6 +25,7 @@ export const LoadingOverlay: React.FC<LoadingOverlayProps> = ({
       transparent
       animationType="fade"
       statusBarTranslucent
+      onRequestClose={() => {}}
     >
       <View style={styles.container}>
         <View
