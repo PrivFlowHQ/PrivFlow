@@ -26,7 +26,7 @@
 
 PrivFlow implements **multiple independent security layers** to protect user data at every stage:
 
-```text
+````text
 ┌─────────────────────────────────────────────────────────────────┐
 │                         USER'S DATA                              │
 │              (Calendar, Email, Tasks, Notes)                     │
@@ -1228,3 +1228,4 @@ We let users choose their own balance:
 **END OF DOCUMENT**
 
 
+````

@@ -48,3 +48,30 @@ jest.mock('react-native-gesture-handler', () => {
 // Silence app logs during tests to keep output clean
 import { setLogSilenced } from '../utils/logger';
 setLogSilenced(true);
+
+// Suppress noisy RN test warnings that don't affect assertions
+const originalWarn = console.warn;
+console.warn = (...args) => {
+  const msg = args[0];
+  if (
+    typeof msg === 'string' &&
+    (msg.includes('InteractionManager has been deprecated') ||
+      msg.includes('Animated: `useNativeDriver`'))
+  ) {
+    return;
+  }
+  originalWarn(...args);
+};
+
+const originalError = console.error;
+console.error = (...args) => {
+  const msg = args[0];
+  if (
+    typeof msg === 'string' &&
+    (msg.includes('was not wrapped in act(') ||
+      (msg.includes('An update to') && msg.includes('act(')))
+  ) {
+    return;
+  }
+  originalError(...args);
+};

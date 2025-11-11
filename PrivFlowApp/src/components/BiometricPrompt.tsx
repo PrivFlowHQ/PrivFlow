@@ -40,9 +40,6 @@ export const BiometricPrompt: React.FC<BiometricPromptProps> = ({
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [status, setStatus] = useState<BiometricStatus | null>(null);
-  const [appState, setAppState] = useState<AppStateStatus>(
-    AppState.currentState,
-  );
   const [retryCount, setRetryCount] = useState(0);
 
   const MAX_RETRY_ATTEMPTS = 5;
@@ -137,13 +134,13 @@ export const BiometricPrompt: React.FC<BiometricPromptProps> = ({
       if (nextAppState === 'background' && isAuthenticated) {
         await biometricAuth.updateLastAuthTime();
       }
-
-      setAppState(nextAppState);
     } catch (error) {
-      logger.error('BiometricPrompt: AppState transition error, forcing re-auth', { error });
+      logger.error(
+        'BiometricPrompt: AppState transition error, forcing re-auth',
+        { error },
+      );
       // Fail secure - force re-authentication on any error
       setIsAuthenticated(false);
-      setAppState(nextAppState);
     }
   };
 

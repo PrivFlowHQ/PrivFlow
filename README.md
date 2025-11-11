@@ -11,7 +11,7 @@ We're solving the **data fragmentation crisis**: Modern life scatters your calen
 ## The Problem We're Solving
 
 - **Zero visibility** into patterns across your digital life
-- **No intelligence** connecting dots between commitments and capacity  
+- **No intelligence** connecting dots between commitments and capacity
 - **Constant stress** from feeling overwhelmed instead of in control
 - **Lost opportunities** because insights are buried in siloed data
 
@@ -26,7 +26,7 @@ We're solving the **data fragmentation crisis**: Modern life scatters your calen
 
 This repository contains the source code for PrivFlow:
 
-- **`/PrivFlow.Api`** - Backend API for the PrivFlow ecosystem *(Coming in Phase 2)*
+- **`/PrivFlow.Api`** - Backend API for the PrivFlow ecosystem _(Coming in Phase 2)_
 - **`/PrivFlowApp`** - React Native mobile app (iOS & Android) - **Phase 1 Active Development**
 
 ## Getting Started

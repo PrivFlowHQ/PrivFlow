@@ -75,7 +75,6 @@ export const RootNavigator: React.FC<RootNavigatorProps> = ({
     };
 
     restoreState();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // Clear incompatible state when auth status changes

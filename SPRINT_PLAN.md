@@ -45,7 +45,7 @@ demonstrating tangible user value early.
 
 #### Day 1-2: Database & Encryption Core
 
-**Issue #1 - Complete Realm Database Setup** *(Critical, In Progress)*
+**Issue #1 - Complete Realm Database Setup** _(Critical, In Progress)_
 
 - ✅ Android setup done
 - [ ] iOS setup (when macOS available)
@@ -54,7 +54,7 @@ demonstrating tangible user value early.
 - [ ] Unit tests
 - **Est:** 1.5 days | **Priority:** P0
 
-**Issue #14 - Realm Database Encryption** *(Critical, Phase 0)*
+**Issue #14 - Realm Database Encryption** _(Critical, Phase 0)_
 
 - [ ] Generate 64-byte encryption key
 - [ ] Store in OS Keychain/Keystore
@@ -66,7 +66,7 @@ demonstrating tangible user value early.
 
 #### Day 3-4: Authentication & Security
 
-**Issue #23 - Biometric Authentication** *(Critical, Phase 1)*
+**Issue #23 - Biometric Authentication** _(Critical, Phase 1)_
 
 - [ ] Face ID/Touch ID (iOS)
 - [ ] Fingerprint/Face unlock (Android)
@@ -76,7 +76,7 @@ demonstrating tangible user value early.
 - **Est:** 1.5 days | **Priority:** P0
 - **Dependency:** Issue #14
 
-**Issue #25 - App-Level PIN Protection** *(High, Phase 1)*
+**Issue #25 - App-Level PIN Protection** _(High, Phase 1)_
 
 - [ ] PIN setup UI
 - [ ] 4-6 digit PIN entry
@@ -88,7 +88,7 @@ demonstrating tangible user value early.
 
 #### Day 5: Infrastructure & Governance
 
-**Issue #38 - Security & Code Review Governance** *(High, Phase 0)*
+**Issue #38 - Security & Code Review Governance** _(High, Phase 0)_
 
 - [ ] Branch protection (2 reviewers)
 - [ ] CODEOWNERS file
@@ -97,7 +97,7 @@ demonstrating tangible user value early.
 - [ ] Enable CodeQL
 - **Est:** 0.5 days | **Priority:** P1
 
-**Issue #39 - Azure Backend Infrastructure** *(Critical, Phase 0)*
+**Issue #39 - Azure Backend Infrastructure** _(Critical, Phase 0)_
 
 - [ ] Set up Azure Functions
 - [ ] 6 API endpoints (insights, auth, preferences)
@@ -123,7 +123,7 @@ demonstrating tangible user value early.
 
 #### Day 1-2: Design Foundation
 
-**Issue #31 - Design System & Component Library** *(High, Phase 1)*
+**Issue #31 - Design System & Component Library** _(High, Phase 1)_
 
 - [ ] Design tokens (colors, typography, spacing)
 - [ ] Core components (Button, Input, Cards, Lists)
@@ -134,7 +134,7 @@ demonstrating tangible user value early.
 
 #### Day 3-4: Navigation & App Structure
 
-**Issue #33 - Navigation Architecture** *(Critical, Phase 1)*
+**Issue #33 - Navigation Architecture** _(Critical, Phase 1)_
 
 - [ ] React Navigation setup
 - [ ] Stack navigation (Auth, Main)
@@ -145,7 +145,7 @@ demonstrating tangible user value early.
 - **Est:** 2 days | **Priority:** P0
 - **Dependency:** Issue #31
 
-**Issue #32 - Home Screen & Dashboard** *(Critical, Phase 1)*
+**Issue #32 - Home Screen & Dashboard** _(Critical, Phase 1)_
 
 - [ ] Welcome section with stats
 - [ ] Daily summary card
@@ -158,7 +158,7 @@ demonstrating tangible user value early.
 
 #### Day 5: Integration Start
 
-**Issue #2 - Device Calendar Integration** *(Phase 1)*
+**Issue #2 - Device Calendar Integration** _(Phase 1)_
 
 - [ ] Calendar permissions (iOS/Android)
 - [ ] Fetch calendar events (90 days)
@@ -181,12 +181,12 @@ demonstrating tangible user value early.
 
 ### Critical but Not Ready
 
-**Issue #40 - Privacy Anonymization Layer** *(Critical, Phase 0)*
+**Issue #40 - Privacy Anonymization Layer** _(Critical, Phase 0)_
 
 - **Why deferred:** Depends on backend (#39) and data integrations
 - **Next sprint priority:** High
 
-**Issue #24 - Branding & Naming Decision** *(Critical, Phase 1)*
+**Issue #24 - Branding & Naming Decision** _(Critical, Phase 1)_
 
 - **Current:** Using "PrivFlow" - seems solid!
 - **Action:** Defer formal branding work, domain is available
@@ -195,7 +195,7 @@ demonstrating tangible user value early.
 ### Phase 1 Features (Future Sprints)
 
 - Issue #3: Email integration
-- Issue #4: Banking integration  
+- Issue #4: Banking integration
 - Issue #26: AI Daily Summary
 - Issue #27: Task Management UI
 - Issue #28: Privacy Policy & Terms
@@ -336,7 +336,7 @@ Issue #40 (Anonymization) [Next Sprint]
 
 ---
 
-*This sprint plan is a living document. We'll update it as we learn and adapt.*
+_This sprint plan is a living document. We'll update it as we learn and adapt._
 
-*Last Updated: November 6, 2025*
-*Next Review: November 13, 2025*
+_Last Updated: November 6, 2025_
+_Next Review: November 13, 2025_

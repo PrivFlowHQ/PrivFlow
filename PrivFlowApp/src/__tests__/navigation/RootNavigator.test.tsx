@@ -59,8 +59,13 @@ jest.mock('../../screens/PlaceholderScreen', () => ({
 }));
 
 jest.mock('../../components/shell', () => ({
-  LoadingOverlay: ({ visible, message }: { visible: boolean; message: string }) =>
-    visible ? <>{message}</> : null,
+  LoadingOverlay: ({
+    visible,
+    message,
+  }: {
+    visible: boolean;
+    message: string;
+  }) => (visible ? <>{message}</> : null),
 }));
 
 describe('RootNavigator', () => {
@@ -80,7 +85,7 @@ describe('RootNavigator', () => {
       };
 
       (navigationUtils.restoreNavigationState as jest.Mock).mockResolvedValue(
-        savedState
+        savedState,
       );
 
       const { queryByText } = render(<RootNavigator isAuthenticated={true} />);
@@ -95,7 +100,7 @@ describe('RootNavigator', () => {
 
     it('should handle restoration failure gracefully', async () => {
       (navigationUtils.restoreNavigationState as jest.Mock).mockRejectedValue(
-        new Error('Storage error')
+        new Error('Storage error'),
       );
 
       const { queryByText } = render(<RootNavigator isAuthenticated={true} />);
@@ -119,7 +124,7 @@ describe('RootNavigator', () => {
       };
 
       (navigationUtils.restoreNavigationState as jest.Mock).mockResolvedValue(
-        incompatibleState
+        incompatibleState,
       );
 
       render(<RootNavigator isAuthenticated={true} />);
@@ -140,7 +145,7 @@ describe('RootNavigator', () => {
       };
 
       (navigationUtils.restoreNavigationState as jest.Mock).mockResolvedValue(
-        incompatibleState
+        incompatibleState,
       );
 
       render(<RootNavigator isAuthenticated={false} />);
@@ -161,7 +166,7 @@ describe('RootNavigator', () => {
       };
 
       (navigationUtils.restoreNavigationState as jest.Mock).mockResolvedValue(
-        compatibleState
+        compatibleState,
       );
 
       render(<RootNavigator isAuthenticated={true} />);
@@ -182,7 +187,7 @@ describe('RootNavigator', () => {
       };
 
       (navigationUtils.restoreNavigationState as jest.Mock).mockResolvedValue(
-        compatibleState
+        compatibleState,
       );
 
       render(<RootNavigator isAuthenticated={false} />);
@@ -196,7 +201,7 @@ describe('RootNavigator', () => {
   describe('Navigation State Persistence', () => {
     it('should persist navigation state on changes', async () => {
       (navigationUtils.restoreNavigationState as jest.Mock).mockResolvedValue(
-        null
+        null,
       );
 
       render(<RootNavigator isAuthenticated={true} />);
@@ -214,7 +219,7 @@ describe('RootNavigator', () => {
   describe('Loading State', () => {
     it('should eventually hide loading overlay after initialization', async () => {
       (navigationUtils.restoreNavigationState as jest.Mock).mockResolvedValue(
-        null
+        null,
       );
 
       const { queryByText } = render(<RootNavigator isAuthenticated={true} />);
@@ -236,7 +241,7 @@ describe('RootNavigator', () => {
       };
 
       (navigationUtils.restoreNavigationState as jest.Mock).mockResolvedValue(
-        savedState
+        savedState,
       );
 
       const { queryByText } = render(<RootNavigator isAuthenticated={true} />);
@@ -250,7 +255,7 @@ describe('RootNavigator', () => {
   describe('Auth Flow Rendering', () => {
     it('should render Auth stack when not authenticated', async () => {
       (navigationUtils.restoreNavigationState as jest.Mock).mockResolvedValue(
-        null
+        null,
       );
 
       const { queryByText } = render(<RootNavigator isAuthenticated={false} />);
@@ -263,7 +268,7 @@ describe('RootNavigator', () => {
 
     it('should render Main stack when authenticated', async () => {
       (navigationUtils.restoreNavigationState as jest.Mock).mockResolvedValue(
-        null
+        null,
       );
 
       const { queryByText } = render(<RootNavigator isAuthenticated={true} />);
