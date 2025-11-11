@@ -46,9 +46,7 @@ export const restoreNavigationState = async (): Promise<
       !parsedState.routes ||
       !Array.isArray(parsedState.routes)
     ) {
-      console.warn(
-        '[Navigation] Invalid navigation state structure, ignoring',
-      );
+      console.warn('[Navigation] Invalid navigation state structure, ignoring');
       return undefined;
     }
 

@@ -86,9 +86,7 @@ export const RootNavigator: React.FC<RootNavigatorProps> = ({
           (!isAuthenticated && stateRootName === 'Main') ||
           (isAuthenticated && stateRootName === 'Auth')
         ) {
-          console.warn(
-            '[Navigation] Clearing incompatible navigation state',
-          );
+          console.warn('[Navigation] Clearing incompatible navigation state');
           await clearNavigationState();
           setInitialState(undefined);
         }

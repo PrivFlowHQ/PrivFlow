@@ -103,7 +103,14 @@ export const Toast: React.FC<ToastProps> = ({
       }
       stopActiveAnimation();
     };
-  }, [visible, duration, hideToast, isRendered, stopActiveAnimation, translateY]);
+  }, [
+    visible,
+    duration,
+    hideToast,
+    isRendered,
+    stopActiveAnimation,
+    translateY,
+  ]);
 
   const getBackgroundColor = () => {
     switch (type) {

@@ -33,25 +33,45 @@ const TabIcon: React.FC<{
 };
 
 // Tab icon render functions defined as module-level constants
-const renderHomeIcon = ({ color, focused }: { color: string; focused: boolean }) => (
-  <TabIcon color={color} focused={focused} />
-);
+const renderHomeIcon = ({
+  color,
+  focused,
+}: {
+  color: string;
+  focused: boolean;
+}) => <TabIcon color={color} focused={focused} />;
 
-const renderCalendarIcon = ({ color, focused }: { color: string; focused: boolean }) => (
-  <TabIcon color={color} focused={focused} />
-);
+const renderCalendarIcon = ({
+  color,
+  focused,
+}: {
+  color: string;
+  focused: boolean;
+}) => <TabIcon color={color} focused={focused} />;
 
-const renderTasksIcon = ({ color, focused }: { color: string; focused: boolean }) => (
-  <TabIcon color={color} focused={focused} />
-);
+const renderTasksIcon = ({
+  color,
+  focused,
+}: {
+  color: string;
+  focused: boolean;
+}) => <TabIcon color={color} focused={focused} />;
 
-const renderEmailIcon = ({ color, focused }: { color: string; focused: boolean }) => (
-  <TabIcon color={color} focused={focused} />
-);
+const renderEmailIcon = ({
+  color,
+  focused,
+}: {
+  color: string;
+  focused: boolean;
+}) => <TabIcon color={color} focused={focused} />;
 
-const renderSettingsIcon = ({ color, focused }: { color: string; focused: boolean }) => (
-  <TabIcon color={color} focused={focused} />
-);
+const renderSettingsIcon = ({
+  color,
+  focused,
+}: {
+  color: string;
+  focused: boolean;
+}) => <TabIcon color={color} focused={focused} />;
 
 export const MainTabNavigator: React.FC = () => {
   const { theme } = useTheme();
