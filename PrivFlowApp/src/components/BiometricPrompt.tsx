@@ -115,26 +115,33 @@ export const BiometricPrompt: React.FC<BiometricPromptProps> = ({
   };
 
   const handleAppStateChange = async (nextAppState: AppStateStatus) => {
-    // App came to foreground
-    if (appState.match(/inactive|background/) && nextAppState === 'active') {
-      const currentStatus = await biometricAuth.getStatus();
+    try {
+      // App came to foreground
+      if (appState.match(/inactive|background/) && nextAppState === 'active') {
+        const currentStatus = await biometricAuth.getStatus();
 
-      // Only check auto-lock if already authenticated and biometric enabled
-      if (isAuthenticated && currentStatus.enabled) {
-        const shouldLock = await biometricAuth.shouldAutoLock();
-        if (shouldLock) {
-          setIsAuthenticated(false);
-          await promptBiometric();
+        // Only check auto-lock if already authenticated and biometric enabled
+        if (isAuthenticated && currentStatus.enabled) {
+          const shouldLock = await biometricAuth.shouldAutoLock();
+          if (shouldLock) {
+            setIsAuthenticated(false);
+            await promptBiometric();
+          }
         }
       }
-    }
 
-    // App going to background - update last auth time
-    if (nextAppState === 'background' && isAuthenticated) {
-      await biometricAuth.updateLastAuthTime();
-    }
+      // App going to background - update last auth time
+      if (nextAppState === 'background' && isAuthenticated) {
+        await biometricAuth.updateLastAuthTime();
+      }
 
-    setAppState(nextAppState);
+      setAppState(nextAppState);
+    } catch (error) {
+      logger.error('BiometricPrompt: AppState transition error, forcing re-auth', { error });
+      // Fail secure - force re-authentication on any error
+      setIsAuthenticated(false);
+      setAppState(nextAppState);
+    }
   };
 
   const promptBiometric = async () => {
