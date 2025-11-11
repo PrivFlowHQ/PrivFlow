@@ -116,8 +116,9 @@ export const BiometricPrompt: React.FC<BiometricPromptProps> = ({
 
   const handleAppStateChange = async (nextAppState: AppStateStatus) => {
     try {
-      // App came to foreground
-      if (appState.match(/inactive|background/) && nextAppState === 'active') {
+      // App came to foreground (use fallback to AppState.currentState for robustness)
+      const currentAppState = appState || AppState.currentState;
+      if (currentAppState.match(/inactive|background/) && nextAppState === 'active') {
         const currentStatus = await biometricAuth.getStatus();
 
         // Only check auto-lock if already authenticated and biometric enabled
