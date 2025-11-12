@@ -118,14 +118,11 @@ jobs:
       - name: Make gradlew executable
         run: chmod +x android/gradlew
 
-      - name: Run Android Lint
-        run: cd android && ./gradlew lint --no-daemon
-
-      - name: Run Android Unit Tests
-        run: cd android && ./gradlew test --no-daemon
-
-      - name: Build Android Debug APK
-        run: cd android && ./gradlew assembleDebug --no-daemon --build-cache -PreactNativeArchitectures=arm64-v8a
+      # Run lint, unit tests, and build in a single Gradle invocation so the
+      # task graph/configuration and compilation can be reused. This typically
+      # shaves minutes off CI vs running three separate commands.
+      - name: Run Android Lint, Unit Tests, and Build (single Gradle run)
+        run: cd android && ./gradlew lint test assembleDebug --no-daemon --build-cache -PreactNativeArchitectures=arm64-v8a
         env:
           # Optimize CI build - only build one architecture for speed
           # For release builds, use all architectures
