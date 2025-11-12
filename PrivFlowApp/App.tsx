@@ -33,14 +33,28 @@ function App() {
     logScreenProtectionInit();
   }, []);
 
+  // Debug bypass for biometric: set in Metro console with
+  // global.__PRIVFLOW_DEBUG_BYPASS_BIOMETRIC__ = true
+  const debugBypassFlag = (
+    globalThis as unknown as {
+      __PRIVFLOW_DEBUG_BYPASS_BIOMETRIC__?: unknown;
+    }
+  ).__PRIVFLOW_DEBUG_BYPASS_BIOMETRIC__;
+  const debugBypass =
+    __DEV__ && (debugBypassFlag === true || debugBypassFlag === '1');
+
   return (
     <SafeAreaProvider>
       <ThemeProvider initialMode={isDarkMode ? 'dark' : 'light'}>
         <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} />
         <ErrorBoundary fallback={<View style={styles.container} />}>
-          <BiometricPrompt onAuthenticated={() => setIsAuthenticated(true)}>
-            <RootNavigator isAuthenticated={isAuthenticated} />
-          </BiometricPrompt>
+          {debugBypass ? (
+            <RootNavigator isAuthenticated={true} />
+          ) : (
+            <BiometricPrompt onAuthenticated={() => setIsAuthenticated(true)}>
+              <RootNavigator isAuthenticated={isAuthenticated} />
+            </BiometricPrompt>
+          )}
         </ErrorBoundary>
         <PrivacyBlur />
       </ThemeProvider>
