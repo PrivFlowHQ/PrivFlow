@@ -103,14 +103,14 @@ export class CalendarService {
     // Merge unique events
     const mergedIds = new Set<string>();
     const merged: CalendarEvent[] = [];
-  Array.from(withinRange).forEach(ev => {
+    Array.from(withinRange).forEach(ev => {
       const id = ev._id.toHexString();
       if (!mergedIds.has(id)) {
         mergedIds.add(id);
         merged.push(ev);
       }
     });
-  Array.from(overlapping).forEach(ev => {
+    Array.from(overlapping).forEach(ev => {
       const id = ev._id.toHexString();
       if (!mergedIds.has(id)) {
         mergedIds.add(id);
