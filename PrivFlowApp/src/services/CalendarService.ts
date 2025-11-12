@@ -88,9 +88,15 @@ export class CalendarService {
     const db = getDatabase();
     const allEvents = db.objects<CalendarEvent>('CalendarEvent');
 
-    return allEvents
-      .filtered('startTime >= $0 AND startTime <= $1', startDate, endDate)
-      .map(event => event);
+    // Retrieve all events that overlap the date range (canonical overlap)
+    // Condition: event.startTime <= endDate AND event.endTime >= startDate
+    const overlappingEvents = allEvents.filtered(
+      'startTime <= $1 AND endTime >= $0',
+      startDate,
+      endDate,
+    );
+
+    return Array.from(overlappingEvents);
   }
 
   /**

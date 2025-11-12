@@ -1,6 +1,6 @@
 import * as Keychain from 'react-native-keychain';
 import base64 from 'react-native-base64';
-import { log } from './logger';
+import logger from './logger';
 
 // Type declarations for global objects
 declare const global: {
@@ -63,10 +63,12 @@ export const generateEncryptionKey = async (): Promise<ArrayBuffer> => {
       throw new Error('crypto.getRandomValues not available');
     }
     globalCrypto.getRandomValues(key);
-    log.info('Generated new encryption key');
+    logger.info('Generated new encryption key');
     return key.buffer;
   } catch (error) {
-    log.error('Failed to generate encryption key', { error });
+    logger.error('Failed to generate encryption key', {
+      error: error instanceof Error ? { message: error.message } : undefined,
+    });
     throw error;
   }
 };
@@ -94,10 +96,10 @@ export const storeEncryptionKey = async (key: ArrayBuffer): Promise<void> => {
       securityLevel: Keychain.SECURITY_LEVEL.SECURE_HARDWARE,
     });
 
-    log.info('Encryption key stored securely with hardware-backed keystore');
+    logger.info('Encryption key stored securely with hardware-backed keystore');
   } catch (error) {
     // Fallback to software-based security for unsupported devices
-    log.warn(
+    logger.warn(
       'Hardware keystore unavailable, falling back to software security',
       { error },
     );
@@ -109,12 +111,21 @@ export const storeEncryptionKey = async (key: ArrayBuffer): Promise<void> => {
         securityLevel: Keychain.SECURITY_LEVEL.SECURE_SOFTWARE,
       });
 
-      log.info(
+      logger.info(
         'Encryption key stored with software-based security (hardware keystore not available)',
       );
     } catch (fallbackError) {
-      log.error('Failed to store encryption key even with fallback', {
-        fallbackError,
+      logger.error('Failed to store encryption key even with fallback', {
+        message:
+          fallbackError instanceof Error
+            ? fallbackError.message
+            : 'Unknown error',
+        code:
+          typeof fallbackError === 'object' &&
+          fallbackError &&
+          'code' in fallbackError
+            ? (fallbackError as { code?: unknown }).code
+            : undefined,
       });
       throw fallbackError;
     }
@@ -133,17 +144,19 @@ export const getEncryptionKey = async (): Promise<ArrayBuffer | null> => {
     });
 
     if (!credentials) {
-      log.info('No encryption key found in keychain');
+      logger.info('No encryption key found in keychain');
       return null;
     }
 
     // Convert base64 string back to ArrayBuffer
     const keyArray = base64ToUint8Array(credentials.password);
 
-    log.info('Retrieved encryption key from keychain');
+    logger.info('Retrieved encryption key from keychain');
     return keyArray.buffer as ArrayBuffer;
   } catch (error) {
-    log.error('Failed to retrieve encryption key', { error });
+    logger.error('Failed to retrieve encryption key', {
+      error: error instanceof Error ? { message: error.message } : undefined,
+    });
     throw error;
   }
 };
@@ -163,14 +176,16 @@ export const getOrCreateEncryptionKey = async (): Promise<ArrayBuffer> => {
 
     // If no key exists, generate and store a new one
     if (!key) {
-      log.info('First launch detected - generating encryption key');
+      logger.info('First launch detected - generating encryption key');
       key = await generateEncryptionKey();
       await storeEncryptionKey(key);
     }
 
     return key;
   } catch (error) {
-    log.error('Failed to get or create encryption key', { error });
+    logger.error('Failed to get or create encryption key', {
+      error: error instanceof Error ? { message: error.message } : undefined,
+    });
     throw error;
   }
 };
@@ -186,9 +201,11 @@ export const deleteEncryptionKey = async (): Promise<void> => {
     await Keychain.resetGenericPassword({
       service: ENCRYPTION_KEY_SERVICE,
     });
-    log.warn('Encryption key deleted from keychain');
+    logger.warn('Encryption key deleted from keychain');
   } catch (error) {
-    log.error('Failed to delete encryption key', { error });
+    logger.error('Failed to delete encryption key', {
+      error: error instanceof Error ? { message: error.message } : undefined,
+    });
     throw error;
   }
 };
@@ -224,7 +241,9 @@ export const encodeData = async (data: string): Promise<string> => {
     const encoded = base64.encode(data);
     return encoded;
   } catch (error) {
-    log.error('Failed to encode data', { error });
+    logger.error('Failed to encode data', {
+      error: error instanceof Error ? { message: error.message } : undefined,
+    });
     throw error;
   }
 };
@@ -241,7 +260,9 @@ export const decodeData = async (encodedData: string): Promise<string> => {
     const decoded = base64.decode(encodedData);
     return decoded;
   } catch (error) {
-    log.error('Failed to decode data', { error });
+    logger.error('Failed to decode data', {
+      error: error instanceof Error ? { message: error.message } : undefined,
+    });
     throw error;
   }
 };
