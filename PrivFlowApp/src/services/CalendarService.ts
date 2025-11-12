@@ -89,7 +89,11 @@ export class CalendarService {
     const allEvents = db.objects<CalendarEvent>('CalendarEvent');
 
     return allEvents
-      .filtered('startTime >= $0 AND startTime <= $1', startDate, endDate)
+      .filtered(
+        '(startTime >= $0 AND startTime <= $1) OR (endTime >= $0 AND endTime <= $1) OR (startTime <= $0 AND endTime >= $1)',
+        startDate,
+        endDate,
+      )
       .map(event => event);
   }
 
