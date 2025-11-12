@@ -88,13 +88,36 @@ export class CalendarService {
     const db = getDatabase();
     const allEvents = db.objects<CalendarEvent>('CalendarEvent');
 
-    return allEvents
-      .filtered(
-        '(startTime >= $0 AND startTime <= $1) OR (endTime >= $0 AND endTime <= $1) OR (startTime <= $0 AND endTime >= $1)',
-        startDate,
-        endDate,
-      )
-      .map(event => event);
+    // Retrieve events whose start falls within range
+    const withinRange = allEvents.filtered(
+      'startTime >= $0 AND startTime <= $1',
+      startDate,
+      endDate,
+    );
+    // Retrieve events overlapping the range (start before range but ends inside OR starts inside and ends after)
+    const overlapping = allEvents.filtered(
+      '(startTime < $0 AND endTime >= $0) OR (startTime <= $1 AND endTime > $1)',
+      startDate,
+      endDate,
+    );
+    // Merge unique events
+    const mergedIds = new Set<string>();
+    const merged: CalendarEvent[] = [];
+  Array.from(withinRange).forEach(ev => {
+      const id = ev._id.toHexString();
+      if (!mergedIds.has(id)) {
+        mergedIds.add(id);
+        merged.push(ev);
+      }
+    });
+  Array.from(overlapping).forEach(ev => {
+      const id = ev._id.toHexString();
+      if (!mergedIds.has(id)) {
+        mergedIds.add(id);
+        merged.push(ev);
+      }
+    });
+    return merged;
   }
 
   /**
