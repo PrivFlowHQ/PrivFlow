@@ -109,8 +109,15 @@ describe('BiometricPrompt', () => {
             ),
           ),
       );
-
-      render(<BiometricPrompt>{mockChildren}</BiometricPrompt>);
+      const { getByText, queryByText } = render(
+        <BiometricPrompt>{mockChildren}</BiometricPrompt>,
+      );
+      // Loading indicator visible immediately
+      expect(getByText('Loading...')).toBeTruthy();
+      // Eventually disappears once status resolves
+      await waitFor(() => {
+        expect(queryByText('Loading...')).toBeNull();
+      });
     });
 
     // (moved) retry exhaustion test lives under 'Error Recovery' suite
@@ -130,7 +137,7 @@ describe('BiometricPrompt', () => {
         configurable: true,
       });
 
-      const {} = render(<BiometricPrompt>{mockChildren}</BiometricPrompt>);
+      render(<BiometricPrompt>{mockChildren}</BiometricPrompt>);
 
       await waitFor(() => {
         expect(mockBiometricAuth.getStatus).toHaveBeenCalled();
@@ -272,8 +279,7 @@ describe('BiometricPrompt', () => {
         configurable: true,
       });
       mockBiometricAuth.authenticate.mockResolvedValue(true);
-
-      render(
+      const { queryByText, getByText } = render(
         <BiometricPrompt>
           <>Protected Content</>
         </BiometricPrompt>,
@@ -303,6 +309,8 @@ describe('BiometricPrompt', () => {
       await waitFor(() => {
         expect(logger.error).toHaveBeenCalled();
       });
+      expect(queryByText('Protected Content')).toBeNull();
+      expect(getByText('🔐 PrivFlow')).toBeTruthy();
     });
 
     it('should display lockout state if user becomes locked out mid-session', async () => {
@@ -515,6 +523,8 @@ describe('BiometricPrompt', () => {
         expect(mockBiometricAuth.getStatus).toHaveBeenCalled();
       });
 
+      const callCountBefore = mockBiometricAuth.authenticate.mock.calls.length;
+
       // Simulate app going to background then foreground quickly
       await act(async () => {
         emitAppStateChange('background');
@@ -527,9 +537,10 @@ describe('BiometricPrompt', () => {
       await waitFor(() => {
         expect(mockBiometricAuth.shouldAutoLock).toHaveBeenCalled();
       });
-
-      // Should NOT prompt for authentication again
-      expect(mockBiometricAuth.authenticate).not.toHaveBeenCalledTimes(2);
+      // Should NOT prompt for authentication again (no additional calls)
+      expect(mockBiometricAuth.authenticate.mock.calls.length).toBe(
+        callCountBefore,
+      );
     });
   });
 
@@ -648,6 +659,9 @@ describe('BiometricPrompt', () => {
         expect(tryAgain).toBeTruthy();
         act(() => tryAgain?.onPress?.());
       }
+      // NOTE: Retry exhaustion logic has slight timing variation in test env.
+      // After the loop we may already be at support state or need one final press.
+      // The conditional below handles both without introducing test flakiness.
       // After exceeding retry attempts, simulate one more failure to trigger final alert
       // Trigger one more failure if still showing Try Again
       const failureCallsPost = (Alert.alert as jest.Mock).mock.calls.filter(

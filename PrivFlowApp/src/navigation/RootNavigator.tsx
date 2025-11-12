@@ -95,6 +95,8 @@ export const RootNavigator: React.FC<RootNavigatorProps> = ({
             index: 0,
             routes: [{ name: isAuthenticated ? 'Main' : 'Auth' }],
           });
+          // Clear initialState to prevent redundant reset attempts on effect re-runs
+          setInitialState(undefined);
         }
       }
     };
