@@ -26,7 +26,7 @@ PrivFlow unifies your digital life and uses AI to give you clarity, control, and
 - âœ… You can export or delete everything, anytime
 - âœ… Full transparency into what AI sees
 
-**Promise:** *We will never compromise your privacy for profit.*
+**Promise:** _We will never compromise your privacy for profit._
 
 ---
 
@@ -40,7 +40,7 @@ PrivFlow unifies your digital life and uses AI to give you clarity, control, and
 - âœ… **PPP pricing** - Fair pricing based on your country's economy
 - âœ… **Community access** - Free for students & low-income users
 
-**Promise:** *We will never exclude anyone from stress-reducing tools due to money.*
+**Promise:** _We will never exclude anyone from stress-reducing tools due to money._
 
 ---
 
@@ -54,7 +54,7 @@ PrivFlow unifies your digital life and uses AI to give you clarity, control, and
 - âœ… See exactly what data each insight used
 - âœ… No forced updates or changes without consent
 
-**Promise:** *We will never take decisions away from you.*
+**Promise:** _We will never take decisions away from you._
 
 ---
 
@@ -68,7 +68,7 @@ PrivFlow unifies your digital life and uses AI to give you clarity, control, and
 - âœ… Plain language (no technical jargon)
 - âœ… Actionable recommendations (not vague advice)
 
-**Promise:** *We will never give you black-box AI that you can't understand.*
+**Promise:** _We will never give you black-box AI that you can't understand._
 
 ---
 

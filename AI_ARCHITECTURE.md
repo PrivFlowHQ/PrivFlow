@@ -19,22 +19,22 @@ graph TD
     A[ðŸ“± Mobile App - Realm DB] -->|Has Internet?| B{Network Check}
     B -->|Yes| C[Online Mode]
     B -->|No| D[Offline Mode]
-    
+
     C -->|User Data| E[ðŸ›¡ï¸ Anonymization Layer]
     E -->|Aggregated Data| F[â˜ï¸ Azure Backend API]
     F -->|API Call| G{Provider Selection}
-    
+
     G -->|Premium| H[ðŸ¤– GPT-4/Claude]
     G -->|Free Tier| I[ðŸ¤– Gemini]
     G -->|All Down| D
-    
+
     H -->|Insights| F
     I -->|Insights| F
     F -->|Return| A
-    
+
     D -->|Local Logic| J[ðŸ“Š Smart Templates Engine]
     J -->|Insights| A
-    
+
     A -->|Display| K[ðŸ‘¤ User]
 ```
 
@@ -49,7 +49,7 @@ graph TD
 ```text
 Realm Database (AES-256 Encrypted)
 â”œâ”€ Raw email content
-â”œâ”€ Full calendar details  
+â”œâ”€ Full calendar details
 â”œâ”€ Complete task descriptions
 â””â”€ All personal identifiers (names, emails, etc.)
 
@@ -145,7 +145,7 @@ Azure Backend API
 
 ```typescript
 // 1. Time-based patterns
-const busyDays = detectBusyDays(calendar, 30); 
+const busyDays = detectBusyDays(calendar, 30);
 // "Mondays: 8 meetings avg, Fridays: 2 meetings avg"
 
 // 2. Email patterns
@@ -159,7 +159,8 @@ const deadlinePatterns = detectDeadlinePatterns(tasks, 90);
 // 4. Overload detection
 if (meetings.today > 5 && emails.unread > 20 && tasks.dueToday > 10) {
   return templates.overload({
-    recommendation: "Your day is overloaded. Delegate or reschedule non-critical items."
+    recommendation:
+      "Your day is overloaded. Delegate or reschedule non-critical items.",
   });
 }
 
@@ -167,7 +168,7 @@ if (meetings.today > 5 && emails.unread > 20 && tasks.dueToday > 10) {
 if (meetings.today > 3 && firstMeeting.time > 10) {
   return templates.focusTime({
     window: "9-10am",
-    reason: "You have a gap before your first meeting"
+    reason: "You have a gap before your first meeting",
   });
 }
 ```
@@ -286,11 +287,11 @@ const providers = {
   gpt4: {
     name: "OpenAI GPT-4",
     quality: 95,
-    cost: 0.10,
+    cost: 0.1,
     privacy: "Good",
     speed: "Fast",
     description: "Best quality, highest insight accuracy",
-    tier: "paid"
+    tier: "paid",
   },
   claude: {
     name: "Anthropic Claude",
@@ -299,7 +300,7 @@ const providers = {
     privacy: "Excellent",
     speed: "Fast",
     description: "Privacy-focused, great balance [RECOMMENDED]",
-    tier: "paid"
+    tier: "paid",
   },
   gemini: {
     name: "Google Gemini",
@@ -308,8 +309,8 @@ const providers = {
     privacy: "Good",
     speed: "Very Fast",
     description: "Fast & affordable, good quality",
-    tier: "free"
-  }
+    tier: "free",
+  },
 };
 ```
 
@@ -335,24 +336,24 @@ Offline Engine (always works)
 
 ### Tier Comparison
 
-| Feature | Free Forever | PrivFlow Pro |
-|---------|--------------|--------------|
-| **Offline Insights** | âœ… Unlimited | âœ… Unlimited |
-| **Online AI Insights** | 5 per day (Gemini) | Unlimited (GPT-4/Claude) |
-| **Provider Choice** | Gemini only | All providers |
-| **Conversational AI** | âŒ | âœ… |
-| **Proactive Notifications** | âŒ | âœ… |
-| **Insights History** | 7 days | Unlimited |
-| **Pattern Detection** | Basic | Advanced |
-| **Priority Support** | âŒ | âœ… |
-| **Price** | $0 | $4.99/month or $49/year |
+| Feature                     | Free Forever       | PrivFlow Pro             |
+| --------------------------- | ------------------ | ------------------------ |
+| **Offline Insights**        | âœ… Unlimited      | âœ… Unlimited            |
+| **Online AI Insights**      | 5 per day (Gemini) | Unlimited (GPT-4/Claude) |
+| **Provider Choice**         | Gemini only        | All providers            |
+| **Conversational AI**       | âŒ                 | âœ…                      |
+| **Proactive Notifications** | âŒ                 | âœ…                      |
+| **Insights History**        | 7 days             | Unlimited                |
+| **Pattern Detection**       | Basic              | Advanced                 |
+| **Priority Support**        | âŒ                 | âœ…                      |
+| **Price**                   | $0                 | $4.99/month or $49/year  |
 
 ### Usage Tracking
 
 ```typescript
 interface UserQuota {
   userId: string;
-  tier: 'free' | 'pro';
+  tier: "free" | "pro";
   insightsUsed: number;
   insightsLimit: number; // 5 for free, -1 (unlimited) for pro
   resetDate: Date; // Daily reset
@@ -362,14 +363,14 @@ interface UserQuota {
 // Rate limiting logic
 async function checkQuota(userId: string): Promise<boolean> {
   const quota = await getQuota(userId);
-  
-  if (quota.tier === 'pro') return true; // Unlimited
-  
+
+  if (quota.tier === "pro") return true; // Unlimited
+
   if (isNewDay(quota.resetDate)) {
     await resetQuota(userId);
     return true;
   }
-  
+
   return quota.insightsUsed < quota.insightsLimit;
 }
 ```
@@ -404,10 +405,10 @@ async function checkQuota(userId: string): Promise<boolean> {
 interface AuditLog {
   timestamp: Date;
   userId: string;
-  action: 'insight_generated' | 'data_exported' | 'account_deleted';
+  action: "insight_generated" | "data_exported" | "account_deleted";
   dataUsed: string[]; // ["meetings_count", "emails_count"]
   provider: string; // "gpt4", "claude", "gemini", "offline"
-  result: 'success' | 'error';
+  result: "success" | "error";
   ipAddress: string; // Anonymized (last octet masked)
 }
 ```
@@ -444,14 +445,14 @@ if (cached) {
 }
 
 // Check if similar recent query
-const similar = await findSimilarInsight(anonymizedData, threshold=0.9);
+const similar = await findSimilarInsight(anonymizedData, (threshold = 0.9));
 if (similar) {
   return adaptInsight(similar); // $0.01 cost vs $0.10
 }
 
 // Only now call LLM
 const insight = await callLLM(anonymizedData);
-await redis.set(cacheKey, insight, ttl=1800);
+await redis.set(cacheKey, insight, (ttl = 1800));
 ```
 
 ---

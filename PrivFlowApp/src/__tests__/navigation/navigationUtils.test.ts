@@ -5,6 +5,7 @@
  */
 
 import { linking } from '../../navigation/navigationUtils';
+import type { NavigationState } from '@react-navigation/native';
 import {
   saveNavigationState,
   restoreNavigationState,
@@ -65,13 +66,16 @@ describe('Navigation Utilities', () => {
 
   describe('Navigation State Persistence', () => {
     it('should save navigation state', async () => {
-      const mockState = {
-        routes: [{ name: 'Home', key: 'home-1' }],
+      const mockState: NavigationState = {
+        key: 'root',
         index: 0,
+        routeNames: ['Home'],
+        routes: [{ key: 'home-1', name: 'Home' }],
+        type: 'stack',
+        stale: false,
       };
 
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      await saveNavigationState(mockState as any);
+      await saveNavigationState(mockState);
 
       expect(AsyncStorage.setItem).toHaveBeenCalledWith(
         '@PrivFlow:navigationState',
@@ -86,9 +90,13 @@ describe('Navigation Utilities', () => {
     });
 
     it('should restore navigation state', async () => {
-      const mockState = {
-        routes: [{ name: 'Home', key: 'home-1' }],
+      const mockState: NavigationState = {
+        key: 'root',
         index: 0,
+        routeNames: ['Home'],
+        routes: [{ key: 'home-1', name: 'Home' }],
+        type: 'stack',
+        stale: false,
       };
 
       (AsyncStorage.getItem as jest.Mock).mockResolvedValue(
@@ -125,10 +133,16 @@ describe('Navigation Utilities', () => {
       );
 
       // Should not throw
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      await expect(
-        saveNavigationState({ routes: [], index: 0 } as any),
-      ).resolves.not.toThrow();
+
+      const minimalState: NavigationState = {
+        key: 'root',
+        index: 0,
+        routeNames: [],
+        routes: [],
+        type: 'stack',
+        stale: false,
+      };
+      await expect(saveNavigationState(minimalState)).resolves.not.toThrow();
     });
 
     it('should handle errors gracefully when restoring', async () => {
