@@ -17,7 +17,6 @@ module.exports = {
     '<rootDir>/src/theme/index\\.ts$',
     '<rootDir>/src/components/shell/index\\.ts$',
     // Navigation glue files (layout-only): exclude to avoid skewing coverage
-    '<rootDir>/src/navigation/MainTabNavigator\\.tsx$',
     '<rootDir>/src/navigation/stacks/.*\\.tsx$',
   ],
   coverageThreshold: {
