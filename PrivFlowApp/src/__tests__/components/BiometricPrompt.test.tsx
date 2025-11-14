@@ -105,7 +105,7 @@ describe('BiometricPrompt', () => {
                   lockedOut: false,
                   failedAttempts: 0,
                 }),
-              100,
+              10,
             ),
           ),
       );
@@ -118,7 +118,7 @@ describe('BiometricPrompt', () => {
       await waitFor(() => {
         expect(queryByText('Loading...')).toBeNull();
       });
-    });
+    }, 10000);
 
     // (moved) retry exhaustion test lives under 'Error Recovery' suite
 

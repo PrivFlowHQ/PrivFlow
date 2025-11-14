@@ -294,6 +294,35 @@ describe('CalendarService', () => {
       expect(upcoming.length).toBe(1);
       expect(upcoming[0].title).toBe('Future Event');
     });
+
+    it('respects limit parameter', () => {
+      const future1 = new Date();
+      future1.setDate(future1.getDate() + 2);
+      const future2 = new Date();
+      future2.setDate(future2.getDate() + 3);
+
+      CalendarService.createEvent({
+        externalId: 'f1',
+        source: 'google',
+        title: 'F1',
+        startTime: future1,
+        endTime: future1,
+        isAllDay: false,
+        status: 'confirmed',
+      });
+      CalendarService.createEvent({
+        externalId: 'f2',
+        source: 'google',
+        title: 'F2',
+        startTime: future2,
+        endTime: future2,
+        isAllDay: false,
+        status: 'confirmed',
+      });
+
+      const limited = CalendarService.getUpcomingEvents(1);
+      expect(limited.length).toBe(1);
+    });
   });
 
   describe('getTodayEvents', () => {
@@ -328,6 +357,72 @@ describe('CalendarService', () => {
       const todayEvents = CalendarService.getTodayEvents();
       expect(todayEvents.length).toBe(1);
       expect(todayEvents[0].title).toBe('Today Event');
+    });
+  });
+
+  describe('additional helpers and error branches', () => {
+    it('deletes all events by source and returns count', () => {
+      // 2 google, 1 outlook
+      CalendarService.createEvent({
+        externalId: 'g1',
+        source: 'google',
+        title: 'G1',
+        startTime: new Date(),
+        endTime: new Date(),
+        isAllDay: false,
+        status: 'confirmed',
+      });
+      CalendarService.createEvent({
+        externalId: 'g2',
+        source: 'google',
+        title: 'G2',
+        startTime: new Date(),
+        endTime: new Date(),
+        isAllDay: false,
+        status: 'confirmed',
+      });
+      CalendarService.createEvent({
+        externalId: 'o1',
+        source: 'outlook',
+        title: 'O1',
+        startTime: new Date(),
+        endTime: new Date(),
+        isAllDay: false,
+        status: 'confirmed',
+      });
+
+      const deleted = CalendarService.deleteEventsBySource('google');
+      expect(deleted).toBe(2);
+      const remaining = CalendarService.getAllEvents();
+      expect(remaining.length).toBe(1);
+      expect(remaining[0].source).toBe('outlook');
+    });
+
+    it('gets by id and external id and validates temporal error branch', () => {
+      const start = new Date();
+      const end = new Date(start.getTime() + 60 * 60 * 1000);
+      const created = CalendarService.createEvent({
+        externalId: 'ext-1',
+        source: 'google',
+        title: 'X',
+        startTime: start,
+        endTime: end,
+        isAllDay: false,
+        status: 'confirmed',
+      });
+
+      // by id
+      const byId = CalendarService.getEventById(created._id);
+      expect(byId?._id.toString()).toBe(created._id.toString());
+      // by external id
+      const byExt = CalendarService.getEventByExternalId('ext-1', 'google');
+      expect(byExt?.title).toBe('X');
+
+      // invalid temporal update (end before start)
+      const earlier = new Date(start.getTime() - 1000);
+      expect(() =>
+        CalendarService.updateEvent(created._id, { endTime: earlier }),
+      ).toThrow('endTime must be after startTime');
     });
   });
 });

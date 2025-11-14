@@ -6,6 +6,8 @@ import React from 'react';
 import { Text } from 'react-native';
 import { render } from '@testing-library/react-native';
 import { ThemeProvider, useTheme } from '../../theme/ThemeProvider';
+import * as RN from 'react-native';
+import { fireEvent } from '@testing-library/react-native';
 
 // Test component that uses theme
 const TestComponent = () => {
@@ -70,5 +72,60 @@ describe('ThemeProvider', () => {
     }).toThrow('useTheme must be used within a ThemeProvider');
 
     console.error = consoleError;
+  });
+
+  it('respects system dark mode when initialMode is auto and toggles correctly', () => {
+    const spy = jest.spyOn(RN, 'useColorScheme').mockReturnValue('dark');
+
+    const ToggleComponent = () => {
+      const { themeMode, toggleTheme } = useTheme();
+      return (
+        <>
+          <Text testID="mode">{themeMode}</Text>
+          <Text testID="toggle" onPress={toggleTheme}>
+            toggle
+          </Text>
+        </>
+      );
+    };
+
+    const { getByTestId } = render(
+      <ThemeProvider initialMode="auto">
+        <ToggleComponent />
+      </ThemeProvider>,
+    );
+
+    // Auto + system dark -> dark
+    expect(getByTestId('mode').props.children).toBe('dark');
+
+    // Toggle from auto should flip to opposite of system (light)
+    fireEvent.press(getByTestId('toggle'));
+    expect(getByTestId('mode').props.children).toBe('light');
+
+    spy.mockRestore();
+  });
+
+  it('setThemeMode updates mode explicitly', () => {
+    const SetModeComponent = () => {
+      const { themeMode, setThemeMode } = useTheme();
+      return (
+        <>
+          <Text testID="mode">{themeMode}</Text>
+          <Text testID="set" onPress={() => setThemeMode('dark')}>
+            set
+          </Text>
+        </>
+      );
+    };
+
+    const { getByTestId } = render(
+      <ThemeProvider initialMode="light">
+        <SetModeComponent />
+      </ThemeProvider>,
+    );
+
+    expect(getByTestId('mode').props.children).toBe('light');
+    fireEvent.press(getByTestId('set'));
+    expect(getByTestId('mode').props.children).toBe('dark');
   });
 });

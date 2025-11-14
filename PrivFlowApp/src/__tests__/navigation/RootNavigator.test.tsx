@@ -8,6 +8,7 @@ import { render, waitFor } from '@testing-library/react-native';
 import { RootNavigator } from '../../navigation/RootNavigator';
 import * as navigationUtils from '../../navigation/navigationUtils';
 import type { NavigationState } from '@react-navigation/native';
+import SecurityEvents from '../../utils/securityEvents';
 
 // Mock navigation utilities
 jest.mock('../../navigation/navigationUtils', () => ({
@@ -277,6 +278,67 @@ describe('RootNavigator', () => {
         // Navigation container should be rendered (not loading)
         expect(queryByText('Initializing...')).toBeNull();
       });
+    });
+  });
+
+  describe('SecurityEvents emissions', () => {
+    it('emits navigation.restore when saved state is restored', async () => {
+      const events: Array<{ type: string; payload: any }> = [];
+      const off = SecurityEvents.on('navigation.restore', payload =>
+        events.push({ type: 'navigation.restore', payload }),
+      );
+
+      const savedState: NavigationState = {
+        index: 0,
+        routes: [{ name: 'Main', key: 'Main-1' }],
+        routeNames: ['Main'],
+        stale: false,
+        type: 'stack',
+        key: 'root',
+      };
+
+      (navigationUtils.restoreNavigationState as jest.Mock).mockResolvedValue(
+        savedState,
+      );
+
+      const { queryByText } = render(<RootNavigator isAuthenticated={true} />);
+
+      await waitFor(() => {
+        expect(queryByText('Initializing...')).toBeNull();
+      });
+
+      expect(events.some(e => e.type === 'navigation.restore')).toBe(true);
+      off();
+    });
+
+    it('emits navigation.incompatibleCleared when state root mismatches auth', async () => {
+      const events: Array<{ type: string; payload: any }> = [];
+      const off = SecurityEvents.on('navigation.incompatibleCleared', payload =>
+        events.push({ type: 'navigation.incompatibleCleared', payload }),
+      );
+
+      const incompatibleState: NavigationState = {
+        index: 0,
+        routes: [{ name: 'Auth', key: 'Auth-1' }],
+        routeNames: ['Auth'],
+        stale: false,
+        type: 'stack',
+        key: 'root',
+      };
+
+      (navigationUtils.restoreNavigationState as jest.Mock).mockResolvedValue(
+        incompatibleState,
+      );
+
+      render(<RootNavigator isAuthenticated={true} />);
+
+      await waitFor(() => {
+        expect(
+          events.some(e => e.type === 'navigation.incompatibleCleared'),
+        ).toBe(true);
+      });
+
+      off();
     });
   });
 });

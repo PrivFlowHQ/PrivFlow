@@ -236,7 +236,11 @@ export const isValidEncryptionKey = (key: ArrayBuffer): boolean => {
  * @param data - Plain text string to encode
  * @returns Base64 encoded string
  */
-export const encodeData = async (data: string): Promise<string> => {
+/**
+ * Obfuscate string data using base64.
+ * SECURITY: This is not encryption. Do not store secrets relying on this.
+ */
+export const obfuscateData = async (data: string): Promise<string> => {
   try {
     const encoded = base64.encode(data);
     return encoded;
@@ -255,7 +259,10 @@ export const encodeData = async (data: string): Promise<string> => {
  * @param encodedData - Base64 encoded string
  * @returns Decoded plain text string
  */
-export const decodeData = async (encodedData: string): Promise<string> => {
+/**
+ * Reverse of obfuscateData - base64 decode.
+ */
+export const deobfuscateData = async (encodedData: string): Promise<string> => {
   try {
     const decoded = base64.decode(encodedData);
     return decoded;
@@ -265,4 +272,24 @@ export const decodeData = async (encodedData: string): Promise<string> => {
     });
     throw error;
   }
+};
+
+/**
+ * @deprecated Use obfuscateData instead. Provided for backwards compatibility.
+ */
+export const encodeData = async (data: string): Promise<string> => {
+  if (__DEV__) {
+    console.warn('[encryption] encodeData is deprecated, use obfuscateData');
+  }
+  return obfuscateData(data);
+};
+
+/**
+ * @deprecated Use deobfuscateData instead. Provided for backwards compatibility.
+ */
+export const decodeData = async (encodedData: string): Promise<string> => {
+  if (__DEV__) {
+    console.warn('[encryption] decodeData is deprecated, use deobfuscateData');
+  }
+  return deobfuscateData(encodedData);
 };

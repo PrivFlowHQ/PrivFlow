@@ -6,7 +6,7 @@
 
 import React, { useState } from 'react';
 import { ScrollView, View, Text, StyleSheet } from 'react-native';
-import { log } from './src/utils/logger';
+import logger from './src/utils/logger';
 import { ThemeProvider, useTheme } from './src/theme';
 import {
   Button,
@@ -267,7 +267,7 @@ function DesignSystemDemo() {
               variant="primary"
               onPress={() => {
                 setModalVisible(false);
-                log.info('Modal confirmed action');
+                logger.info('Modal confirmed action');
               }}
             >
               Confirm
@@ -312,7 +312,7 @@ function DesignSystemDemo() {
           title="No tasks yet"
           description="Create your first task to get started"
           actionText="Create Task"
-          onAction={() => log.info('Create task action invoked')}
+          onAction={() => logger.info('Create task action invoked')}
         />
 
         {/* Error State */}
@@ -333,7 +333,7 @@ function DesignSystemDemo() {
         <ErrorState
           title="Failed to load"
           description="Unable to connect to the server"
-          onRetry={() => log.warn('Retry action triggered after failure')}
+          onRetry={() => logger.warn('Retry action triggered after failure')}
         />
 
         <View style={{ height: theme.spacing[10] }} />

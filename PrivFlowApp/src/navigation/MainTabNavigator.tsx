@@ -13,24 +13,10 @@ import { TaskStackNavigator } from './stacks/TaskStack';
 import { EmailStackNavigator } from './stacks/EmailStack';
 import { SettingsStackNavigator } from './stacks/SettingsStack';
 import { useTheme } from '../theme';
-import { Platform, StyleSheet, View } from 'react-native';
+import { Platform, StyleSheet } from 'react-native';
+import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 
 const Tab = createBottomTabNavigator<MainTabParamList>();
-
-/**
- * Simple icon placeholder component
- * TODO: Replace with actual icon library (react-native-vector-icons)
- */
-const TabIcon: React.FC<{
-  color: string;
-  focused: boolean;
-}> = ({ color, focused }) => {
-  const iconStyle = {
-    backgroundColor: color,
-    opacity: focused ? 1 : 0.5,
-  };
-  return <View style={[styles.iconPlaceholder, iconStyle]} />;
-};
 
 // Tab icon render functions defined as module-level constants
 const renderHomeIcon = ({
@@ -39,7 +25,7 @@ const renderHomeIcon = ({
 }: {
   color: string;
   focused: boolean;
-}) => <TabIcon color={color} focused={focused} />;
+}) => <Icon name={focused ? 'home' : 'home-outline'} size={24} color={color} />;
 
 const renderCalendarIcon = ({
   color,
@@ -47,7 +33,13 @@ const renderCalendarIcon = ({
 }: {
   color: string;
   focused: boolean;
-}) => <TabIcon color={color} focused={focused} />;
+}) => (
+  <Icon
+    name={focused ? 'calendar-month' : 'calendar-month-outline'}
+    size={24}
+    color={color}
+  />
+);
 
 const renderTasksIcon = ({
   color,
@@ -55,7 +47,13 @@ const renderTasksIcon = ({
 }: {
   color: string;
   focused: boolean;
-}) => <TabIcon color={color} focused={focused} />;
+}) => (
+  <Icon
+    name={focused ? 'check-circle' : 'check-circle-outline'}
+    size={24}
+    color={color}
+  />
+);
 
 const renderEmailIcon = ({
   color,
@@ -63,7 +61,9 @@ const renderEmailIcon = ({
 }: {
   color: string;
   focused: boolean;
-}) => <TabIcon color={color} focused={focused} />;
+}) => (
+  <Icon name={focused ? 'email' : 'email-outline'} size={24} color={color} />
+);
 
 const renderSettingsIcon = ({
   color,
@@ -71,7 +71,7 @@ const renderSettingsIcon = ({
 }: {
   color: string;
   focused: boolean;
-}) => <TabIcon color={color} focused={focused} />;
+}) => <Icon name={focused ? 'cog' : 'cog-outline'} size={24} color={color} />;
 
 export const MainTabNavigator: React.FC = () => {
   const { theme } = useTheme();
@@ -141,10 +141,4 @@ export const MainTabNavigator: React.FC = () => {
   );
 };
 
-const styles = StyleSheet.create({
-  iconPlaceholder: {
-    width: 24,
-    height: 24,
-    borderRadius: 4,
-  },
-});
+// styles object placeholder removed (unused)

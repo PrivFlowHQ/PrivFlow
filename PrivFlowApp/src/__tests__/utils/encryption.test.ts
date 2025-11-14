@@ -1,5 +1,4 @@
 import * as Keychain from 'react-native-keychain';
-import base64 from 'react-native-base64';
 import {
   generateEncryptionKey,
   storeEncryptionKey,
@@ -7,7 +6,12 @@ import {
   getOrCreateEncryptionKey,
   deleteEncryptionKey,
   isValidEncryptionKey,
+  obfuscateData,
+  deobfuscateData,
+  encodeData,
+  decodeData,
 } from '../../utils/encryption';
+import base64 from 'react-native-base64';
 
 // Mock react-native-keychain
 jest.mock('react-native-keychain');
@@ -78,7 +82,7 @@ describe('Encryption Utilities', () => {
   });
 
   describe('storeEncryptionKey', () => {
-    it('should store encryption key in keychain as base64', async () => {
+    it('should store encryption key in keychain as base64 (hardware)', async () => {
       const key = new Uint8Array(64).fill(42).buffer;
       (Keychain.setGenericPassword as jest.Mock).mockResolvedValue(true);
 
@@ -95,13 +99,51 @@ describe('Encryption Utilities', () => {
       );
     });
 
-    it('should throw error if keychain storage fails', async () => {
+    it('falls back to software security when hardware keystore unavailable', async () => {
       const key = new Uint8Array(64).buffer;
-      (Keychain.setGenericPassword as jest.Mock).mockRejectedValue(
-        new Error('Keychain error'),
-      );
+      // First call (hardware) rejects, second call (software) resolves
+      (Keychain.setGenericPassword as jest.Mock)
+        .mockRejectedValueOnce(new Error('no hardware'))
+        .mockResolvedValueOnce(true);
 
-      await expect(storeEncryptionKey(key)).rejects.toThrow('Keychain error');
+      await storeEncryptionKey(key);
+
+      expect(
+        (Keychain.setGenericPassword as jest.Mock).mock.calls[0][2],
+      ).toEqual(
+        expect.objectContaining({
+          securityLevel: Keychain.SECURITY_LEVEL.SECURE_HARDWARE,
+        }),
+      );
+      expect(
+        (Keychain.setGenericPassword as jest.Mock).mock.calls[1][2],
+      ).toEqual(
+        expect.objectContaining({
+          securityLevel: Keychain.SECURITY_LEVEL.SECURE_SOFTWARE,
+        }),
+      );
+    });
+
+    it('should throw error if storage fails even with fallback', async () => {
+      const key = new Uint8Array(64).buffer;
+      (Keychain.setGenericPassword as jest.Mock)
+        .mockRejectedValueOnce(new Error('no hardware'))
+        .mockRejectedValueOnce(new Error('software failed'));
+
+      await expect(storeEncryptionKey(key)).rejects.toThrow('software failed');
+    });
+
+    it('includes code when fallback throws non-Error object', async () => {
+      const key = new Uint8Array(64).buffer;
+      (Keychain.setGenericPassword as jest.Mock)
+        .mockRejectedValueOnce(new Error('no hardware'))
+        // Throw a non-Error object with code to exercise logger branch
+        .mockRejectedValueOnce({ message: 'soft fail', code: 'E_SOFT' });
+
+      await expect(storeEncryptionKey(key)).rejects.toEqual({
+        message: 'soft fail',
+        code: 'E_SOFT',
+      });
     });
   });
 
@@ -167,6 +209,13 @@ describe('Encryption Utilities', () => {
       expect(key.byteLength).toBe(64);
       expect(Keychain.getGenericPassword).toHaveBeenCalled();
       expect(Keychain.setGenericPassword).toHaveBeenCalled();
+    });
+
+    it('propagates errors from retrieval/generation path', async () => {
+      (Keychain.getGenericPassword as jest.Mock).mockRejectedValue(
+        new Error('read failed'),
+      );
+      await expect(getOrCreateEncryptionKey()).rejects.toThrow('read failed');
     });
   });
 
@@ -240,6 +289,38 @@ describe('Encryption Utilities', () => {
       const key2 = await getOrCreateEncryptionKey();
       expect(key2.byteLength).toBe(64);
       expect(new Uint8Array(key1)).toEqual(new Uint8Array(key2));
+    });
+  });
+
+  describe('obfuscation helpers', () => {
+    it('obfuscate/deobfuscate happy path', async () => {
+      const msg = 'secret!';
+      const encoded = await obfuscateData(msg);
+      const decoded = await deobfuscateData(encoded);
+      expect(decoded).toBe(msg);
+    });
+
+    it('obfuscateData error path logs and throws', async () => {
+      const spy = jest.spyOn(base64, 'encode').mockImplementation(() => {
+        throw new Error('encode boom');
+      });
+      await expect(obfuscateData('x')).rejects.toThrow('encode boom');
+      spy.mockRestore();
+    });
+
+    it('deobfuscateData error path logs and throws', async () => {
+      const spy = jest.spyOn(base64, 'decode').mockImplementation(() => {
+        throw new Error('decode boom');
+      });
+      await expect(deobfuscateData('x')).rejects.toThrow('decode boom');
+      spy.mockRestore();
+    });
+
+    it('deprecated wrappers call underlying helpers', async () => {
+      const msg = 'wrap';
+      const enc = await encodeData(msg);
+      const dec = await decodeData(enc);
+      expect(dec).toBe(msg);
     });
   });
 });

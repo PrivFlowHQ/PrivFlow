@@ -75,3 +75,14 @@ console.error = (...args) => {
   }
   originalError(...args);
 };
+
+// Ensure React Native Alert is always defined and silent in tests
+try {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const RN = require('react-native');
+  if (RN && RN.Alert && typeof RN.Alert.alert === 'function') {
+    jest.spyOn(RN.Alert, 'alert').mockImplementation(() => {});
+  } else if (RN) {
+    RN.Alert = { alert: jest.fn() };
+  }
+} catch {}

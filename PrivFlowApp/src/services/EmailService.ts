@@ -70,6 +70,17 @@ export class EmailService {
     return db.objects<EmailMetadata>('EmailMetadata');
   }
 
+  /** Live alias */
+  static getAllEmailsLive(): Realm.Results<EmailMetadata> {
+    return this.getAllEmails();
+  }
+
+  /** Snapshot array */
+  static getAllEmailsSnapshot(): EmailMetadata[] {
+    const db = getDatabase();
+    return Array.from(db.objects<EmailMetadata>('EmailMetadata'));
+  }
+
   /**
    * Get email metadata by ID
    */
@@ -166,6 +177,21 @@ export class EmailService {
       .filtered('timestamp >= $0 AND timestamp <= $1', startDate, endDate)
       .sorted('timestamp', true)
       .map(email => email);
+  }
+
+  /**
+   * Paginated snapshot retrieval for large lists
+   */
+  static getEmailsPage(params: {
+    offset?: number;
+    limit?: number;
+  }): EmailMetadata[] {
+    const { offset = 0, limit = 50 } = params;
+    const db = getDatabase();
+    const emails = db
+      .objects<EmailMetadata>('EmailMetadata')
+      .sorted('timestamp', true);
+    return Array.from(emails).slice(offset, offset + limit);
   }
 
   /**

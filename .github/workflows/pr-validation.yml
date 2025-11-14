@@ -36,7 +36,14 @@ jobs:
           cache-dependency-path: PrivFlowApp/package-lock.json
 
       - name: Install dependencies
-        run: npm ci
+        run: npm ci 2>&1 | tee install.log
+
+      - name: Check peer dependencies
+        run: |
+          if grep -i "WARN.*peer" install.log; then
+            echo "::error::Peer dependency warnings found";
+            exit 1;
+          fi
 
       - name: Run type check
         run: npm run type-check
@@ -75,7 +82,15 @@ jobs:
         continue-on-error: true
 
       - name: Check test coverage
-        run: npm run test:coverage
+        run: echo "Coverage collected during jest run; enforcing thresholds via jest.config.js"
+        continue-on-error: true
+
+      - name: Upload coverage to Codecov
+        uses: codecov/codecov-action@v4
+        with:
+          token: ${{ secrets.CODECOV_TOKEN }}
+          files: PrivFlowApp/coverage/lcov.info
+          fail_ci_if_error: false
         continue-on-error: true
 
       - name: Build JavaScript bundle

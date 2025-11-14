@@ -153,5 +153,15 @@ describe('Navigation Utilities', () => {
       const result = await restoreNavigationState();
       expect(result).toBeUndefined();
     });
+
+    it('should ignore invalid saved state structure', async () => {
+      // Missing routes array
+      (AsyncStorage.getItem as jest.Mock).mockResolvedValue(
+        JSON.stringify({ something: 'else' }),
+      );
+
+      const result = await restoreNavigationState();
+      expect(result).toBeUndefined();
+    });
   });
 });
