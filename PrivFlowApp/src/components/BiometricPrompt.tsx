@@ -126,7 +126,13 @@ export const BiometricPrompt: React.FC<BiometricPromptProps> = ({
         // Only check auto-lock if already authenticated and biometric enabled
         if (isAuthenticated && currentStatus.enabled) {
           const shouldLock = await biometricAuth.shouldAutoLock();
-          if (shouldPromptOnForeground(isAuthenticated, true, shouldLock)) {
+          if (
+            shouldPromptOnForeground(
+              isAuthenticated,
+              currentStatus.enabled,
+              shouldLock,
+            )
+          ) {
             setIsAuthenticated(false);
             await promptBiometric();
           }

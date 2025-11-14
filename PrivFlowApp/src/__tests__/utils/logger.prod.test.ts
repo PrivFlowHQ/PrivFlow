@@ -1,32 +1,30 @@
-/* eslint-disable prettier/prettier */
-
 type GlobalWithDev = typeof globalThis & { __DEV__?: boolean };
+
+jest.mock(
+  '@sentry/react-native',
+  () => ({
+    captureMessage: jest.fn(),
+  }),
+  { virtual: true },
+);
 
 describe('logger production behavior with Sentry', () => {
   const originalDev = (globalThis as GlobalWithDev).__DEV__;
+  const Sentry = require('@sentry/react-native');
+
   afterEach(() => {
     jest.resetModules();
     (globalThis as GlobalWithDev).__DEV__ = originalDev ?? true;
+    (Sentry.captureMessage as jest.Mock).mockClear();
   });
 
   it('sends sanitized error and warning to Sentry when __DEV__ is false', () => {
     // Force production mode before requiring logger
     (globalThis as GlobalWithDev).__DEV__ = false;
 
-    // Mock Sentry
-    jest.mock(
-      '@sentry/react-native',
-      () => ({
-        captureMessage: jest.fn(),
-      }),
-      { virtual: true },
-    );
-
     // Re-require logger after mocks
     const loggerModule = require('../../utils/logger');
     const logger = loggerModule.default;
-
-    const Sentry = require('@sentry/react-native');
 
     logger.error('Prod error path', {
       password: 'p@ss',

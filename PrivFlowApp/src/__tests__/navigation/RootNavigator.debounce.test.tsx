@@ -89,9 +89,11 @@ describe('RootNavigator debounce flush', () => {
   });
 
   it('flushes debounced saves when app backgrounds', async () => {
-    const { queryByText } = render(<RootNavigator isAuthenticated={true} />);
-    // ensure mounted (loading overlay hidden)
-    expect(queryByText('Initializing...')).toBeNull();
+    const { queryByText, findByText } = render(
+      <RootNavigator isAuthenticated={true} />,
+    );
+    // wait for initialization to complete (loading overlay hidden)
+    await expect(findByText('Initializing...')).rejects.toThrow();
 
     // Simulate app background
     if (changeHandler) {
