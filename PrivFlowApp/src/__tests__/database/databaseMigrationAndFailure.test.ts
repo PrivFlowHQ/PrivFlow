@@ -17,7 +17,9 @@ jest.mock('../../utils/logger', () => ({
 describe('Database migration and failure paths', () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    try { closeDatabase(); } catch {}
+    try {
+      closeDatabase();
+    } catch {}
   });
 
   it('emits migration event and logs during onMigration', async () => {
@@ -29,8 +31,8 @@ describe('Database migration and failure paths', () => {
     const config = realm.config;
 
     // Simulate a migration
-  const oldRealm: { schemaVersion: number } = { schemaVersion: 0 };
-  const newRealm: { schemaVersion: number } = { schemaVersion: 1 };
+    const oldRealm: { schemaVersion: number } = { schemaVersion: 0 };
+    const newRealm: { schemaVersion: number } = { schemaVersion: 1 };
     config.onMigration(oldRealm, newRealm);
 
     expect(logger.info).toHaveBeenCalledWith(
@@ -59,7 +61,9 @@ describe('Database migration and failure paths', () => {
 
   it('returns existing instance when already initialized (memoized path)', async () => {
     // Ensure a fresh start
-    try { closeDatabase(); } catch {}
+    try {
+      closeDatabase();
+    } catch {}
     const openSpy = jest.spyOn(Realm, 'open');
     const r1 = await initializeDatabase();
     const r2 = await initializeDatabase();

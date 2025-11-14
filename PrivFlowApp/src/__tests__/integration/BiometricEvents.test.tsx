@@ -11,7 +11,9 @@ jest.mock('../../services/BiometricAuth', () => {
     shouldAutoLock: jest.fn(),
     authenticate: jest.fn().mockImplementation(async () => {
       // Avoid referencing out-of-scope import inside factory; require inline.
-      require('../../utils/securityEvents').default.emitEvent('biometric.success');
+      require('../../utils/securityEvents').default.emitEvent(
+        'biometric.success',
+      );
       return true;
     }),
     updateLastAuthTime: jest.fn(),
@@ -20,8 +22,14 @@ jest.mock('../../services/BiometricAuth', () => {
 });
 
 // Spy on event emitter
-import type { SecurityEventPayload, SecurityEventType } from '../../utils/securityEvents';
-const eventSpy: Array<{ type: SecurityEventType; payload: SecurityEventPayload }> = [];
+import type {
+  SecurityEventPayload,
+  SecurityEventType,
+} from '../../utils/securityEvents';
+const eventSpy: Array<{
+  type: SecurityEventType;
+  payload: SecurityEventPayload;
+}> = [];
 const offFns: Array<() => void> = [];
 const subscribe = (type: SecurityEventType) => {
   const off = mockSecurityEvents.on(type, (payload: SecurityEventPayload) => {

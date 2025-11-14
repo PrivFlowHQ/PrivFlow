@@ -10,7 +10,8 @@ const en: Dict = {
     'Biometric authentication is not available. Please check your device settings.',
 
   'biometric.failed.title': 'Authentication Failed',
-  'biometric.failed.message': 'Incorrect biometric. {remaining} attempt(s) remaining.',
+  'biometric.failed.message':
+    'Incorrect biometric. {remaining} attempt(s) remaining.',
 
   'biometric.locked.title': 'Account Locked',
   'biometric.locked.message':

@@ -138,7 +138,7 @@ export const RootNavigator: React.FC<RootNavigatorProps> = ({
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       linking={linking as any} // Type casting to avoid complex type issues with nested navigators
       initialState={initialState}
-    onStateChange={debouncedSave}
+      onStateChange={debouncedSave}
       theme={{
         dark: theme.mode === 'dark',
         colors: {

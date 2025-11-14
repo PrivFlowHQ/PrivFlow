@@ -17,7 +17,9 @@ describe('BiometricAuthPolicy helpers', () => {
 
   it('canRetry obeys max retry threshold', () => {
     expect(canRetry(0, MAX_UI_RETRY_ATTEMPTS)).toBe(true);
-    expect(canRetry(MAX_UI_RETRY_ATTEMPTS - 1, MAX_UI_RETRY_ATTEMPTS)).toBe(true);
+    expect(canRetry(MAX_UI_RETRY_ATTEMPTS - 1, MAX_UI_RETRY_ATTEMPTS)).toBe(
+      true,
+    );
     expect(canRetry(MAX_UI_RETRY_ATTEMPTS, MAX_UI_RETRY_ATTEMPTS)).toBe(false);
   });
 
@@ -26,7 +28,9 @@ describe('BiometricAuthPolicy helpers', () => {
   });
 
   it('classifyBiometricError detects unavailable', () => {
-    expect(classifyBiometricError({ message: 'sensor not available' })).toBe('unavailable');
+    expect(classifyBiometricError({ message: 'sensor not available' })).toBe(
+      'unavailable',
+    );
   });
 
   it('classifyBiometricError falls back to other', () => {

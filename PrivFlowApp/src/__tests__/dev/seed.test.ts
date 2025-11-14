@@ -2,7 +2,9 @@
 import * as seedModule from '../../dev/seed';
 
 // Mock dependencies
-jest.mock('../../database', () => ({ initializeDatabase: jest.fn().mockResolvedValue(undefined) }));
+jest.mock('../../database', () => ({
+  initializeDatabase: jest.fn().mockResolvedValue(undefined),
+}));
 
 jest.mock('../../services/TaskService', () => ({
   TaskService: {
@@ -25,7 +27,12 @@ jest.mock('../../services/EmailService', () => ({
 // Mock logger to keep output clean
 jest.mock('../../utils/logger', () => ({
   __esModule: true,
-  default: { info: jest.fn(), warn: jest.fn(), error: jest.fn(), debug: jest.fn() },
+  default: {
+    info: jest.fn(),
+    warn: jest.fn(),
+    error: jest.fn(),
+    debug: jest.fn(),
+  },
 }));
 
 describe('seedDevData', () => {

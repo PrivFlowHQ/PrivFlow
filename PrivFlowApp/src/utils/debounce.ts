@@ -3,20 +3,25 @@
  * Schedules fn to run after wait ms since the last call.
  * Returns a debounced function with a flush() method.
  */
-export function debounce<T extends (...args: any[]) => void>(
+export type DebouncedFunction<T extends (...args: any[]) => any> = T & {
+  flush: () => void;
+};
+
+export function debounce<T extends (...args: any[]) => any>(
   fn: T,
   wait = 800,
-) {
+): DebouncedFunction<T> {
   let timer: ReturnType<typeof setTimeout> | null = null;
-  let lastArgs: any[] | null = null;
+  let lastArgs: Parameters<T> | null = null;
 
-  const debounced = (...args: any[]) => {
+  const debounced = (...args: Parameters<T>) => {
     lastArgs = args;
     if (timer) clearTimeout(timer);
     timer = setTimeout(() => {
       timer = null;
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      (fn as any)(...(lastArgs ?? []));
+      if (lastArgs) {
+        fn(...lastArgs);
+      }
       lastArgs = null;
     }, wait);
   };
@@ -25,13 +30,14 @@ export function debounce<T extends (...args: any[]) => void>(
     if (timer) {
       clearTimeout(timer);
       timer = null;
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      (fn as any)(...(lastArgs ?? []));
+      if (lastArgs) {
+        fn(...lastArgs);
+      }
       lastArgs = null;
     }
   };
 
-  return debounced as T & { flush: () => void };
+  return debounced as DebouncedFunction<T>;
 }
 
 export default debounce;

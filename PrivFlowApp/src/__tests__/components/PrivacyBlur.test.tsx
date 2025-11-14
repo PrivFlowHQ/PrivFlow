@@ -13,10 +13,13 @@ jest.mock('../../hooks/useBackgroundBlur', () => ({
 }));
 
 import { useBackgroundBlur } from '../../hooks/useBackgroundBlur';
+import { Alert } from 'react-native';
 
 describe('PrivacyBlur', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    // Ensure Alert is always mocked for this suite as well
+    jest.spyOn(Alert, 'alert').mockImplementation(() => {});
   });
 
   it('renders nothing when app is foreground', () => {

@@ -45,21 +45,21 @@ describe('BiometricPrompt accessibility', () => {
           ),
         ),
     );
-  const { getByLabelText } = render(
+    const { getByLabelText } = render(
       <BiometricPrompt>
         <>Protected Content</>
       </BiometricPrompt>,
     );
-  expect(getByLabelText('Loading biometric status')).toBeTruthy();
+    expect(getByLabelText('Loading biometric status')).toBeTruthy();
   });
 
   it('renders authentication required alert', async () => {
-  const { findByLabelText } = render(
+    const { findByLabelText } = render(
       <BiometricPrompt>
         <>Protected Content</>
       </BiometricPrompt>,
     );
-  const node = await findByLabelText('Biometric authentication required');
+    const node = await findByLabelText('Biometric authentication required');
     expect(node).toBeTruthy();
   });
 

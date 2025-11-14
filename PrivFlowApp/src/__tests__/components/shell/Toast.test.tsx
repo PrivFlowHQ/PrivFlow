@@ -7,15 +7,23 @@ import { Animated } from 'react-native';
 jest.useFakeTimers();
 
 // Make animations complete immediately
-jest.spyOn(Animated, 'spring').mockImplementation(() => ({
-  start: (cb?: any) => cb && cb({ finished: true }),
-  stop: () => {},
-}) as any);
+type AnimationStartCallback = (result: { finished: boolean }) => void;
 
-jest.spyOn(Animated, 'timing').mockImplementation(() => ({
-  start: (cb?: any) => cb && cb({ finished: true }),
-  stop: () => {},
-}) as any);
+jest.spyOn(Animated, 'spring').mockImplementation(
+  () =>
+    ({
+      start: (cb?: AnimationStartCallback) => cb && cb({ finished: true }),
+      stop: () => {},
+    }) as Animated.CompositeAnimation,
+);
+
+jest.spyOn(Animated, 'timing').mockImplementation(
+  () =>
+    ({
+      start: (cb?: AnimationStartCallback) => cb && cb({ finished: true }),
+      stop: () => {},
+    }) as Animated.CompositeAnimation,
+);
 
 // Mock theme and safe area
 jest.mock('../../../theme', () => ({
@@ -52,7 +60,14 @@ describe('Toast', () => {
 
   it('auto-dismisses after duration and calls onDismiss', () => {
     const onDismiss = jest.fn();
-    render(<Toast visible={true} message="Bye" duration={10} onDismiss={onDismiss} />);
+    render(
+      <Toast
+        visible={true}
+        message="Bye"
+        duration={10}
+        onDismiss={onDismiss}
+      />,
+    );
     // Fast-forward timers to trigger auto-dismiss
     jest.advanceTimersByTime(20);
     expect(onDismiss).toHaveBeenCalled();
@@ -86,12 +101,31 @@ describe('Toast', () => {
   it('clears previous timer when re-showing and cleans up on unmount', () => {
     const onDismiss = jest.fn();
     const { rerender, unmount } = render(
-      <Toast visible={true} message="Msg" duration={100} onDismiss={onDismiss} />,
+      <Toast
+        visible={true}
+        message="Msg"
+        duration={100}
+        onDismiss={onDismiss}
+      />,
     );
     // Re-render visible again to trigger clear of existing timer
-    rerender(<Toast visible={true} message="Msg" duration={100} onDismiss={onDismiss} />);
+    rerender(
+      <Toast
+        visible={true}
+        message="Msg"
+        duration={100}
+        onDismiss={onDismiss}
+      />,
+    );
     // Now hide
-    rerender(<Toast visible={false} message="Msg" duration={100} onDismiss={onDismiss} />);
+    rerender(
+      <Toast
+        visible={false}
+        message="Msg"
+        duration={100}
+        onDismiss={onDismiss}
+      />,
+    );
     // Unmount should clear timers without throwing
     unmount();
     expect(onDismiss).toBeCalled();

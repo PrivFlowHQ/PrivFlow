@@ -4,7 +4,10 @@ import ReactNativeBiometrics from 'react-native-biometrics';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import base64 from 'react-native-base64';
 import SecurityEvents from '../../utils/securityEvents';
-import type { SecurityEventType, SecurityEventPayload } from '../../utils/securityEvents';
+import type {
+  SecurityEventType,
+  SecurityEventPayload,
+} from '../../utils/securityEvents';
 
 jest.mock('react-native-biometrics');
 jest.mock('@react-native-async-storage/async-storage');
@@ -13,10 +16,15 @@ jest.mock('@react-native-async-storage/async-storage');
 const enc = (v: string) => base64.encode(v);
 
 describe('Biometric SecurityEvents integration', () => {
-  const events: Array<{ type: SecurityEventType; payload: SecurityEventPayload }> = [];
+  const events: Array<{
+    type: SecurityEventType;
+    payload: SecurityEventPayload;
+  }> = [];
   const offFns: Array<() => void> = [];
   const subscribe = (type: Parameters<typeof SecurityEvents.on>[0]) => {
-    const off = SecurityEvents.on(type, (payload: SecurityEventPayload) => events.push({ type, payload }));
+    const off = SecurityEvents.on(type, (payload: SecurityEventPayload) =>
+      events.push({ type, payload }),
+    );
     offFns.push(off);
   };
 
@@ -33,13 +41,17 @@ describe('Biometric SecurityEvents integration', () => {
     const mockBiometrics = ReactNativeBiometrics as unknown as jest.Mocked<
       typeof ReactNativeBiometrics
     >;
-    (mockBiometrics as unknown as { prototype: { isSensorAvailable: jest.Mock } }).prototype.isSensorAvailable = jest
-      .fn()
-      .mockResolvedValue({
+    (
+      mockBiometrics as unknown as {
+        prototype: { isSensorAvailable: jest.Mock };
+      }
+    ).prototype.isSensorAvailable = jest.fn().mockResolvedValue({
       available: true,
       biometryType: 'FaceID',
     });
-    (mockBiometrics as unknown as { prototype: { simplePrompt: jest.Mock } }).prototype.simplePrompt = jest.fn().mockResolvedValue({
+    (
+      mockBiometrics as unknown as { prototype: { simplePrompt: jest.Mock } }
+    ).prototype.simplePrompt = jest.fn().mockResolvedValue({
       success: false,
     });
 
@@ -64,13 +76,17 @@ describe('Biometric SecurityEvents integration', () => {
     const mockBiometrics = ReactNativeBiometrics as unknown as jest.Mocked<
       typeof ReactNativeBiometrics
     >;
-    (mockBiometrics as unknown as { prototype: { isSensorAvailable: jest.Mock } }).prototype.isSensorAvailable = jest
-      .fn()
-      .mockResolvedValue({
+    (
+      mockBiometrics as unknown as {
+        prototype: { isSensorAvailable: jest.Mock };
+      }
+    ).prototype.isSensorAvailable = jest.fn().mockResolvedValue({
       available: true,
       biometryType: 'TouchID',
     });
-    (mockBiometrics as unknown as { prototype: { simplePrompt: jest.Mock } }).prototype.simplePrompt = jest.fn().mockResolvedValue({
+    (
+      mockBiometrics as unknown as { prototype: { simplePrompt: jest.Mock } }
+    ).prototype.simplePrompt = jest.fn().mockResolvedValue({
       success: false,
     });
 

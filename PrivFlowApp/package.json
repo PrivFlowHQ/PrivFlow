@@ -39,7 +39,7 @@
     "react-native-keychain": "^10.0.0",
     "react-native-safe-area-context": "^5.5.2",
     "react-native-screens": "^4.18.0",
-    "@react-native-vector-icons/material-community-icons": "^7.1.0",
+    "react-native-vector-icons": "^10.1.0",
     "realm": "^20.2.0"
   },
   "devDependencies": {

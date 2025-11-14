@@ -1,9 +1,13 @@
-/* eslint-disable prettier/prettier */
 import React from 'react';
 import { render } from '@testing-library/react-native';
 import { RootNavigator } from '../../navigation/RootNavigator';
 import * as navigationUtils from '../../navigation/navigationUtils';
-import { AppState, AppStateStatus, AppStateEvent, NativeEventSubscription } from 'react-native';
+import {
+  AppState,
+  AppStateStatus,
+  AppStateEvent,
+  NativeEventSubscription,
+} from 'react-native';
 
 // Spyable flush (prefix with mock to allow jest.mock factory access)
 const mockFlushSpy = jest.fn();
@@ -14,8 +18,8 @@ jest.mock('../../utils/debounce', () => {
     __esModule: true,
     default: (fn: (...args: unknown[]) => void) => {
       const debounced = (...args: unknown[]) => fn(...args);
-  // Expose flush spy
-  (debounced as any).flush = mockFlushSpy;
+      // Expose flush spy
+      (debounced as { flush?: () => void }).flush = mockFlushSpy;
       return debounced;
     },
   };
@@ -49,23 +53,39 @@ jest.mock('../../theme', () => ({
 
 // Mock AppState events
 let changeHandler: ((state: AppStateStatus) => void) | null = null;
-jest.spyOn(AppState, 'addEventListener').mockImplementation((type: AppStateEvent, handler: (state: AppStateStatus) => void) => {
-  if (type === 'change') {
-    changeHandler = handler;
-  }
-  return { remove: () => { changeHandler = null; } } as unknown as NativeEventSubscription;
-});
+jest
+  .spyOn(AppState, 'addEventListener')
+  .mockImplementation(
+    (type: AppStateEvent, handler: (state: AppStateStatus) => void) => {
+      if (type === 'change') {
+        changeHandler = handler;
+      }
+      return {
+        remove: () => {
+          changeHandler = null;
+        },
+      } as unknown as NativeEventSubscription;
+    },
+  );
 
 jest.mock('../../components/shell', () => ({
-  LoadingOverlay: ({ visible, message }: { visible: boolean; message: string }) => (visible ? <>{message}</> : null),
+  LoadingOverlay: ({
+    visible,
+    message,
+  }: {
+    visible: boolean;
+    message: string;
+  }) => (visible ? <>{message}</> : null),
 }));
 
 describe('RootNavigator debounce flush', () => {
   beforeEach(() => {
     jest.clearAllMocks();
-  mockFlushSpy.mockClear();
+    mockFlushSpy.mockClear();
     // ensure ready state restore returns null
-    (navigationUtils.restoreNavigationState as jest.Mock).mockResolvedValue(null);
+    (navigationUtils.restoreNavigationState as jest.Mock).mockResolvedValue(
+      null,
+    );
   });
 
   it('flushes debounced saves when app backgrounds', async () => {
@@ -77,12 +97,12 @@ describe('RootNavigator debounce flush', () => {
     if (changeHandler) {
       changeHandler('background');
     }
-  expect(mockFlushSpy).toHaveBeenCalled();
+    expect(mockFlushSpy).toHaveBeenCalled();
   });
 
   it('flushes debounced saves on unmount', () => {
     const { unmount } = render(<RootNavigator isAuthenticated={true} />);
     unmount();
-  expect(mockFlushSpy).toHaveBeenCalled();
+    expect(mockFlushSpy).toHaveBeenCalled();
   });
 });

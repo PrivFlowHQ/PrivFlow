@@ -1,4 +1,3 @@
-/* eslint-disable prettier/prettier */
 import debounce from '../../utils/debounce';
 
 jest.useFakeTimers();
@@ -32,8 +31,8 @@ describe('debounce utility', () => {
     d('x');
     d('y');
 
-  // Flush pending
-  (d as any).flush();
+    // Flush pending
+    d.flush();
 
     expect(fn).toHaveBeenCalledTimes(1);
     expect(fn).toHaveBeenLastCalledWith('y');
@@ -43,7 +42,7 @@ describe('debounce utility', () => {
     const fn = jest.fn();
     const d = debounce(fn, 50);
     // No calls scheduled
-    (d as any).flush();
+    d.flush();
     expect(fn).not.toHaveBeenCalled();
   });
 });

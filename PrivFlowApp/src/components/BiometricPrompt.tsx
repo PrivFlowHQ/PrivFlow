@@ -214,30 +214,26 @@ export const BiometricPrompt: React.FC<BiometricPromptProps> = ({
       }
 
       // Generic error with retry limit
-      Alert.alert(
-        t('biometric.error.title'),
-        t('biometric.error.message'),
-        [
-          canTry
-            ? {
-                text: t('tryAgain'),
-                onPress: () => {
-                  setRetryCount(retryCount + 1);
-                  promptBiometric();
-                },
-              }
-            : {
-                text: t('contactSupport'),
-                onPress: () => {
-                  Alert.alert(
-                    t('contactSupport'),
-                    `Please contact ${APP_INFO.contact.supportEmail} for assistance.`,
-                  );
-                },
+      Alert.alert(t('biometric.error.title'), t('biometric.error.message'), [
+        canTry
+          ? {
+              text: t('tryAgain'),
+              onPress: () => {
+                setRetryCount(retryCount + 1);
+                promptBiometric();
               },
-          { text: t('cancel'), style: 'cancel' },
-        ],
-      );
+            }
+          : {
+              text: t('contactSupport'),
+              onPress: () => {
+                Alert.alert(
+                  t('contactSupport'),
+                  `Please contact ${APP_INFO.contact.supportEmail} for assistance.`,
+                );
+              },
+            },
+        { text: t('cancel'), style: 'cancel' },
+      ]);
     }
   };
 

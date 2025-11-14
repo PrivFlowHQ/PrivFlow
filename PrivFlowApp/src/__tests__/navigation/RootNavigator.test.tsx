@@ -282,8 +282,13 @@ describe('RootNavigator', () => {
   });
 
   describe('SecurityEvents emissions', () => {
+    interface NavigationEvent<TPayload = unknown> {
+      type: string;
+      payload: TPayload;
+    }
+
     it('emits navigation.restore when saved state is restored', async () => {
-      const events: Array<{ type: string; payload: any }> = [];
+      const events: NavigationEvent[] = [];
       const off = SecurityEvents.on('navigation.restore', payload =>
         events.push({ type: 'navigation.restore', payload }),
       );
@@ -312,7 +317,7 @@ describe('RootNavigator', () => {
     });
 
     it('emits navigation.incompatibleCleared when state root mismatches auth', async () => {
-      const events: Array<{ type: string; payload: any }> = [];
+      const events: NavigationEvent[] = [];
       const off = SecurityEvents.on('navigation.incompatibleCleared', payload =>
         events.push({ type: 'navigation.incompatibleCleared', payload }),
       );
