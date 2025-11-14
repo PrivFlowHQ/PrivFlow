@@ -54,8 +54,8 @@ jobs:
       - name: Lint markdown files
         run: npm run lint:md
 
-      - name: Run tests
-        run: npm run test
+      - name: Run tests with coverage
+        run: npm run test:coverage
 
       - name: Check Metro bundle (iOS)
         run: |
