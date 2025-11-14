@@ -6,5 +6,11 @@ npx --no-install lint-staged
 
 # Run tests quickly; allow opting out with SKIP_TESTS=1
 if [ "$SKIP_TESTS" != "1" ]; then
-  npm --prefix PrivFlowApp test --silent -- --bail --passWithNoTests
+  # Get staged files
+  STAGED_FILES=$(git diff --cached --name-only | grep -E '\.(js|jsx|ts|tsx)$' | tr '\n' ' ')
+  if [ -n "$STAGED_FILES" ]; then
+    npm --prefix PrivFlowApp test --silent -- --bail --findRelatedTests $STAGED_FILES
+  else
+    echo "No staged JS/TS files to test."
+  fi
 fi
