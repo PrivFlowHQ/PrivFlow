@@ -213,10 +213,11 @@ export const BiometricPrompt: React.FC<BiometricPromptProps> = ({
           prev
             ? { ...prev, lockedOut: true }
             : {
+                available: true,
                 enabled: true,
                 lockedOut: true,
                 failedAttempts: 3,
-                biometryType: 'Biometric',
+                biometryType: 'None',
               },
         );
         onLockout?.();
