@@ -8,7 +8,9 @@
  * - Deep linking
  */
 
-import React, { useEffect, useState } from 'react';
+/* eslint-disable prettier/prettier */
+import React, { useEffect, useMemo, useState } from 'react';
+import { AppState } from 'react-native';
 import { createStackNavigator } from '@react-navigation/stack';
 import {
   NavigationContainer,
@@ -28,6 +30,8 @@ import {
   clearNavigationState,
 } from './navigationUtils';
 import { useTheme } from '../theme';
+import debounce from '../utils/debounce';
+import SecurityEvents from '../utils/securityEvents';
 
 const Stack = createStackNavigator<RootStackParamList>();
 
@@ -66,6 +70,7 @@ export const RootNavigator: React.FC<RootNavigatorProps> = ({
         const savedState = await restoreNavigationState();
         if (savedState) {
           setInitialState(savedState);
+          SecurityEvents.emitEvent('navigation.restore');
         }
       } catch (error) {
         logger.warn('Failed to restore state', { error });
@@ -89,6 +94,10 @@ export const RootNavigator: React.FC<RootNavigatorProps> = ({
           (isAuthenticated && stateRootName === 'Auth')
         ) {
           logger.warn('Clearing incompatible navigation state');
+          SecurityEvents.emitEvent('navigation.incompatibleCleared', {
+            stateRootName,
+            target: isAuthenticated ? 'Main' : 'Auth',
+          });
           await clearNavigationState();
           // Use resetRoot instead of setInitialState to properly reset navigation
           navigationRef.resetRoot({
@@ -104,6 +113,21 @@ export const RootNavigator: React.FC<RootNavigatorProps> = ({
     checkAndClearIncompatibleState();
   }, [isAuthenticated, isReady, initialState, navigationRef]);
 
+  const debouncedSave = useMemo(() => debounce(saveNavigationState, 800), []);
+
+  // Flush debounced navigation state when app goes to background or on unmount
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', state => {
+      if (state === 'background') {
+        debouncedSave.flush();
+      }
+    });
+    return () => {
+      sub.remove();
+      debouncedSave.flush();
+    };
+  }, [debouncedSave]);
+
   if (!isReady) {
     return <LoadingOverlay visible={true} message="Initializing..." />;
   }
@@ -114,7 +138,7 @@ export const RootNavigator: React.FC<RootNavigatorProps> = ({
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       linking={linking as any} // Type casting to avoid complex type issues with nested navigators
       initialState={initialState}
-      onStateChange={saveNavigationState}
+      onStateChange={debouncedSave}
       theme={{
         dark: theme.mode === 'dark',
         colors: {

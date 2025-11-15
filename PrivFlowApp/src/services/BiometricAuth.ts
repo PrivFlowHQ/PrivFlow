@@ -19,8 +19,10 @@
 
 import ReactNativeBiometrics from 'react-native-biometrics';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { log } from '../utils/logger';
-import { encodeData, decodeData } from '../utils/encryption';
+import logger from '../utils/logger';
+import { obfuscateData, deobfuscateData } from '../utils/encryption';
+import { Mutex } from 'async-mutex';
+import SecurityEvents from '../utils/securityEvents';
 
 // Storage keys (stored in AsyncStorage which is sandboxed per-app)
 const STORAGE_KEYS = {
@@ -67,7 +69,7 @@ export interface BiometricStatus {
 
 class BiometricAuthService {
   private rnBiometrics: ReactNativeBiometrics;
-  private authLock: Promise<void> = Promise.resolve();
+  private mutex = new Mutex();
 
   constructor() {
     this.rnBiometrics = new ReactNativeBiometrics();
@@ -95,7 +97,7 @@ class BiometricAuthService {
         if (validTypes.includes(biometryType as BiometricType)) {
           type = biometryType as BiometricType;
         } else {
-          log.warn('Unexpected biometry type received from library:', {
+          logger.warn('Unexpected biometry type received from library:', {
             biometryType,
           });
           type = 'None';
@@ -104,7 +106,7 @@ class BiometricAuthService {
 
       return { available, biometryType: type };
     } catch (error) {
-      log.error('Error checking biometric availability:', { error });
+      logger.error('Error checking biometric availability:', { error });
       return { available: false, biometryType: 'None' };
     }
   }
@@ -115,7 +117,7 @@ class BiometricAuthService {
    * @private
    */
   private async setSecureItem(key: string, value: string): Promise<void> {
-    const encoded = await encodeData(value);
+    const encoded = await obfuscateData(value);
     await AsyncStorage.setItem(key, encoded);
   }
 
@@ -126,7 +128,7 @@ class BiometricAuthService {
   private async getSecureItem(key: string): Promise<string | null> {
     const encoded = await AsyncStorage.getItem(key);
     if (!encoded) return null;
-    return await decodeData(encoded);
+    return await deobfuscateData(encoded);
   }
 
   /**
@@ -155,7 +157,7 @@ class BiometricAuthService {
       const value = await this.getSecureItem(STORAGE_KEYS.BIOMETRIC_ENABLED);
       return value === 'true';
     } catch (error) {
-      log.error('Error checking biometric enabled status:', { error });
+      logger.error('Error checking biometric enabled status:', { error });
       return false;
     }
   }
@@ -197,7 +199,7 @@ class BiometricAuthService {
           return true;
         default:
           // FAIL SECURE: Unknown error codes increment counter to prevent bypass
-          log.warn(
+          logger.warn(
             'Unknown biometric error code - incrementing failed attempts for security',
             { errorCode },
           );
@@ -239,7 +241,7 @@ class BiometricAuthService {
     }
 
     // FAIL SECURE: Unknown errors increment counter to prevent bypass attacks
-    log.warn(
+    logger.warn(
       'Unknown biometric error message - incrementing failed attempts for security',
       { errorMsg },
     );
@@ -279,19 +281,29 @@ class BiometricAuthService {
         // Success - reset failed attempts and update last auth time
         await this.resetFailedAttempts();
         await this.updateLastAuthTime();
+        SecurityEvents.emitEvent('biometric.success');
         return true;
       } else {
         // Failed authentication - increment failed attempts
         // This happens when the biometric doesn't match
         await this.incrementFailedAttempts();
+        const failedAttempts = await this.getFailedAttempts();
+        SecurityEvents.emitEvent('biometric.failure', {
+          failedAttempts,
+        });
         return false;
       }
     } catch (error: unknown) {
-      log.error('Biometric authentication error:', { error });
+      logger.error('Biometric authentication error:', { error });
 
       // Only increment failed attempts for actual authentication failures
       if (this.shouldIncrementFailedAttempts(error)) {
         await this.incrementFailedAttempts();
+        const failedAttempts = await this.getFailedAttempts();
+        SecurityEvents.emitEvent('biometric.failure', {
+          failedAttempts,
+          // Don't forward raw error in payload to avoid sensitive info leakage
+        });
       }
 
       throw error;
@@ -308,7 +320,7 @@ class BiometricAuthService {
 
       return parseInt(value, 10) || 0;
     } catch (error) {
-      log.error('Error getting failed attempts:', { error });
+      logger.error('Error getting failed attempts:', { error });
       return 0;
     }
   }
@@ -319,8 +331,9 @@ class BiometricAuthService {
    * Uses mutex to prevent race conditions from concurrent authentication attempts
    */
   async incrementFailedAttempts(): Promise<void> {
-    // Serialize increments to prevent race conditions
-    this.authLock = this.authLock.then(async () => {
+    // Serialize increments to prevent race conditions using a real mutex
+    const release = await this.mutex.acquire();
+    try {
       const currentAttempts = await this.getFailedAttempts();
       const newAttempts = currentAttempts + 1;
 
@@ -333,9 +346,9 @@ class BiometricAuthService {
       if (newAttempts >= MAX_FAILED_ATTEMPTS) {
         await this.triggerLockout();
       }
-    });
-
-    await this.authLock;
+    } finally {
+      release();
+    }
   }
 
   /**
@@ -353,7 +366,7 @@ class BiometricAuthService {
       const value = await this.getSecureItem(STORAGE_KEYS.LOCKOUT_STATUS);
       return value === 'true';
     } catch (error) {
-      log.error('Error checking lockout status:', { error });
+      logger.error('Error checking lockout status:', { error });
       return false;
     }
   }
@@ -365,9 +378,10 @@ class BiometricAuthService {
     await this.setSecureItem(STORAGE_KEYS.LOCKOUT_STATUS, 'true');
 
     // TODO: Issue #72 - Send email notification about lockout
-    log.warn(
+    logger.warn(
       'SECURITY ALERT: Account locked due to 3 failed biometric attempts',
     );
+    SecurityEvents.emitEvent('biometric.lockout');
   }
 
   /**
@@ -402,7 +416,7 @@ class BiometricAuthService {
 
       return parseInt(value, 10) || AUTO_LOCK_OPTIONS.FIVE_MINUTES;
     } catch (error) {
-      log.error('Error getting auto-lock timeout:', { error });
+      logger.error('Error getting auto-lock timeout:', { error });
       return AUTO_LOCK_OPTIONS.FIVE_MINUTES;
     }
   }
@@ -436,13 +450,13 @@ class BiometricAuthService {
 
       const timestamp = parseInt(value, 10);
       if (isNaN(timestamp)) {
-        log.warn('Invalid last auth time - forcing authentication');
+        logger.warn('Invalid last auth time - forcing authentication');
         return 0; // Invalid data - force auth
       }
 
       return timestamp;
     } catch (error) {
-      log.error(
+      logger.error(
         'Error getting last auth time - forcing authentication for security',
         { error },
       );

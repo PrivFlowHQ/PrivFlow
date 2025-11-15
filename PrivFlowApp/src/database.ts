@@ -1,7 +1,8 @@
 import Realm from 'realm';
 import { schemas } from './models';
-import { log } from './utils/logger';
+import logger from './utils/logger';
 import { getOrCreateEncryptionKey } from './utils/encryption';
+import SecurityEvents from './utils/securityEvents';
 
 /**
  * Database Configuration
@@ -53,17 +54,23 @@ export const initializeDatabase = async (
       // Migration function (will be needed when we update schemas in the future)
       onMigration: (oldRealm, newRealm) => {
         // Handle schema migrations here as we evolve the database
-        log.info(
+        logger.info(
           `Migrating database from version ${oldRealm.schemaVersion} to ${newRealm.schemaVersion}`,
         );
+        SecurityEvents.emitEvent('db.migration', {
+          from: oldRealm.schemaVersion,
+          to: newRealm.schemaVersion,
+        });
       },
     };
 
     realmInstance = await Realm.open(config);
-    log.info('PrivFlow database initialized with AES-256 encryption');
+    logger.info('PrivFlow database initialized with AES-256 encryption');
+    SecurityEvents.emitEvent('db.init.success');
     return realmInstance;
   } catch (error) {
-    log.error('Failed to initialize encrypted database', { error });
+    logger.error('Failed to initialize encrypted database', { error });
+    SecurityEvents.emitEvent('db.init.failure');
     throw error;
   }
 };
@@ -89,7 +96,7 @@ export const closeDatabase = (): void => {
   if (realmInstance && !realmInstance.isClosed) {
     realmInstance.close();
     realmInstance = null;
-    log.info('Database connection closed');
+    logger.info('Database connection closed');
   }
 };
 
@@ -101,5 +108,5 @@ export const clearDatabase = (): void => {
   realm.write(() => {
     realm.deleteAll();
   });
-  log.debug('All data cleared from database');
+  logger.debug('All data cleared from database');
 };

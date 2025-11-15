@@ -48,4 +48,27 @@ module.exports = {
     'coverage/',
     '*.config.js',
   ],
+  overrides: [
+    {
+      files: [
+        '**/__tests__/**/*.{ts,tsx,js,jsx}',
+        '**/__mocks__/**/*.{ts,tsx,js,jsx}',
+      ],
+      rules: {
+        '@typescript-eslint/no-require-imports': 'off',
+        '@typescript-eslint/no-var-requires': 'off',
+        // tests often attach fields/mocks dynamically; allow ts comments with expectation
+        '@typescript-eslint/ban-ts-comment': [
+          'warn',
+          {
+            'ts-ignore': true,
+            'ts-expect-error': true,
+            minimumDescriptionLength: 0,
+          },
+        ],
+        // short-circuit expressions can be common in tests, but keep as error elsewhere
+        'no-unused-expressions': 'off',
+      },
+    },
+  ],
 };

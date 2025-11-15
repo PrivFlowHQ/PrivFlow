@@ -13,7 +13,6 @@ jest.mock('react-native-keychain', () => ({
 
 // Mock react-native-gesture-handler globally for all tests
 jest.mock('react-native-gesture-handler', () => {
-  // eslint-disable-next-line @typescript-eslint/no-require-imports
   const View = require('react-native').View;
   return {
     Swipeable: View,
@@ -75,3 +74,13 @@ console.error = (...args) => {
   }
   originalError(...args);
 };
+
+// Ensure React Native Alert is always defined and silent in tests
+try {
+  const RN = require('react-native');
+  if (RN && RN.Alert && typeof RN.Alert.alert === 'function') {
+    jest.spyOn(RN.Alert, 'alert').mockImplementation(() => {});
+  } else if (RN) {
+    RN.Alert = { alert: jest.fn() };
+  }
+} catch {}

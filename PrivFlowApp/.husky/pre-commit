@@ -1,1 +1,2 @@
+cd PrivFlowApp
 npx lint-staged

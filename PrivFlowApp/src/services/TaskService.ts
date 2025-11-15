@@ -70,6 +70,22 @@ export class TaskService {
   }
 
   /**
+   * Explicit live results variant (alias of getAllTasks)
+   */
+  static getAllTasksLive(): Realm.Results<Task> {
+    return this.getAllTasks();
+  }
+
+  /**
+   * Snapshot variant returning a plain array
+   */
+  static getAllTasksSnapshot(): Task[] {
+    const db = getDatabase();
+    const results = db.objects<Task>('Task');
+    return Array.from(results);
+  }
+
+  /**
    * Get a task by ID
    */
   static getTaskById(id: Realm.BSON.ObjectId): Task | null {
@@ -132,6 +148,16 @@ export class TaskService {
     const tasks = db.objects<Task>('Task');
 
     return tasks.filtered('priority == $0', priority).map(task => task);
+  }
+
+  /**
+   * Paginated snapshot retrieval for large task lists
+   */
+  static getTasksPage(params: { offset?: number; limit?: number }): Task[] {
+    const { offset = 0, limit = 50 } = params;
+    const db = getDatabase();
+    const results = db.objects<Task>('Task').sorted('createdAt', true);
+    return Array.from(results).slice(offset, offset + limit);
   }
 
   /**

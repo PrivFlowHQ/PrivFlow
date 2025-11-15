@@ -72,6 +72,17 @@ export class CalendarService {
     return db.objects<CalendarEvent>('CalendarEvent');
   }
 
+  /** Live alias */
+  static getAllEventsLive(): Realm.Results<CalendarEvent> {
+    return this.getAllEvents();
+  }
+
+  /** Snapshot array */
+  static getAllEventsSnapshot(): CalendarEvent[] {
+    const db = getDatabase();
+    return Array.from(db.objects<CalendarEvent>('CalendarEvent'));
+  }
+
   /**
    * Get calendar events by date range
    */

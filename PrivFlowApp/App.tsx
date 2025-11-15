@@ -15,6 +15,7 @@ import { logScreenProtectionInit } from './src/utils/screenProtection';
 import ErrorBoundary from './src/utils/ErrorBoundary';
 import { ThemeProvider } from './src/theme';
 import { RootNavigator } from './src/navigation';
+import seedDevData from './src/dev/seed';
 
 /**
  * Application root component that renders the app shell and primary protection layers.
@@ -31,6 +32,17 @@ function App() {
   useEffect(() => {
     // Initialize screen protection on app launch
     logScreenProtectionInit();
+  }, []);
+
+  // Optional dev data seeding: enable via global flag
+  useEffect(() => {
+    const seedFlag = (
+      globalThis as unknown as { __PRIVFLOW_SEED_DEV__?: unknown }
+    ).__PRIVFLOW_SEED_DEV__;
+    const shouldSeed = __DEV__ && (seedFlag === true || seedFlag === '1');
+    if (shouldSeed) {
+      seedDevData();
+    }
   }, []);
 
   // Debug bypass for biometric: set in Metro console with
