@@ -209,7 +209,16 @@ export const BiometricPrompt: React.FC<BiometricPromptProps> = ({
       const errType = classifyBiometricError(error);
       if (errType === 'locked') {
         // Keep UI and consumers in sync with a locked-out state
-        setStatus(prev => (prev ? { ...prev, lockedOut: true } : prev));
+        setStatus(prev =>
+          prev
+            ? { ...prev, lockedOut: true }
+            : {
+                enabled: true,
+                lockedOut: true,
+                failedAttempts: 3,
+                biometryType: 'Biometric',
+              },
+        );
         onLockout?.();
         showLockoutAlert();
         return;
