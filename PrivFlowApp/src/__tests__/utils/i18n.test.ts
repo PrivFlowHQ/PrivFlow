@@ -14,4 +14,14 @@ describe('i18n.t', () => {
     const out = t('biometric.failed.message');
     expect(out).toContain('remaining');
   });
+
+  it('preserves placeholder when variable is missing', () => {
+    const out = t('biometric.failed.message', {});
+    expect(out).toBe('Incorrect biometric. {remaining} attempt(s) remaining.');
+  });
+
+  it('preserves placeholder for missing variable, substitutes provided ones', () => {
+    const out = t('biometric.failed.message', { other: 'value' });
+    expect(out).toContain('{remaining}');
+  });
 });

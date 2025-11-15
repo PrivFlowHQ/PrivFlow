@@ -27,7 +27,10 @@ const current = en; // Placeholder for future locales
 export function t(key: string, vars?: Record<string, string | number>): string {
   const template = current[key] ?? key;
   if (!vars) return template;
-  return template.replace(/\{(\w+)\}/g, (_, k) => String(vars[k] ?? ''));
+  return template.replace(/\{(\w+)\}/g, (match, k) => {
+    // If variable is missing, keep the placeholder intact
+    return vars[k] !== undefined ? String(vars[k]) : match;
+  });
 }
 
 export default { t };
