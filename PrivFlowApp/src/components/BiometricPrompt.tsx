@@ -170,8 +170,8 @@ export const BiometricPrompt: React.FC<BiometricPromptProps> = ({
           onLockout?.();
           showLockoutAlert();
         } else {
-          // Show remaining attempts
-          const remaining = remainingAttempts(currentStatus.failedAttempts, 3);
+          // Show remaining attempts (use default max from policy)
+          const remaining = remainingAttempts(currentStatus.failedAttempts);
           const canTry = canRetry(retryCount, MAX_RETRY_ATTEMPTS);
 
           Alert.alert(

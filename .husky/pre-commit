@@ -1,8 +1,10 @@
 #!/bin/sh
 . "$(dirname "$0")/_/husky.sh"
 
-# Run linters/formatters via lint-staged
+# Run linters/formatters via lint-staged from PrivFlowApp
+cd PrivFlowApp || exit 1
 npx --no-install lint-staged
+cd ..
 
 # Run tests quickly; allow opting out with SKIP_TESTS=1
 if [ "$SKIP_TESTS" != "1" ]; then
