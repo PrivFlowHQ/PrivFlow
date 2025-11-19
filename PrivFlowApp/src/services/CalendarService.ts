@@ -1,6 +1,7 @@
 import Realm from 'realm';
 import { CalendarEvent } from '../models/CalendarEvent';
-import { getDatabase } from '../database';
+import { getDatabase, initializeDatabase } from '../database';
+import logger from '../utils/logger';
 
 /**
  * Input type for creating a calendar event (plain object, not Realm.Object)
@@ -69,7 +70,11 @@ export class CalendarService {
    */
   static getAllEvents(): Realm.Results<CalendarEvent> {
     const db = getDatabase();
-    return db.objects<CalendarEvent>('CalendarEvent');
+    const results = db.objects<CalendarEvent>('CalendarEvent');
+    logger.debug('CalendarService.getAllEvents called', {
+      count: results.length,
+    });
+    return results;
   }
 
   /** Live alias */
