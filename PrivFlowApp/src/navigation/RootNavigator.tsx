@@ -10,7 +10,7 @@
 
 /* eslint-disable prettier/prettier */
 import React, { useEffect, useMemo, useState } from 'react';
-import { AppState } from 'react-native';
+import { AppState, View, Text } from 'react-native';
 import { createStackNavigator } from '@react-navigation/stack';
 import {
   NavigationContainer,
@@ -53,15 +53,12 @@ interface RootNavigatorProps {
   isAuthenticated?: boolean;
 }
 
-export const RootNavigator: React.FC<RootNavigatorProps> = ({
-  isAuthenticated = false,
-}) => {
+export const RootNavigator: React.FC<RootNavigatorProps> = ({ isAuthenticated = false }) => {
   const { theme } = useTheme();
   const navigationRef = useNavigationContainerRef();
-  const [initialState, setInitialState] = useState<
-    NavigationState | undefined
-  >();
+  const [initialState, setInitialState] = useState<NavigationState | undefined>();
   const [isReady, setIsReady] = useState(false);
+  const debugVisual = (globalThis as any).__PRIVFLOW_DEBUG_VISUAL__;
 
   // Restore navigation state on mount only
   useEffect(() => {
@@ -82,36 +79,48 @@ export const RootNavigator: React.FC<RootNavigatorProps> = ({
     restoreState();
   }, []);
 
+  // Log navigation readiness transition
+  useEffect(() => {
+    if (isReady) {
+      logger.debug('RootNavigator ready', {
+        initialStatePresent: Boolean(initialState),
+        isAuthenticated,
+      });
+    }
+  }, [isReady, initialState, isAuthenticated]);
+
   // Clear incompatible state when auth status changes
   useEffect(() => {
     if (!isReady || !navigationRef.isReady()) return;
-
     const checkAndClearIncompatibleState = async () => {
-      if (initialState) {
-        const stateRootName = initialState.routes?.[0]?.name;
-        if (
-          (!isAuthenticated && stateRootName === 'Main') ||
-          (isAuthenticated && stateRootName === 'Auth')
-        ) {
-          logger.warn('Clearing incompatible navigation state');
-          SecurityEvents.emitEvent('navigation.incompatibleCleared', {
-            stateRootName,
-            target: isAuthenticated ? 'Main' : 'Auth',
-          });
-          await clearNavigationState();
-          // Use resetRoot instead of setInitialState to properly reset navigation
-          navigationRef.resetRoot({
-            index: 0,
-            routes: [{ name: isAuthenticated ? 'Main' : 'Auth' }],
-          });
-          // Clear initialState to prevent redundant reset attempts on effect re-runs
-          setInitialState(undefined);
-        }
+      if (!initialState) return;
+      const stateRootName = initialState.routes?.[0]?.name;
+      const incompatible = (!isAuthenticated && stateRootName === 'Main') || (isAuthenticated && stateRootName === 'Auth');
+      if (incompatible) {
+        logger.warn('Clearing incompatible navigation state');
+        SecurityEvents.emitEvent('navigation.incompatibleCleared', {
+          stateRootName,
+          target: isAuthenticated ? 'Main' : 'Auth',
+        });
+        await clearNavigationState();
+        navigationRef.resetRoot({
+          index: 0,
+          routes: [{ name: isAuthenticated ? 'Main' : 'Auth' }],
+        });
+        setInitialState(undefined);
       }
     };
-
     checkAndClearIncompatibleState();
   }, [isAuthenticated, isReady, initialState, navigationRef]);
+
+  // Log auth flow changes impacting root navigator
+  useEffect(() => {
+    if (navigationRef.isReady()) {
+      logger.debug('RootNavigator auth state changed', {
+        isAuthenticated,
+      });
+    }
+  }, [isAuthenticated, navigationRef]);
 
   const debouncedSave = useMemo(() => debounce(saveNavigationState, 800), []);
 
@@ -133,7 +142,8 @@ export const RootNavigator: React.FC<RootNavigatorProps> = ({
   }
 
   return (
-    <NavigationContainer
+    <>
+      <NavigationContainer
       ref={navigationRef}
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       linking={linking as any} // Type casting to avoid complex type issues with nested navigators
@@ -150,26 +160,14 @@ export const RootNavigator: React.FC<RootNavigatorProps> = ({
           notification: theme.colors.error,
         },
         fonts: {
-          regular: {
-            fontFamily: 'System',
-            fontWeight: '400',
-          },
-          medium: {
-            fontFamily: 'System',
-            fontWeight: '500',
-          },
-          bold: {
-            fontFamily: 'System',
-            fontWeight: '700',
-          },
-          heavy: {
-            fontFamily: 'System',
-            fontWeight: '800',
-          },
+          regular: { fontFamily: 'System', fontWeight: '400' },
+          medium: { fontFamily: 'System', fontWeight: '500' },
+          bold: { fontFamily: 'System', fontWeight: '700' },
+          heavy: { fontFamily: 'System', fontWeight: '800' },
         },
       }}
     >
-      <Stack.Navigator
+        <Stack.Navigator
         screenOptions={{
           headerShown: false,
           presentation: 'card',
@@ -206,7 +204,26 @@ export const RootNavigator: React.FC<RootNavigatorProps> = ({
             </Stack.Group>
           </>
         )}
-      </Stack.Navigator>
-    </NavigationContainer>
+        </Stack.Navigator>
+      </NavigationContainer>
+      {debugVisual && navigationRef.isReady() && (
+        <View
+          pointerEvents="none"
+          style={{
+            position: 'absolute',
+            top: 4,
+            left: 4,
+            backgroundColor: 'rgba(0,0,0,0.6)',
+            paddingHorizontal: 8,
+            paddingVertical: 4,
+            borderRadius: 4,
+          }}
+        >
+          <Text style={{ color: '#fff', fontSize: 10 }}>
+            Route: {navigationRef.getCurrentRoute()?.name}
+          </Text>
+        </View>
+      )}
+    </>
   );
 };

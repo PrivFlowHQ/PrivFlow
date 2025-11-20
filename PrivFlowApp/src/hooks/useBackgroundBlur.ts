@@ -12,6 +12,7 @@
 
 import { useState, useEffect } from 'react';
 import { AppState, AppStateStatus } from 'react-native';
+import logger from '../utils/logger';
 
 /**
  * Hook to track when app is in background
@@ -19,27 +20,25 @@ import { AppState, AppStateStatus } from 'react-native';
  * @returns true when app is in background, false when active
  */
 export const useBackgroundBlur = (): boolean => {
+  // Start as foreground; only flip true on explicit background state
   const [isInBackground, setIsInBackground] = useState<boolean>(false);
 
   useEffect(() => {
-    // Initialize state
-    const currentState = AppState.currentState;
-    setIsInBackground(currentState !== 'active');
+    const handleChange = (nextAppState: AppStateStatus) => {
+      const shouldBlur = nextAppState === 'background';
+      if (shouldBlur !== isInBackground) {
+        logger.debug('Background blur state changed', {
+          appState: nextAppState,
+          shouldBlur,
+        });
+        setIsInBackground(shouldBlur);
+      }
+    };
 
     // Listen for app state changes
-    const subscription = AppState.addEventListener(
-      'change',
-      (nextAppState: AppStateStatus) => {
-        // App is in background if not active
-        setIsInBackground(nextAppState !== 'active');
-      },
-    );
-
-    // Cleanup listener on unmount
-    return () => {
-      subscription.remove();
-    };
-  }, []);
+    const subscription = AppState.addEventListener('change', handleChange);
+    return () => subscription.remove();
+  }, [isInBackground]);
 
   return isInBackground;
 };
