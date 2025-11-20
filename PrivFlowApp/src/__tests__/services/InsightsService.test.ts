@@ -69,19 +69,32 @@ describe('InsightsService', () => {
     });
 
     it('should detect overlapping meetings', () => {
+      // Mock Date to ensure isToday() works correctly
+      const realDate = Date;
+      const mockDate = new realDate('2025-11-19T12:00:00');
+      global.Date = class extends realDate {
+        constructor() {
+          super();
+          return mockDate;
+        }
+        static now() {
+          return mockDate.getTime();
+        }
+      } as DateConstructor;
+
       const mockEvents = [
         {
           id: '1',
           title: 'Meeting 1',
-          startTime: new Date('2025-11-19T09:00:00'),
-          endTime: new Date('2025-11-19T10:30:00'),
+          startTime: new realDate('2025-11-19T09:00:00'),
+          endTime: new realDate('2025-11-19T10:30:00'),
           isAllDay: false,
         },
         {
           id: '2',
           title: 'Meeting 2',
-          startTime: new Date('2025-11-19T10:00:00'),
-          endTime: new Date('2025-11-19T11:00:00'),
+          startTime: new realDate('2025-11-19T10:00:00'),
+          endTime: new realDate('2025-11-19T11:00:00'),
           isAllDay: false,
         },
       ];
@@ -90,9 +103,13 @@ describe('InsightsService', () => {
         mockEvents,
       );
 
-      const insights = InsightsService.computeCalendarInsights();
+      try {
+        const insights = InsightsService.computeCalendarInsights();
 
-      expect(insights.some(i => i.title.includes('overlap'))).toBe(true);
+        expect(insights.some(i => i.title.includes('overlap'))).toBe(true);
+      } finally {
+        global.Date = realDate;
+      }
     });
   });
 
