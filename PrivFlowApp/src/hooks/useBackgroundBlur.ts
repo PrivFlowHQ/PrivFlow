@@ -25,6 +25,19 @@ export const useBackgroundBlur = (): boolean => {
   const [isInBackground, setIsInBackground] = useState<boolean>(false);
 
   useEffect(() => {
+    // Add 100ms delay before checking initial AppState to balance:
+    // 1. UX: Avoids black screen on Android emulator launch (where AppState reports wrong state)
+    // 2. Security: Still catches legitimate background states quickly enough to protect content
+    const timer = setTimeout(() => {
+      const currentState = AppState.currentState;
+      if (currentState === 'background' || currentState === 'inactive') {
+        logger.debug('Background blur initial state detected', {
+          appState: currentState,
+        });
+        setIsInBackground(true);
+      }
+    }, 100);
+
     const handleChange = (nextAppState: AppStateStatus) => {
       const shouldBlur =
         nextAppState === 'background' || nextAppState === 'inactive';
@@ -37,7 +50,10 @@ export const useBackgroundBlur = (): boolean => {
 
     // Listen for app state changes
     const subscription = AppState.addEventListener('change', handleChange);
-    return () => subscription.remove();
+    return () => {
+      clearTimeout(timer);
+      subscription.remove();
+    };
   }, []);
 
   return isInBackground;

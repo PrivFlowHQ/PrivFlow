@@ -32,24 +32,39 @@ describe('InsightsService', () => {
     it('should detect heavy meeting day with 5+ meetings', () => {
       // Mock Date to ensure isToday() works correctly
       const realDate = Date;
-      const mockDate = new Date('2025-11-19T12:00:00');
+      const mockDate = new realDate('2025-11-19T12:00:00');
       global.Date = class extends realDate {
-        constructor() {
-          super();
-          return mockDate;
+        constructor(...args: any[]) {
+          // When no args, behave like "now" fixed at mockDate; otherwise delegate
+          if (args.length === 0) {
+            super(mockDate.getTime());
+          } else {
+            // @ts-expect-error forwarding arbitrary ctor args to Date
+            super(...args);
+          }
         }
         static now() {
           return mockDate.getTime();
         }
       } as DateConstructor;
 
-      const mockEvents = Array.from({ length: 5 }, (_, i) => ({
-        id: `${i}`,
-        title: `Meeting ${i}`,
-        startTime: new Date(`2025-11-19T${9 + i}:00:00`),
-        endTime: new Date(`2025-11-19T${9 + i}:30:00`),
-        isAllDay: false,
-      }));
+      // Create events on the mocked "today" to ensure isToday() filter works
+      const today = new realDate(mockDate);
+      today.setHours(0, 0, 0, 0); // Start of day
+      
+      const mockEvents = Array.from({ length: 5 }, (_, i) => {
+        const startTime = new realDate(today);
+        startTime.setHours(9 + i, 0, 0, 0);
+        const endTime = new realDate(today);
+        endTime.setHours(9 + i, 30, 0, 0);
+        return {
+          id: `${i}`,
+          title: `Meeting ${i}`,
+          startTime,
+          endTime,
+          isAllDay: false,
+        };
+      });
 
       (CalendarService.getAllEventsSnapshot as jest.Mock).mockReturnValue(
         mockEvents,
@@ -73,9 +88,14 @@ describe('InsightsService', () => {
       const realDate = Date;
       const mockDate = new realDate('2025-11-19T12:00:00');
       global.Date = class extends realDate {
-        constructor() {
-          super();
-          return mockDate;
+        constructor(...args: any[]) {
+          // When no args, behave like \"now\" fixed at mockDate; otherwise delegate
+          if (args.length === 0) {
+            super(mockDate.getTime());
+          } else {
+            // @ts-expect-error forwarding arbitrary ctor args to Date
+            super(...args);
+          }
         }
         static now() {
           return mockDate.getTime();

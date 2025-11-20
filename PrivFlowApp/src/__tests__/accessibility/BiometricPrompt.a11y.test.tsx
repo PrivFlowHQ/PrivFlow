@@ -28,8 +28,8 @@ describe('BiometricPrompt accessibility', () => {
   });
 
   afterEach(async () => {
-    // Wait for any pending async operations to complete
-    await waitFor(() => {}, { timeout: 100 });
+    // Allow pending timers/promises to settle
+    await new Promise(resolve => setTimeout(resolve, 100));
   });
 
   it('renders loading state with progressbar role', () => {
