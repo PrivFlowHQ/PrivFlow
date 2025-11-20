@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, fireEvent } from '@testing-library/react-native';
+import { render, fireEvent, cleanup } from '@testing-library/react-native';
 import { Text } from 'react-native';
 import { EmptyState } from '../../../components/ui/EmptyState';
 import { ThemeProvider } from '../../../theme';
@@ -8,6 +8,9 @@ const renderWithTheme = (component: React.ReactElement) =>
   render(<ThemeProvider>{component}</ThemeProvider>);
 
 describe('EmptyState', () => {
+  afterEach(() => {
+    cleanup();
+  });
   it('renders with string icon', () => {
     const { getByText } = renderWithTheme(
       <EmptyState
