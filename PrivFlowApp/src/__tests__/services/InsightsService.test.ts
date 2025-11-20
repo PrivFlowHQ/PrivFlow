@@ -51,7 +51,7 @@ describe('InsightsService', () => {
       // Create events on the mocked "today" to ensure isToday() filter works
       const today = new realDate(mockDate);
       today.setHours(0, 0, 0, 0); // Start of day
-      
+
       const mockEvents = Array.from({ length: 5 }, (_, i) => {
         const startTime = new realDate(today);
         startTime.setHours(9 + i, 0, 0, 0);

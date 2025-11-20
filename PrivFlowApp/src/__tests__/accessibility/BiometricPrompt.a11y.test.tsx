@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, waitFor } from '@testing-library/react-native';
+import { render } from '@testing-library/react-native';
 import { BiometricPrompt } from '../../components/BiometricPrompt';
 import * as BiometricAuth from '../../services/BiometricAuth';
 
@@ -29,7 +29,7 @@ describe('BiometricPrompt accessibility', () => {
 
   afterEach(async () => {
     // Allow pending timers/promises to settle
-    await new Promise(resolve => setTimeout(resolve, 100));
+    await new Promise<void>(resolve => setTimeout(resolve, 100));
   });
 
   it('renders loading state with progressbar role', () => {

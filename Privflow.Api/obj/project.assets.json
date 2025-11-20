@@ -487,11 +487,11 @@
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "C:\\Users\\sidha\\ProjectKeystone\\Keystone.Api\\Keystone.Api.csproj",
-      "projectName": "Keystone.Api",
-      "projectPath": "C:\\Users\\sidha\\ProjectKeystone\\Keystone.Api\\Keystone.Api.csproj",
+      "projectUniqueName": "C:\\Users\\sidha\\PrivFlow\\Privflow.Api\\Privflow.Api.csproj",
+      "projectName": "Privflow.Api",
+      "projectPath": "C:\\Users\\sidha\\PrivFlow\\Privflow.Api\\Privflow.Api.csproj",
       "packagesPath": "C:\\Users\\sidha\\.nuget\\packages\\",
-      "outputPath": "C:\\Users\\sidha\\ProjectKeystone\\Keystone.Api\\obj\\",
+      "outputPath": "C:\\Users\\sidha\\PrivFlow\\Privflow.Api\\obj\\",
       "projectStyle": "PackageReference",
       "configFilePaths": [
         "C:\\Users\\sidha\\AppData\\Roaming\\NuGet\\NuGet.Config"
