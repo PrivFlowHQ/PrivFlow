@@ -53,8 +53,8 @@ export const PrivacyBlur: React.FC<PrivacyBlurProps> = ({
         .then(({ default: logger }) => {
           logger.debug('PrivacyBlur visibility changed', { isInBackground });
         })
-        .catch(e => {
-          console.warn('Failed to load logger for PrivacyBlur debug', e);
+        .catch(() => {
+          // Logger import failed silently
         });
     }
   }, [isInBackground]);
