@@ -12,6 +12,7 @@ import {
   decodeData,
 } from '../../utils/encryption';
 import base64 from 'react-native-base64';
+import logger from '../../utils/logger';
 
 // Mock react-native-keychain
 jest.mock('react-native-keychain');
@@ -65,18 +66,27 @@ describe('Encryption Utilities', () => {
       expect(mockRandomValues).toHaveBeenCalledWith(expect.any(Uint8Array));
     });
 
-    it('should throw error if crypto.getRandomValues is not available', async () => {
+    it('should use Math.random fallback when crypto.getRandomValues is not available', async () => {
       // Temporarily remove crypto.getRandomValues
       const originalCrypto = global.crypto;
+      const loggerWarnSpy = jest.spyOn(logger, 'warn');
       try {
         global.crypto = undefined;
 
-        await expect(generateEncryptionKey()).rejects.toThrow(
-          'crypto.getRandomValues not available',
+        const key = await generateEncryptionKey();
+
+        // Should still generate a key using fallback
+        expect(key).toBeInstanceOf(ArrayBuffer);
+        expect(key.byteLength).toBe(64);
+
+        // Should log warning about using Math.random
+        expect(loggerWarnSpy).toHaveBeenCalledWith(
+          expect.stringContaining('crypto.getRandomValues not available'),
         );
       } finally {
         // Restore even if test fails
         global.crypto = originalCrypto;
+        loggerWarnSpy.mockRestore();
       }
     });
   });

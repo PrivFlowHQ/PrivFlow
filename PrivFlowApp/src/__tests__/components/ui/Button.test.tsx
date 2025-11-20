@@ -173,4 +173,38 @@ describe('Button', () => {
 
     expect(getByRole('button')).toBeTruthy();
   });
+
+  it('should handle invalid variant gracefully', () => {
+    const { getByText } = render(
+      <ThemeProvider>
+        <Button variant={'invalid' as any}>Invalid Variant</Button>
+      </ThemeProvider>,
+    );
+
+    expect(getByText('Invalid Variant')).toBeTruthy();
+  });
+
+  it('should render disabled outlined button correctly', () => {
+    const { getByText } = render(
+      <ThemeProvider>
+        <Button variant="outlined" disabled>
+          Disabled Outlined
+        </Button>
+      </ThemeProvider>,
+    );
+
+    expect(getByText('Disabled Outlined')).toBeTruthy();
+  });
+
+  it('should render disabled text button correctly', () => {
+    const { getByText } = render(
+      <ThemeProvider>
+        <Button variant="text" disabled>
+          Disabled Text
+        </Button>
+      </ThemeProvider>,
+    );
+
+    expect(getByText('Disabled Text')).toBeTruthy();
+  });
 });
