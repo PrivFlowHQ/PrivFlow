@@ -20,11 +20,9 @@ import logger from '../utils/logger';
  * @returns true when app is in background, false when active
  */
 export const useBackgroundBlur = (): boolean => {
-  // Check initial app state
-  const initialState = AppState.currentState;
-  const [isInBackground, setIsInBackground] = useState<boolean>(
-    initialState === 'background' || initialState === 'inactive',
-  );
+  // Start with false to avoid black screen on launch (especially on Android emulators
+  // where AppState.currentState may incorrectly report 'inactive' or 'background' initially)
+  const [isInBackground, setIsInBackground] = useState<boolean>(false);
 
   useEffect(() => {
     const handleChange = (nextAppState: AppStateStatus) => {

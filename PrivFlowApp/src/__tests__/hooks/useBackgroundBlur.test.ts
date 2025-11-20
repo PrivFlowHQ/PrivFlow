@@ -37,7 +37,7 @@ describe('useBackgroundBlur', () => {
     jest.restoreAllMocks();
   });
 
-  it('should return false when app is active', () => {
+  it('should return false on initial mount (regardless of AppState.currentState)', () => {
     currentState = 'active';
 
     const { result } = renderHook(() => useBackgroundBlur());
@@ -45,20 +45,22 @@ describe('useBackgroundBlur', () => {
     expect(result.current).toBe(false);
   });
 
-  it('should return true when app is in background', () => {
+  it('should return false on initial mount even when AppState is background', () => {
+    // This prevents black screen on Android emulator launch
     currentState = 'background';
 
     const { result } = renderHook(() => useBackgroundBlur());
 
-    expect(result.current).toBe(true);
+    expect(result.current).toBe(false);
   });
 
-  it('should return true when app is inactive', () => {
+  it('should return false on initial mount even when AppState is inactive', () => {
+    // This prevents black screen on Android emulator launch
     currentState = 'inactive';
 
     const { result } = renderHook(() => useBackgroundBlur());
 
-    expect(result.current).toBe(true);
+    expect(result.current).toBe(false);
   });
 
   it('should update when app state changes to background', () => {
@@ -77,9 +79,17 @@ describe('useBackgroundBlur', () => {
   });
 
   it('should update when app state changes to active', () => {
-    currentState = 'background';
+    // Start in active state (always false initially)
+    currentState = 'active';
 
     const { result } = renderHook(() => useBackgroundBlur());
+
+    expect(result.current).toBe(false);
+
+    // Simulate app going to background first
+    act(() => {
+      listeners.forEach(listener => listener('background'));
+    });
 
     expect(result.current).toBe(true);
 
