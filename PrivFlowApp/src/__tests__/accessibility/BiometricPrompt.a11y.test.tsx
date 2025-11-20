@@ -1,5 +1,5 @@
 import React from 'react';
-import { render } from '@testing-library/react-native';
+import { render, waitFor } from '@testing-library/react-native';
 import { BiometricPrompt } from '../../components/BiometricPrompt';
 import * as BiometricAuth from '../../services/BiometricAuth';
 
@@ -23,6 +23,15 @@ jest.mock('../../services/BiometricAuth', () => {
 
 // Basic accessibility presence checks
 describe('BiometricPrompt accessibility', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+  });
+
+  afterEach(async () => {
+    // Wait for any pending async operations to complete
+    await waitFor(() => {}, { timeout: 100 });
+  });
+
   it('renders loading state with progressbar role', () => {
     const mockBiometricAuth = BiometricAuth.default as jest.Mocked<
       typeof BiometricAuth.default
