@@ -58,6 +58,7 @@ export const RootNavigator: React.FC<RootNavigatorProps> = ({ isAuthenticated = 
   const navigationRef = useNavigationContainerRef();
   const [initialState, setInitialState] = useState<NavigationState | undefined>();
   const [isReady, setIsReady] = useState(false);
+  const [navIsReady, setNavIsReady] = useState(false);
   // Debug overlay - enable by setting (globalThis as any).__PRIVFLOW_DEBUG_VISUAL__ = true
   // Shows current route name in top-left corner
   const debugVisual = (globalThis as any).__PRIVFLOW_DEBUG_VISUAL__;
@@ -93,7 +94,7 @@ export const RootNavigator: React.FC<RootNavigatorProps> = ({ isAuthenticated = 
 
   // Clear incompatible state when auth status changes
   useEffect(() => {
-    if (!isReady || !navigationRef.isReady()) return;
+    if (!isReady || !navIsReady) return;
     const checkAndClearIncompatibleState = async () => {
       if (!initialState) return;
       const stateRootName = initialState.routes?.[0]?.name;
@@ -113,7 +114,7 @@ export const RootNavigator: React.FC<RootNavigatorProps> = ({ isAuthenticated = 
       }
     };
     checkAndClearIncompatibleState();
-  }, [isAuthenticated, isReady, initialState, navigationRef]);
+  }, [isAuthenticated, isReady, navIsReady, initialState, navigationRef]);
 
   // Log auth flow changes impacting root navigator
   useEffect(() => {
@@ -147,6 +148,7 @@ export const RootNavigator: React.FC<RootNavigatorProps> = ({ isAuthenticated = 
     <>
       <NavigationContainer
       ref={navigationRef}
+      onReady={() => setNavIsReady(true)}
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       linking={linking as any} // Type casting to avoid complex type issues with nested navigators
       initialState={initialState}

@@ -47,7 +47,7 @@ export const TaskListScreen: React.FC<
       };
       update();
       if (results && 'addListener' in results) {
-        results.addListener(update);
+        (results as any).addListener(update);
       }
     } catch (e) {
       logger.debug('TaskListScreen failed to load tasks', { error: e });

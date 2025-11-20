@@ -11,6 +11,7 @@ import {
   StyleSheet,
   type ListRenderItem,
 } from 'react-native';
+import Realm from 'realm';
 import type { CalendarStackScreenProps } from '../../navigation/types';
 import { useTheme } from '../../theme';
 import { CalendarService } from '../../services/CalendarService';

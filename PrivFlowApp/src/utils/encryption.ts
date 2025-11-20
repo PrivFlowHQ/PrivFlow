@@ -56,7 +56,7 @@ export const generateEncryptionKey = async (): Promise<ArrayBuffer> => {
     // Fill with cryptographically secure random values
     // In React Native, crypto is available globally via polyfill
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const globalCrypto = (global as any).crypto;
+    const globalCrypto = global.crypto;
     if (globalCrypto && typeof globalCrypto.getRandomValues === 'function') {
       globalCrypto.getRandomValues(key);
       logger.info('Generated new encryption key using crypto.getRandomValues');

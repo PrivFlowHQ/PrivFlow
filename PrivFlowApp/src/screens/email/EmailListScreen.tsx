@@ -11,6 +11,7 @@ import {
   StyleSheet,
   type ListRenderItem,
 } from 'react-native';
+import Realm from 'realm';
 import type { EmailStackScreenProps } from '../../navigation/types';
 import { useTheme } from '../../theme';
 import { EmailService } from '../../services/EmailService';
