@@ -1,4 +1,3 @@
-/* eslint-disable prettier/prettier */
 type Dict = Record<string, string>;
 
 const en: Dict = {

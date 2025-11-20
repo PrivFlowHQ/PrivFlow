@@ -42,18 +42,33 @@ export const HomeScreen: React.FC<HomeStackScreenProps<'Home'>> = () => {
     <ScrollView style={{ flex: 1, backgroundColor: theme.colors.background }}>
       <Text style={[styles.title, { color: theme.colors.text }]}>Overview</Text>
 
-      <Text style={[styles.sectionTitle, { color: theme.colors.text }]}>Email</Text>
+      <Text style={[styles.sectionTitle, { color: theme.colors.text }]}>
+        Email
+      </Text>
       <InsightsBanner items={emailInsights} />
 
-      <Text style={[styles.sectionTitle, { color: theme.colors.text }]}>Calendar</Text>
+      <Text style={[styles.sectionTitle, { color: theme.colors.text }]}>
+        Calendar
+      </Text>
       <InsightsBanner items={calendarInsights} />
 
-      <Text style={[styles.sectionTitle, { color: theme.colors.text }]}>Tasks</Text>
+      <Text style={[styles.sectionTitle, { color: theme.colors.text }]}>
+        Tasks
+      </Text>
       <InsightsBanner items={taskInsights} />
 
-      <View style={[styles.card, { borderColor: theme.colors.border, backgroundColor: theme.colors.surfaceSecondary }]}>
+      <View
+        style={[
+          styles.card,
+          {
+            borderColor: theme.colors.border,
+            backgroundColor: theme.colors.surfaceSecondary,
+          },
+        ]}
+      >
         <Text style={[styles.cardText, { color: theme.colors.textSecondary }]}>
-          Data snapshot — Emails: {counts.emails} · Events: {counts.events} · Tasks: {counts.tasks}
+          Data snapshot — Emails: {counts.emails} · Events: {counts.events} ·
+          Tasks: {counts.tasks}
         </Text>
       </View>
     </ScrollView>

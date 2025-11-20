@@ -34,7 +34,6 @@ export const InsightsService = {
       (acc, e) => acc + minutesBetween(e.startTime, e.endTime),
       0,
     );
- 
 
     // Overlaps count (naive O(n^2), fine for small dev data)
     let overlaps = 0;
@@ -59,7 +58,8 @@ export const InsightsService = {
       }
       if (e.endTime > last) last = e.endTime;
     }
-    if (workEnd > last) longest = Math.max(longest, minutesBetween(last, workEnd));
+    if (workEnd > last)
+      longest = Math.max(longest, minutesBetween(last, workEnd));
 
     const insights: Insight[] = [];
     insights.push({
@@ -77,7 +77,8 @@ export const InsightsService = {
     }
     insights.push({
       id: 'calendar-focus',
-      title: longest >= 60 ? 'Good focus block available' : 'Limited focus time',
+      title:
+        longest >= 60 ? 'Good focus block available' : 'Limited focus time',
       subtitle: `${longest} min free today`,
       severity: longest >= 120 ? 'success' : longest >= 60 ? 'info' : 'warn',
     });
@@ -96,7 +97,8 @@ export const InsightsService = {
     const todayNew = emails.filter(e => e.timestamp >= startOfToday);
 
     // Heuristic "action required" based on subject hints
-    const urgentKeywords = /(urgent|asap|action required|payment due|invoice|failed|alert|security|confirm)/i;
+    const urgentKeywords =
+      /(urgent|asap|action required|payment due|invoice|failed|alert|security|confirm)/i;
     const actionRequired = unread.filter(e => urgentKeywords.test(e.subject));
 
     // Frequent senders top 1-2

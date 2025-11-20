@@ -39,7 +39,9 @@ export const CalendarListScreen: React.FC<
       const updateFromResults = () => {
         try {
           if (!realmResults || typeof realmResults.length !== 'number') {
-            logger.warn('CalendarListScreen: realmResults not available or invalid');
+            logger.warn(
+              'CalendarListScreen: realmResults not available or invalid',
+            );
             return;
           }
 
@@ -73,7 +75,6 @@ export const CalendarListScreen: React.FC<
 
       // Subscribe to live changes when supported
       if (realmResults && 'addListener' in realmResults) {
-        // @ts-ignore runtime-guarded
         realmResults.addListener(updateFromResults);
       } else {
         logger.warn(
@@ -172,10 +173,7 @@ export const CalendarListScreen: React.FC<
 
   return (
     <View
-      style={[
-        styles.container,
-        { backgroundColor: theme.colors.background },
-      ]}
+      style={[styles.container, { backgroundColor: theme.colors.background }]}
     >
       <InsightsBanner items={insights} />
       <FlatList

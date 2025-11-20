@@ -48,11 +48,12 @@ export const PrivacyBlur: React.FC<PrivacyBlurProps> = ({
     // Debug visibility log when enabled via global flag
     const flag = (globalThis as any).__PRIVFLOW_DEBUG_VISUAL__;
     if (flag) {
-      // Lazy require to avoid cyclic import early
-      try {
-        const logger = require('../utils/logger').default;
-        logger.debug('PrivacyBlur visibility changed', { isInBackground });
-      } catch {}
+      // Lazy import to avoid cyclic import early
+      import('../utils/logger')
+        .then(({ default: logger }) => {
+          logger.debug('PrivacyBlur visibility changed', { isInBackground });
+        })
+        .catch(() => {});
     }
   }, [isInBackground]);
 

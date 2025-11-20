@@ -29,7 +29,9 @@ export const TaskListScreen: React.FC<
         const snapshot = Array.from(results as Realm.Results<Task>);
         setTasks(snapshot);
         try {
-          logger.debug('TaskListScreen updated from Realm', { count: snapshot.length });
+          logger.debug('TaskListScreen updated from Realm', {
+            count: snapshot.length,
+          });
         } catch {}
         try {
           setInsights(InsightsService.computeTaskInsights());
@@ -37,7 +39,6 @@ export const TaskListScreen: React.FC<
       };
       update();
       if (results && 'addListener' in results) {
-        // @ts-ignore
         results.addListener(update);
       }
     } catch {
@@ -54,12 +55,7 @@ export const TaskListScreen: React.FC<
   }, []);
 
   const renderItem = ({ item }: { item: Task }) => (
-    <View
-      style={[
-        styles.item,
-        { borderBottomColor: theme.colors.border },
-      ]}
-    >
+    <View style={[styles.item, { borderBottomColor: theme.colors.border }]}>
       <View style={styles.row}>
         <Text
           style={[styles.title, { color: theme.colors.text }]}
@@ -80,7 +76,9 @@ export const TaskListScreen: React.FC<
   );
 
   return (
-    <View style={[styles.container, { backgroundColor: theme.colors.background }]}> 
+    <View
+      style={[styles.container, { backgroundColor: theme.colors.background }]}
+    >
       <InsightsBanner items={insights} />
       <FlatList
         data={tasks}

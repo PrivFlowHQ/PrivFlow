@@ -12,7 +12,7 @@ export const InsightsBanner: React.FC<Props> = ({ items }) => {
   if (!items.length) return null;
 
   return (
-    <View style={[styles.container, { borderColor: theme.colors.border }]}> 
+    <View style={[styles.container, { borderColor: theme.colors.border }]}>
       <FlatList
         data={items}
         horizontal
@@ -28,10 +28,10 @@ export const InsightsBanner: React.FC<Props> = ({ items }) => {
                   item.severity === 'success'
                     ? theme.colors.success
                     : item.severity === 'warn'
-                    ? theme.colors.warning
-                    : item.severity === 'error'
-                    ? theme.colors.error
-                    : theme.colors.border,
+                      ? theme.colors.warning
+                      : item.severity === 'error'
+                        ? theme.colors.error
+                        : theme.colors.border,
               },
             ]}
           >
@@ -39,7 +39,9 @@ export const InsightsBanner: React.FC<Props> = ({ items }) => {
               {item.title}
             </Text>
             {item.subtitle ? (
-              <Text style={[styles.subtitle, { color: theme.colors.textSecondary }]}> 
+              <Text
+                style={[styles.subtitle, { color: theme.colors.textSecondary }]}
+              >
                 {item.subtitle}
               </Text>
             ) : null}

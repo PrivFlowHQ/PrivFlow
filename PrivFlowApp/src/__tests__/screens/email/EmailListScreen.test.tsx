@@ -32,7 +32,11 @@ describe('EmailListScreen', () => {
       .mockReturnValue(emails as any);
 
     const mockNavigation = { navigate: jest.fn() } as any;
-    const mockRoute = { key: 'EmailList', name: 'EmailList' as const, params: undefined };
+    const mockRoute = {
+      key: 'EmailList',
+      name: 'EmailList' as const,
+      params: undefined,
+    };
 
     render(
       <ThemeProvider>

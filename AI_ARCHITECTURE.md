@@ -336,17 +336,17 @@ Offline Engine (always works)
 
 ### Tier Comparison
 
-| Feature                     | Free Forever       | PrivFlow Pro             |
-| --------------------------- | ------------------ | ------------------------ |
-| **Offline Insights**        | ✅ Unlimited       | ✅ Unlimited             |
-| **Online AI Insights**      | 5 per day (Gemini) | Unlimited (GPT-4/Claude) |
-| **Provider Choice**         | Gemini only        | All providers            |
-| **Conversational AI**       | ❌                 | ✅                       |
-| **Proactive Notifications** | ❌                 | ✅                       |
-| **Insights History**        | 7 days             | Unlimited                |
-| **Pattern Detection**       | Basic              | Advanced                 |
-| **Priority Support**        | ❌                 | ✅                       |
-| **Price**                   | $0                 | $4.99/month or $49/year  |
+| Feature                     | Free Forever         | PrivFlow Pro             |
+| --------------------------- | -------------------- | ------------------------ |
+| **Offline Insights**        | ✅ Unlimited         | ✅ Unlimited             |
+| **Online AI Insights**      | 5 per day (Gemini)   | Unlimited (GPT-4/Claude) |
+| **Provider Choice**         | Gemini only          | All providers            |
+| **Conversational AI**       | ❌                   | ✅                       |
+| **Proactive Notifications** | ❌                   | ✅                       |
+| **Insights History**        | 7 days               | Unlimited                |
+| **Pattern Detection**       | Basic                | Advanced                 |
+| **Priority Support**        | ❌                   | ✅                       |
+| **Price**                   | $0                   | $4.99/month or $49/year  |
 
 ### Usage Tracking
 
