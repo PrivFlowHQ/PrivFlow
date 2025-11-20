@@ -338,14 +338,14 @@ Offline Engine (always works)
 
 | Feature                     | Free Forever       | PrivFlow Pro             |
 | --------------------------- | ------------------ | ------------------------ |
-| **Offline Insights**        | âœ… Unlimited      | âœ… Unlimited            |
+| **Offline Insights**        | ✅ Unlimited       | ✅ Unlimited             |
 | **Online AI Insights**      | 5 per day (Gemini) | Unlimited (GPT-4/Claude) |
 | **Provider Choice**         | Gemini only        | All providers            |
-| **Conversational AI**       | âŒ                 | âœ…                      |
-| **Proactive Notifications** | âŒ                 | âœ…                      |
+| **Conversational AI**       | ❌                 | ✅                       |
+| **Proactive Notifications** | ❌                 | ✅                       |
 | **Insights History**        | 7 days             | Unlimited                |
 | **Pattern Detection**       | Basic              | Advanced                 |
-| **Priority Support**        | âŒ                 | âœ…                      |
+| **Priority Support**        | ❌                 | ✅                       |
 | **Price**                   | $0                 | $4.99/month or $49/year  |
 
 ### Usage Tracking

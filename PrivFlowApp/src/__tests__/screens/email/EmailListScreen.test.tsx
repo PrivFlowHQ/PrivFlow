@@ -31,9 +31,12 @@ describe('EmailListScreen', () => {
       // Minimal mock that behaves like a Realm.Results<EmailMetadata>
       .mockReturnValue(emails as any);
 
+    const mockNavigation = { navigate: jest.fn() } as any;
+    const mockRoute = { key: 'EmailList', name: 'EmailList' as const, params: undefined };
+
     render(
       <ThemeProvider>
-        <EmailListScreen />
+        <EmailListScreen navigation={mockNavigation} route={mockRoute} />
       </ThemeProvider>,
     );
 

@@ -55,7 +55,7 @@ None in MVP: no server storage, hence no cross-border data transfer.
 Material changes will be versioned and dated. For MVP, updates appear in this file; post-cloud launch we may provide in-app notices.
 
 ## 12. Contact
-Questions or requests: privacy@privflow.app (placeholder). Do not send sensitive content in plain email; we will publish a PGP key before cloud launch.
+Questions or requests: <privacy@privflow.app> (placeholder). Do not send sensitive content in plain email; we will publish a PGP key before cloud launch.
 
 ## 13. MVP Limitations & Roadmap Transparency
 Missing (planned) features that may affect privacy posture:
