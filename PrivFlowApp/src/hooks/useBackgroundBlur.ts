@@ -30,19 +30,17 @@ export const useBackgroundBlur = (): boolean => {
     const handleChange = (nextAppState: AppStateStatus) => {
       const shouldBlur =
         nextAppState === 'background' || nextAppState === 'inactive';
-      if (shouldBlur !== isInBackground) {
-        logger.debug('Background blur state changed', {
-          appState: nextAppState,
-          shouldBlur,
-        });
-        setIsInBackground(shouldBlur);
-      }
+      logger.debug('Background blur state changed', {
+        appState: nextAppState,
+        shouldBlur,
+      });
+      setIsInBackground(shouldBlur);
     };
 
     // Listen for app state changes
     const subscription = AppState.addEventListener('change', handleChange);
     return () => subscription.remove();
-  }, [isInBackground]);
+  }, []);
 
   return isInBackground;
 };

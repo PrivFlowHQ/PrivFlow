@@ -12,6 +12,7 @@ import { InsightsBanner } from '../../components/insights/InsightsBanner';
 import { EmailService } from '../../services/EmailService';
 import { CalendarService } from '../../services/CalendarService';
 import { TaskService } from '../../services/TaskService';
+import logger from '../../utils/logger';
 
 export const HomeScreen: React.FC<HomeStackScreenProps<'Home'>> = () => {
   const { theme } = useTheme();
@@ -35,7 +36,9 @@ export const HomeScreen: React.FC<HomeStackScreenProps<'Home'>> = () => {
         events: CalendarService.getAllEventsSnapshot().length,
         tasks: TaskService.getAllTasksSnapshot().length,
       });
-    } catch {}
+    } catch (e) {
+      logger.debug('HomeScreen failed to compute insights', { error: e });
+    }
   }, []);
 
   return (

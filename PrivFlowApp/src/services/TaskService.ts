@@ -70,7 +70,12 @@ export class TaskService {
     const results = db.objects<Task>('Task');
     try {
       logger.debug('TaskService.getAllTasks called', { count: results.length });
-    } catch {}
+    } catch (err) {
+      console.error(
+        'Logger debug call failed in TaskService.getAllTasks:',
+        err,
+      );
+    }
     return results;
   }
 

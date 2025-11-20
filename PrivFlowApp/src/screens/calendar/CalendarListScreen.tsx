@@ -58,7 +58,10 @@ export const CalendarListScreen: React.FC<
             const ins = InsightsService.computeCalendarInsights();
             setInsights(ins);
           } catch (e) {
-            // non-fatal
+            logger.debug(
+              'CalendarListScreen non-fatal error in insights update',
+              { error: e },
+            );
           }
         } catch (innerError) {
           logger.warn('CalendarListScreen failed to build snapshot', {

@@ -61,10 +61,16 @@ export const generateEncryptionKey = async (): Promise<ArrayBuffer> => {
       globalCrypto.getRandomValues(key);
       logger.info('Generated new encryption key using crypto.getRandomValues');
     } else {
+      // CRITICAL: Math.random fallback is NOT cryptographically secure
       // Dev/emulator fallback: use Math.random when crypto is unavailable.
       // This is NOT cryptographically secure and should not be used in
       // production environments, but it unblocks local development where
       // the global crypto polyfill may not be configured.
+      if (!__DEV__) {
+        throw new Error(
+          'crypto.getRandomValues not available in production environment',
+        );
+      }
       logger.warn(
         'crypto.getRandomValues not available; using Math.random fallback for encryption key (dev only)',
       );
@@ -72,7 +78,6 @@ export const generateEncryptionKey = async (): Promise<ArrayBuffer> => {
         key[i] = Math.floor(Math.random() * 256);
       }
     }
-    logger.info('Generated new encryption key');
     return key.buffer;
   } catch (error) {
     logger.error('Failed to generate encryption key', {

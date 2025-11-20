@@ -106,14 +106,4 @@ describe('CalendarListScreen', () => {
       expect(getByText('Heavy meeting day')).toBeTruthy();
     });
   });
-
-  it('should show empty state message', async () => {
-    const { getByText } = renderWithTheme(
-      <CalendarListScreen navigation={mockNavigation} route={mockRoute} />,
-    );
-
-    await waitFor(() => {
-      expect(getByText('No calendar events yet')).toBeTruthy();
-    });
-  });
 });

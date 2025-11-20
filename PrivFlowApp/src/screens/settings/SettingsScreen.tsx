@@ -14,7 +14,7 @@ import {
 } from 'react-native';
 import type { SettingsStackScreenProps } from '../../navigation/types';
 import { useTheme } from '../../theme';
-import seedDevData from '../../dev/seed';
+import { seedDevData } from '../../dev/seed';
 import { initializeDatabase, clearDatabase } from '../../database';
 import logger from '../../utils/logger';
 import { Toast } from '../../components/shell/Toast';

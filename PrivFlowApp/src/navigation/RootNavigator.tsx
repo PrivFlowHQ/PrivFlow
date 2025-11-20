@@ -58,6 +58,8 @@ export const RootNavigator: React.FC<RootNavigatorProps> = ({ isAuthenticated = 
   const navigationRef = useNavigationContainerRef();
   const [initialState, setInitialState] = useState<NavigationState | undefined>();
   const [isReady, setIsReady] = useState(false);
+  // Debug overlay - enable by setting (globalThis as any).__PRIVFLOW_DEBUG_VISUAL__ = true
+  // Shows current route name in top-left corner
   const debugVisual = (globalThis as any).__PRIVFLOW_DEBUG_VISUAL__;
 
   // Restore navigation state on mount only

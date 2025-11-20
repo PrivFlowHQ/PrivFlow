@@ -54,7 +54,11 @@ export const EmailListScreen: React.FC<
           });
           try {
             setInsights(InsightsService.computeEmailInsights());
-          } catch {}
+          } catch (e) {
+            logger.debug('EmailListScreen non-fatal error in insights update', {
+              error: e,
+            });
+          }
         } catch (innerError) {
           logger.warn('EmailListScreen failed to build snapshot', {
             message:

@@ -1,6 +1,6 @@
 import Realm from 'realm';
 import { CalendarEvent } from '../models/CalendarEvent';
-import { getDatabase, initializeDatabase } from '../database';
+import { getDatabase } from '../database';
 import logger from '../utils/logger';
 
 /**

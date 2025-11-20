@@ -2,7 +2,10 @@ import React from 'react';
 import { render, screen } from '@testing-library/react-native';
 import { EmailListScreen } from '../../../screens/email/EmailListScreen';
 import { EmailService } from '../../../services/EmailService';
+import { InsightsService } from '../../../services/InsightsService';
 import { ThemeProvider } from '../../../theme';
+
+jest.mock('../../../services/InsightsService');
 
 const makeEmail = (overrides: Partial<any> = {}) => ({
   _id: { toHexString: () => 'abc123' },
@@ -23,6 +26,11 @@ const makeEmail = (overrides: Partial<any> = {}) => ({
 });
 
 describe('EmailListScreen', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    (InsightsService.computeEmailInsights as jest.Mock).mockReturnValue([]);
+  });
+
   it('renders emails from EmailService', () => {
     const emails = [makeEmail()];
 

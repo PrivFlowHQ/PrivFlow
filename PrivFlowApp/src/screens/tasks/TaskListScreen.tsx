@@ -32,16 +32,25 @@ export const TaskListScreen: React.FC<
           logger.debug('TaskListScreen updated from Realm', {
             count: snapshot.length,
           });
-        } catch {}
+        } catch (e) {
+          logger.debug('TaskListScreen non-fatal error in logging', {
+            error: e,
+          });
+        }
         try {
           setInsights(InsightsService.computeTaskInsights());
-        } catch {}
+        } catch (e) {
+          logger.debug('TaskListScreen non-fatal error in insights update', {
+            error: e,
+          });
+        }
       };
       update();
       if (results && 'addListener' in results) {
         results.addListener(update);
       }
-    } catch {
+    } catch (e) {
+      logger.debug('TaskListScreen failed to load tasks', { error: e });
       setTasks([]);
     }
     return () => {
@@ -50,7 +59,9 @@ export const TaskListScreen: React.FC<
         if (anyRes && typeof anyRes.removeAllListeners === 'function') {
           anyRes.removeAllListeners();
         }
-      } catch {}
+      } catch (e) {
+        logger.debug('TaskListScreen cleanup failed', { error: e });
+      }
     };
   }, []);
 
