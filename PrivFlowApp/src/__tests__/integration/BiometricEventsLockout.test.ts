@@ -1,4 +1,3 @@
-/* eslint-disable prettier/prettier */
 import biometricAuth from '../../services/BiometricAuth';
 import ReactNativeBiometrics from 'react-native-biometrics';
 import AsyncStorage from '@react-native-async-storage/async-storage';

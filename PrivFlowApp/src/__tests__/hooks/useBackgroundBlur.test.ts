@@ -15,6 +15,7 @@ describe('useBackgroundBlur', () => {
     listeners = [];
     mockRemove = jest.fn();
     currentState = 'active';
+    jest.useFakeTimers();
 
     // Mock currentState getter
     Object.defineProperty(AppState, 'currentState', {
@@ -34,29 +35,64 @@ describe('useBackgroundBlur', () => {
   });
 
   afterEach(() => {
+    jest.runOnlyPendingTimers();
+    jest.useRealTimers();
     jest.restoreAllMocks();
   });
 
-  it('should return false when app is active', () => {
+  it('should return false immediately on mount regardless of AppState', () => {
+    currentState = 'active';
+
+    const { result } = renderHook(() => useBackgroundBlur());
+
+    // Immediately after mount, before timer fires
+    expect(result.current).toBe(false);
+  });
+
+  it('should remain false after 100ms if AppState is active', () => {
     currentState = 'active';
 
     const { result } = renderHook(() => useBackgroundBlur());
 
     expect(result.current).toBe(false);
+
+    // Advance timer by 100ms
+    act(() => {
+      jest.advanceTimersByTime(100);
+    });
+
+    // Should still be false since AppState is active
+    expect(result.current).toBe(false);
   });
 
-  it('should return true when app is in background', () => {
+  it('should become true after 100ms if AppState is background at mount', () => {
     currentState = 'background';
 
     const { result } = renderHook(() => useBackgroundBlur());
 
+    // Initially false (prevents black screen)
+    expect(result.current).toBe(false);
+
+    // After 100ms delay, checks AppState and sets to true
+    act(() => {
+      jest.advanceTimersByTime(100);
+    });
+
     expect(result.current).toBe(true);
   });
 
-  it('should return true when app is inactive', () => {
+  it('should become true after 100ms if AppState is inactive at mount', () => {
     currentState = 'inactive';
 
     const { result } = renderHook(() => useBackgroundBlur());
+
+    // Initially false
+    expect(result.current).toBe(false);
+
+    // After 100ms delay, checks AppState and sets to true
+    act(() => {
+      jest.advanceTimersByTime(100);
+    });
 
     expect(result.current).toBe(true);
   });
@@ -77,9 +113,17 @@ describe('useBackgroundBlur', () => {
   });
 
   it('should update when app state changes to active', () => {
-    currentState = 'background';
+    // Start in active state (always false initially)
+    currentState = 'active';
 
     const { result } = renderHook(() => useBackgroundBlur());
+
+    expect(result.current).toBe(false);
+
+    // Simulate app going to background first
+    act(() => {
+      listeners.forEach(listener => listener('background'));
+    });
 
     expect(result.current).toBe(true);
 

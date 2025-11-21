@@ -1,6 +1,7 @@
 import Realm from 'realm';
 import { EmailMetadata } from '../models/EmailMetadata';
 import { getDatabase } from '../database';
+import logger from '../utils/logger';
 
 /**
  * Input type for creating email metadata (plain object, not Realm.Object)
@@ -67,7 +68,11 @@ export class EmailService {
    */
   static getAllEmails(): Realm.Results<EmailMetadata> {
     const db = getDatabase();
-    return db.objects<EmailMetadata>('EmailMetadata');
+    const results = db.objects<EmailMetadata>('EmailMetadata');
+    logger.debug('EmailService.getAllEmails called', {
+      count: results.length,
+    });
+    return results;
   }
 
   /** Live alias */

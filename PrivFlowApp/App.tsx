@@ -16,6 +16,8 @@ import ErrorBoundary from './src/utils/ErrorBoundary';
 import { ThemeProvider } from './src/theme';
 import { RootNavigator } from './src/navigation';
 import seedDevData from './src/dev/seed';
+import { initializeDatabase } from './src/database';
+import logger from './src/utils/logger';
 
 /**
  * Application root component that renders the app shell and primary protection layers.
@@ -32,6 +34,19 @@ function App() {
   useEffect(() => {
     // Initialize screen protection on app launch
     logScreenProtectionInit();
+  }, []);
+
+  // Initialize encrypted Realm early to avoid first-mount races
+  useEffect(() => {
+    (async () => {
+      try {
+        await initializeDatabase();
+      } catch (e) {
+        logger.warn('App failed to initialize database on startup', {
+          message: e instanceof Error ? e.message : String(e),
+        });
+      }
+    })();
   }, []);
 
   // Optional dev data seeding: enable via global flag

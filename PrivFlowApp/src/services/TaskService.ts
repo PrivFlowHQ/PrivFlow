@@ -1,6 +1,7 @@
 import Realm from 'realm';
 import { Task } from '../models/Task';
 import { getDatabase } from '../database';
+import logger from '../utils/logger';
 
 /**
  * Input type for creating a task (plain object, not Realm.Object)
@@ -66,7 +67,13 @@ export class TaskService {
    */
   static getAllTasks(): Realm.Results<Task> {
     const db = getDatabase();
-    return db.objects<Task>('Task');
+    const results = db.objects<Task>('Task');
+    try {
+      logger.debug('TaskService.getAllTasks called', { count: results.length });
+    } catch {
+      // Logger failed silently
+    }
+    return results;
   }
 
   /**

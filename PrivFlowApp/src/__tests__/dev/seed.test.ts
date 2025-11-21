@@ -1,4 +1,3 @@
-/* eslint-disable prettier/prettier */
 import * as seedModule from '../../dev/seed';
 
 // Mock dependencies

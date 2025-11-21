@@ -11,21 +11,82 @@ export async function seedDevData() {
 
     // Seed a handful of tasks
     const now = new Date();
-    for (let i = 1; i <= 5; i++) {
-      TaskService.createTask({
-        externalId: `seed-task-${i}`,
-        source: 'todoist',
-        title: `Seed Task ${i}`,
-        description: `Auto-generated task ${i}`,
-        isCompleted: false,
-        dueDate: new Date(now.getTime() + i * 24 * 3600 * 1000),
-        priority: (i % 4) + 1,
-        tags: i % 2 ? ['seed'] : ['seed', 'home'],
-      });
+    // Best-effort cleanup to prevent unbounded growth of seed tasks
+    try {
+      TaskService.deleteTasksBySource('todoist');
+    } catch (e) {
+      // ignore if none exist yet
+    }
+    // Richer mix: overdue, due today, upcoming, no-due, completed
+    const overdue = new Date(now.getTime() - 24 * 3600 * 1000);
+    const today = new Date(now);
+    const tomorrow = new Date(now.getTime() + 24 * 3600 * 1000);
+    const nextWeek = new Date(now.getTime() + 7 * 24 * 3600 * 1000);
+
+    TaskService.createTask({
+      externalId: 'seed-task-overdue',
+      source: 'todoist',
+      title: 'Follow-up with vendor',
+      description: 'Overdue task for insights',
+      isCompleted: false,
+      dueDate: overdue,
+      priority: 2,
+      tags: ['seed', 'work'],
+    });
+
+    TaskService.createTask({
+      externalId: 'seed-task-today',
+      source: 'todoist',
+      title: 'Prepare weekly summary',
+      description: 'Due today to demo insights',
+      isCompleted: false,
+      dueDate: today,
+      priority: 1,
+      tags: ['seed'],
+    });
+
+    TaskService.createTask({
+      externalId: 'seed-task-upcoming',
+      source: 'todoist',
+      title: 'Plan sprint backlog',
+      description: 'Upcoming task (tomorrow)',
+      isCompleted: false,
+      dueDate: tomorrow,
+      priority: 3,
+      tags: ['seed', 'planning'],
+    });
+
+    TaskService.createTask({
+      externalId: 'seed-task-next-week',
+      source: 'todoist',
+      title: 'Research automation ideas',
+      description: 'Due next week',
+      isCompleted: false,
+      dueDate: nextWeek,
+      priority: 4,
+      tags: ['seed', 'research'],
+    });
+
+    // Completed sample
+    TaskService.createTask({
+      externalId: 'seed-task-completed',
+      source: 'todoist',
+      title: 'Submit expense report',
+      description: 'Already completed',
+      isCompleted: true,
+      completedAt: new Date(now.getTime() - 2 * 3600 * 1000),
+      priority: 2,
+      tags: ['seed'],
+    });
+
+    // Clear and seed a few calendar events
+    try {
+      CalendarService.deleteEventsBySource('google');
+    } catch (e) {
+      // best-effort cleanup; ignore if collection is empty or not present yet
     }
 
-    // Seed a couple of events
-    for (let i = 1; i <= 3; i++) {
+    for (let i = 1; i <= 5; i++) {
       const start = new Date(now.getTime() + i * 2 * 3600 * 1000);
       const end = new Date(start.getTime() + 60 * 60 * 1000);
       CalendarService.createEvent({

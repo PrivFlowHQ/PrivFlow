@@ -16,7 +16,7 @@
  * ```
  */
 
-import React from 'react';
+import React, { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { BlurView } from '@react-native-community/blur';
 import { useBackgroundBlur } from '../hooks/useBackgroundBlur';
@@ -43,6 +43,21 @@ export const PrivacyBlur: React.FC<PrivacyBlurProps> = ({
   blurType = 'light',
 }) => {
   const isInBackground = useBackgroundBlur();
+
+  useEffect(() => {
+    // Debug visibility log when enabled via global flag
+    const flag = (globalThis as any).__PRIVFLOW_DEBUG_VISUAL__;
+    if (flag) {
+      // Lazy import to avoid cyclic import early
+      import('../utils/logger')
+        .then(({ default: logger }) => {
+          logger.debug('PrivacyBlur visibility changed', { isInBackground });
+        })
+        .catch(() => {
+          // Logger import failed silently
+        });
+    }
+  }, [isInBackground]);
 
   // Only render when app is in background
   if (!isInBackground) {

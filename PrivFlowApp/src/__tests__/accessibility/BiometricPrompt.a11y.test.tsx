@@ -1,4 +1,3 @@
-/* eslint-disable prettier/prettier */
 import React from 'react';
 import { render } from '@testing-library/react-native';
 import { BiometricPrompt } from '../../components/BiometricPrompt';
@@ -24,6 +23,15 @@ jest.mock('../../services/BiometricAuth', () => {
 
 // Basic accessibility presence checks
 describe('BiometricPrompt accessibility', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+  });
+
+  afterEach(async () => {
+    // Allow pending timers/promises to settle
+    await new Promise<void>(resolve => setTimeout(resolve, 100));
+  });
+
   it('renders loading state with progressbar role', () => {
     const mockBiometricAuth = BiometricAuth.default as jest.Mocked<
       typeof BiometricAuth.default

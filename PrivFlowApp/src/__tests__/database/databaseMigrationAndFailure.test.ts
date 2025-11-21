@@ -1,4 +1,3 @@
-/* eslint-disable prettier/prettier */
 import { initializeDatabase, closeDatabase } from '../../database';
 import SecurityEvents from '../../utils/securityEvents';
 import logger from '../../utils/logger';

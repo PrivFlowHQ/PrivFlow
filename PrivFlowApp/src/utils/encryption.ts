@@ -56,14 +56,28 @@ export const generateEncryptionKey = async (): Promise<ArrayBuffer> => {
     // Fill with cryptographically secure random values
     // In React Native, crypto is available globally via polyfill
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const globalCrypto = (global as any).crypto;
-    if (!globalCrypto || !globalCrypto.getRandomValues) {
-      // Fallback for environments without crypto.getRandomValues
-      // This should never happen in modern React Native but good to be safe
-      throw new Error('crypto.getRandomValues not available');
+    const globalCrypto = global.crypto;
+    if (globalCrypto && typeof globalCrypto.getRandomValues === 'function') {
+      globalCrypto.getRandomValues(key);
+      logger.info('Generated new encryption key using crypto.getRandomValues');
+    } else {
+      // CRITICAL: Math.random fallback is NOT cryptographically secure
+      // Dev/emulator fallback: use Math.random when crypto is unavailable.
+      // This is NOT cryptographically secure and should not be used in
+      // production environments, but it unblocks local development where
+      // the global crypto polyfill may not be configured.
+      if (!__DEV__) {
+        throw new Error(
+          'crypto.getRandomValues not available in production environment',
+        );
+      }
+      logger.warn(
+        'crypto.getRandomValues not available; using Math.random fallback for encryption key (dev only)',
+      );
+      for (let i = 0; i < key.length; i++) {
+        key[i] = Math.floor(Math.random() * 256);
+      }
     }
-    globalCrypto.getRandomValues(key);
-    logger.info('Generated new encryption key');
     return key.buffer;
   } catch (error) {
     logger.error('Failed to generate encryption key', {

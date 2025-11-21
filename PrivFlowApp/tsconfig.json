@@ -2,7 +2,6 @@
   "extends": "@react-native/typescript-config",
   "compilerOptions": {
     "jsx": "react-native",
-    "lib": ["es2019", "es2020.promise", "es2021.promise"],
     "types": ["jest"]
   },
   "include": ["**/*.ts", "**/*.tsx"],
