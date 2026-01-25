@@ -142,3 +142,35 @@ yarn ios
 ## Troubleshooting
 
 If you're having issues getting the above steps to work, see the [Troubleshooting](https://reactnative.dev/docs/troubleshooting) page on the official React Native website.
+
+---
+
+## 🤝 Contributing
+
+We welcome contributions! See the [main CONTRIBUTING.md](../CONTRIBUTING.md) for:
+
+- Our CCCE principles (Clarity, Control, Confidence, Empowerment)
+- Development best practices
+- Code quality standards
+- PR submission guidelines
+
+**Quick validation before PR:**
+
+```bash
+npm run validate   # Must pass!
+```
+
+---
+
+## 📚 More Documentation
+
+- [Main README](../README.md) — Project overview & vision
+- [DEVELOPMENT.md](./DEVELOPMENT.md) — Commands & workflow reference
+- [AI_ARCHITECTURE.md](../AI_ARCHITECTURE.md) — AI system design
+- [SECURITY_ARCHITECTURE.md](../SECURITY_ARCHITECTURE.md) — Security model
+
+---
+
+<p align="center">
+  <strong>Part of the PrivFlow ecosystem</strong> 🌊
+</p>

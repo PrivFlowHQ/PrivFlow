@@ -1,8 +1,8 @@
 # PrivFlow Security Architecture
 
-**Document Type:** Technical Reference (Local Only - NOT for commit)
-**Last Updated:** November 7, 2025
-**Purpose:** Design documentation for security implementation, threat modeling, and recovery strategies
+**Document Type:** Public Technical Reference  
+**Last Updated:** January 2026  
+**Purpose:** Design documentation for security implementation, threat modeling, and privacy protection
 
 ---
 

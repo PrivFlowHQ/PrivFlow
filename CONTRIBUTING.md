@@ -450,6 +450,53 @@ function filterTasks(filter: any) {
 
 ---
 
+## 🤖 Agentic Development Vision
+
+### The Future We're Building
+
+PrivFlow is pioneering a **fully autonomous development architecture** where AI agents handle end-to-end workflows while humans provide strategic oversight:
+
+```
+┌─────────────────────────────────────────────────────────────────┐
+│                   Agentic Development Flow                       │
+├─────────────────────────────────────────────────────────────────┤
+│                                                                  │
+│  📋 Issue Created                                                │
+│       ↓                                                         │
+│  🤖 AI Agent: Analyzes requirements, designs solution           │
+│       ↓                                                         │
+│  🔧 AI Agent: Implements code, writes tests                     │
+│       ↓                                                         │
+│  ✅ AI Agent: Runs validation, creates PR                       │
+│       ↓                                                         │
+│  👤 Human: Reviews for security, architecture, strategy         │
+│       ↓                                                         │
+│  🚀 Merged & Deployed                                           │
+│                                                                  │
+└─────────────────────────────────────────────────────────────────┘
+```
+
+### Human Collaboration Focus
+
+In this model, humans contribute where they add the most value:
+
+| Human Role | Description |
+|------------|-------------|
+| 🎯 **Strategic Direction** | Product vision, feature prioritization |
+| 🔒 **Security Oversight** | Audit encryption, review threat models |
+| 🏗️ **Architecture Decisions** | System design, scalability planning |
+| 🎨 **UX/Design Review** | User experience, accessibility |
+| ✅ **Final Approval** | Merge decisions, release gates |
+
+### Why This Matters for Contributors
+
+- **Learn cutting-edge workflows** — Experience the future of software development
+- **Higher-impact contributions** — Focus on the work that matters most
+- **Faster iteration cycles** — AI handles the repetitive parts
+- **Better code quality** — AI maintains consistency, humans ensure correctness
+
+---
+
 ## ❓ FAQ
 
 ### Q: Why on-device storage instead of cloud?
@@ -472,6 +519,10 @@ function filterTasks(filter: any) {
 
 **A:** Speed to market + code reuse. We need to iterate fast in Phase 1. Native performance optimization comes later if needed.
 
+### Q: What is "agentic development"?
+
+**A:** It's our vision for the future of this project. AI agents will handle routine development tasks (implementation, testing, documentation) while human contributors focus on high-value oversight (security, architecture, strategy). This makes contributions more impactful and the development cycle faster.
+
 ---
 
 ## 🎉 Welcome to the Team
@@ -482,6 +533,7 @@ You're now part of building something that will genuinely help people take contr
 - **Saving time** by surfacing what truly matters
 - **Empowering decisions** with data-driven insights
 - **Protecting privacy** with our on-device approach
+- **Pioneering the future** of AI-assisted development
 
 **Let's build something amazing together!** 🚀
 

@@ -84,9 +84,6 @@ create-issues.ps1
 create-ux-issues.ps1
 domain-checker.py
 
-# Internal strategy documents (never commit)
-PRIVACY_POSITIONING.md
-
 # Sprint planning & session notes (internal, not for repo)
 STRATEGY_DECISIONS.md
 MISSING_INTEGRATIONS.md
